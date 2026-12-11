@@ -1,0 +1,67 @@
+var CACHE_NAME = "love-pixel-cache-v13";
+var STATIC_ASSETS = [
+  "./",
+  "./index.html",
+  "./christmas.html",
+  "./christmas-bgm.mp3",
+  "./style.css",
+  "./config.js",
+  "./app.js",
+  "./manifest.json",
+  "./icon-192.svg"
+];
+
+self.addEventListener("install", function (ev) {
+  ev.waitUntil(
+    caches.open(CACHE_NAME).then(function (cache) {
+      return cache.addAll(STATIC_ASSETS);
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", function (ev) {
+  ev.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys.map(function (k) {
+          if (k !== CACHE_NAME) return caches.delete(k);
+        })
+      );
+    })
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", function (ev) {
+  var req = ev.request;
+  if (!req || req.method !== "GET") return;
+  var url;
+  try {
+    url = new URL(req.url);
+  } catch (e) {
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf("/api/") === 0) {
+    ev.respondWith(fetch(req));
+    return;
+  }
+  ev.respondWith(
+    fetch(req)
+      .then(function (res) {
+        if (res && res.ok) {
+          var clone = res.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(req, clone);
+          });
+        }
+        return res;
+      })
+      .catch(function () {
+        return caches.match(req).then(function (cached) {
+          return cached || caches.match("./index.html");
+        });
+      })
+  );
+});

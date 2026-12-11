@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd6e8" />
+      <stop offset="50%" stop-color="#ff8fb8" />
+      <stop offset="100%" stop-color="#ff5e92" />
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="42" fill="url(#bg)" />
+  <rect x="14" y="14" width="164" height="164" rx="34" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="4" />
+  <!-- 小金冠 -->
+  <rect x="66" y="34" width="12" height="14" fill="#ffd166" />
+  <rect x="90" y="28" width="12" height="20" fill="#ffd166" />
+  <rect x="114" y="34" width="12" height="14" fill="#ffd166" />
+  <rect x="66" y="46" width="60" height="10" fill="#ffb703" />
+  <!-- 居中像素大爱心 -->
+  <path fill="#ffffff" d="M48 68h32v10h10v10h12V78h10V68h32v10h10v32h-10v18h-12v12h-14v12H106v14H86v-14H74v-12H60v-12H48v-18H38V78h10V68z" />
+  <rect x="54" y="76" width="14" height="10" fill="#ffe6f0" />
+</svg>
