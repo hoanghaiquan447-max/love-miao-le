@@ -222,11 +222,11 @@
       font-size: clamp(26px, 3.2vw, 48px);
       line-height: 1.22;
       letter-spacing: 0.015em;
-      color: #f8e9f2;
-      text-shadow:
-        0 2px 12px rgba(8, 5, 12, 0.92),
-        0 0 18px rgba(252, 187, 220, 0.45),
-        0 0 38px rgba(232, 163, 200, 0.24);
+      background: linear-gradient(135deg, #fff8fc 0%, #f9d4e7 52%, #f3d2ad 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 14px rgba(8, 4, 12, 0.88)) drop-shadow(0 0 20px rgba(252, 187, 220, 0.42));
       margin-bottom: clamp(14px, 2.2vh, 24px);
       white-space: nowrap;
       min-height: 1.25em;
@@ -337,7 +337,7 @@
       pointer-events: none;
     }
 
-    /* 底部悬浮微控台 */
+    /* 底部悬浮微控台（香槟粉金极细描边黑曜石琉璃质感） */
     .dock-bar {
       position: fixed;
       left: 50%;
@@ -346,14 +346,17 @@
       z-index: 20;
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
+      gap: 5px;
+      padding: 5px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(252, 187, 220, 0.18);
-      background: rgba(16, 10, 21, 0.56);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 236, 248, 0.08);
+      border: 1px solid rgba(244, 208, 182, 0.24);
+      background: rgba(13, 8, 19, 0.62);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      box-shadow:
+        0 14px 40px rgba(0, 0, 0, 0.56),
+        0 0 24px rgba(232, 163, 200, 0.12),
+        inset 0 1px 0 rgba(255, 240, 232, 0.14);
       max-width: calc(100vw - 20px);
       overflow-x: auto;
       scrollbar-width: none;
@@ -1050,6 +1053,8 @@
 
       // 粒子池与辅助集合
       var treeParticles = [];
+      var ornamentBalls = [];
+      var bokehParticles = [];
       var ribbonParticles = [];
       var heartTipParticles = [];
       var groundParticles = [];
@@ -1146,14 +1151,14 @@
         var half = size / 2;
 
         // 中心柔粉白光球
-        var core = g.createRadialGradient(half, half, 0, half, half, half * 0.42);
+        var core = g.createRadialGradient(half, half, 0, half, half, half * 0.40);
         core.addColorStop(0.0, "rgba(255,255,255,1)");
-        core.addColorStop(0.35, rgbaStr(tintHex, 0.65));
+        core.addColorStop(0.32, rgbaStr(tintHex, 0.66));
         core.addColorStop(1.0, rgbaStr(tintHex, 0));
         g.fillStyle = core;
         g.fillRect(0, 0, size, size);
 
-        // 尖锐纯白四角星芒（十字光线）
+        // 尖锐纯白主十字长芒 + 45° 斜向短副芒（八芒碎钻火彩）
         g.save();
         g.translate(half, half);
         for (var rot = 0; rot < 2; rot++) {
@@ -1161,19 +1166,76 @@
           if (rot === 1) g.rotate(Math.PI / 2);
           var lg = g.createLinearGradient(-half, 0, half, 0);
           lg.addColorStop(0.00, "rgba(255,255,255,0)");
-          lg.addColorStop(0.38, rgbaStr(tintHex, 0.42));
-          lg.addColorStop(0.50, "rgba(255,255,255,0.98)");
-          lg.addColorStop(0.62, rgbaStr(tintHex, 0.42));
+          lg.addColorStop(0.36, rgbaStr(tintHex, 0.44));
+          lg.addColorStop(0.50, "rgba(255,255,255,0.99)");
+          lg.addColorStop(0.64, rgbaStr(tintHex, 0.44));
           lg.addColorStop(1.00, "rgba(255,255,255,0)");
           g.fillStyle = lg;
           g.beginPath();
           g.moveTo(-half * 0.96, 0);
-          g.quadraticCurveTo(0, -2.2, half * 0.96, 0);
-          g.quadraticCurveTo(0, 2.2, -half * 0.96, 0);
+          g.quadraticCurveTo(0, -2.0, half * 0.96, 0);
+          g.quadraticCurveTo(0, 2.0, -half * 0.96, 0);
+          g.fill();
+          g.restore();
+        }
+        // 斜向 45° 细短碎钻副芒
+        for (var dRot = 0; dRot < 2; dRot++) {
+          g.save();
+          g.rotate(Math.PI / 4 + dRot * Math.PI / 2);
+          var dlg = g.createLinearGradient(-half * 0.52, 0, half * 0.52, 0);
+          dlg.addColorStop(0.00, "rgba(255,255,255,0)");
+          dlg.addColorStop(0.50, "rgba(255,244,235,0.68)");
+          dlg.addColorStop(1.00, "rgba(255,255,255,0)");
+          g.fillStyle = dlg;
+          g.beginPath();
+          g.moveTo(-half * 0.52, 0);
+          g.quadraticCurveTo(0, -1.1, half * 0.52, 0);
+          g.quadraticCurveTo(0, 1.1, -half * 0.52, 0);
           g.fill();
           g.restore();
         }
         g.restore();
+        return c;
+      }
+
+      // 高定 3D 镜面高光珠宝挂球精灵（珍珠白 / 香槟玫瑰金 / 樱粉水晶）
+      function createOrnamentSprite(lightHex, midHex, darkHex) {
+        var size = 48;
+        var c = makeCanvas(size, size);
+        var g = c.getContext("2d");
+        var half = size / 2;
+        var r = size * 0.36;
+
+        // 外圈极轻柔晕光
+        var halo = g.createRadialGradient(half, half, r * 0.6, half, half, half);
+        halo.addColorStop(0, rgbaStr(midHex, 0.36));
+        halo.addColorStop(1, rgbaStr(midHex, 0));
+        g.fillStyle = halo;
+        g.fillRect(0, 0, size, size);
+
+        // 3D 球体明暗立体渐变（光源偏左上）
+        var sph = g.createRadialGradient(half - r * 0.34, half - r * 0.34, r * 0.08, half, half, r);
+        sph.addColorStop(0.00, "#ffffff");
+        sph.addColorStop(0.24, lightHex);
+        sph.addColorStop(0.68, midHex);
+        sph.addColorStop(1.00, darkHex);
+        g.fillStyle = sph;
+        g.beginPath();
+        g.arc(half, half, r, 0, Math.PI * 2);
+        g.fill();
+
+        // 右下柔和环境反光月牙（真实玻璃/珍珠材质感）
+        g.strokeStyle = rgbaStr(lightHex, 0.52);
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.arc(half, half, r * 0.84, 0.25, 1.35);
+        g.stroke();
+
+        // 左上锐利高光点
+        g.fillStyle = "rgba(255,255,255,0.95)";
+        g.beginPath();
+        g.ellipse(half - r * 0.34, half - r * 0.36, r * 0.22, r * 0.14, -0.6, 0, Math.PI * 2);
+        g.fill();
         return c;
       }
 
@@ -1213,18 +1275,22 @@
 
       function rebuildSprites() {
         var p = PALETTES[paletteIdx];
-        sprites.skelDark   = createSoftGlowSprite(p.skelDark, p.skelMid);
-        sprites.skelMid    = createSoftGlowSprite(p.skelMid, p.foliageMid);
-        sprites.fDeep      = createFrostFluffSprite(p.foliageDeep);
-        sprites.fMid       = createFrostFluffSprite(p.foliageMid);
-        sprites.fSoft      = createFrostFluffSprite(p.foliageSoft);
-        sprites.fWhite     = createFrostFluffSprite("#fff5fd");
-        sprites.sparkle    = createCrossSparkleSprite(p.flareTint);
-        sprites.ribbonGlow = createSoftGlowSprite(p.ribbonGlow, p.ribbonCore);
-        sprites.heartOut   = createSoftGlowSprite(p.heartOuter, "#ffffff");
-        sprites.heartIn    = createSoftGlowSprite(p.heartInner, p.heartOuter);
-        sprites.flare      = createAnamorphicFlareSprite(p.flareTint);
-        sprites.snow       = createSoftGlowSprite("#f7e8f3", "#ffffff");
+        sprites.skelDark    = createSoftGlowSprite(p.skelDark, p.skelMid);
+        sprites.skelMid     = createSoftGlowSprite(p.skelMid, p.foliageMid);
+        sprites.fDeep       = createFrostFluffSprite(p.foliageDeep);
+        sprites.fMid        = createFrostFluffSprite(p.foliageMid);
+        sprites.fSoft       = createFrostFluffSprite(p.foliageSoft);
+        sprites.fWhite      = createFrostFluffSprite("#fff5fd");
+        sprites.sparkle     = createCrossSparkleSprite(p.flareTint);
+        sprites.ribbonGlow  = createSoftGlowSprite(p.ribbonGlow, p.ribbonCore);
+        sprites.heartOut    = createSoftGlowSprite(p.heartOuter, "#ffffff");
+        sprites.heartIn     = createSoftGlowSprite(p.heartInner, p.heartOuter);
+        sprites.flare       = createAnamorphicFlareSprite(p.flareTint);
+        sprites.snow        = createSoftGlowSprite("#f7e8f3", "#ffffff");
+        sprites.ornPearl    = createOrnamentSprite("#fff9fd", "#ebd4e3", "#8d6b80");
+        sprites.ornRoseGold = createOrnamentSprite("#fff0dc", "#e2b28b", "#8a5248");
+        sprites.ornCrystal  = createOrnamentSprite("#ffe4f4", p.ribbonGlow, "#73375e");
+        sprites.bokeh       = createSoftGlowSprite(p.foliageSoft, p.flareTint);
       }
 
       /* =========================================================================
@@ -1447,6 +1513,41 @@
             swayFreq: 0.7 + rand() * 1.2,
             phase: rand() * Math.PI * 2,
             alpha: depthLayer === 0 ? (0.28 + rand() * 0.26) : (depthLayer === 1 ? (0.48 + rand() * 0.34) : (0.65 + rand() * 0.32))
+          });
+        }
+
+        // 160 颗高定 3D 珍珠 & 玫瑰金水晶挂球（精准悬挂于 9 层松枝外缘）
+        ornamentBalls = [];
+        var ornCount = isMobile ? 96 : 164;
+        var ornTypes = ["ornPearl", "ornRoseGold", "ornCrystal"];
+        for (var ob = 0; ob < ornCount; ob++) {
+          var ot = 0.06 + Math.pow(rand(), 0.78) * 0.86;
+          var oAng = rand() * Math.PI * 2;
+          var oRad = treeEnvelopeRadius(ot) * (0.90 + rand() * 0.14);
+          var oDroop = 0.045 * (1 - ot * 0.5);
+          ornamentBalls.push({
+            t: ot,
+            x: Math.cos(oAng) * oRad,
+            y: TREE_BOT_Y + ot * TREE_HEIGHT - oDroop,
+            z: Math.sin(oAng) * oRad,
+            type: ornTypes[ob % 3],
+            size: (ob % 3 === 1 ? 7.2 : 6.4) + rand() * 4.4,
+            phase: rand() * Math.PI * 2
+          });
+        }
+
+        // 电影大光圈极近景柔焦散景光斑（极淡不喧宾夺主，增加空气纵深感）
+        bokehParticles = [];
+        var bokehCount = isMobile ? 8 : 14;
+        for (var bk = 0; bk < bokehCount; bk++) {
+          bokehParticles.push({
+            x: rand(),
+            y: rand(),
+            r: 22 + rand() * 40,
+            vx: (rand() - 0.5) * 0.012,
+            vy: -0.005 - rand() * 0.012,
+            alpha: 0.035 + rand() * 0.055,
+            phase: rand() * Math.PI * 2
           });
         }
 
@@ -2186,6 +2287,28 @@
           ctx.restore();
         }
 
+        // E2. 树底深紫黑冰湖镜面柔焦倒影（阶段 6 点亮后浮现，随音乐轻柔呼吸）
+        if (groundVis > 0.02 && storyTime > 6.3) {
+          var reflVis = smoothstep(6.3, 7.6, storyTime) * groundVis;
+          var topRefl = project3D(0, TREE_BOT_Y - 0.04, 0, userYaw, userPitch, m);
+          var botRefl = project3D(0, TREE_BOT_Y - 0.58, 0, userYaw, userPitch, m);
+          var reflW = m.scale * 0.62;
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          var rGrad = ctx.createLinearGradient(topRefl.sx, topRefl.sy, botRefl.sx, botRefl.sy);
+          rGrad.addColorStop(0.00, rgbaStr(pal.foliageSoft, (0.20 + beatEnergy * 0.08) * reflVis));
+          rGrad.addColorStop(0.45, rgbaStr(pal.skelMid, 0.09 * reflVis));
+          rGrad.addColorStop(1.00, "rgba(0,0,0,0)");
+          ctx.fillStyle = rGrad;
+          ctx.beginPath();
+          ctx.moveTo(topRefl.sx - reflW, topRefl.sy);
+          ctx.lineTo(topRefl.sx + reflW, topRefl.sy);
+          ctx.lineTo(botRefl.sx, botRefl.sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
         // F. 阶段 5 暗粉全息骨架的地面柔和虚化倒影（5.25s ~ 6.65s）
         var skelReflAlpha = smoothstep(5.25, 5.65, storyTime) * (1 - smoothstep(6.25, 6.75, storyTime));
         if (skelReflAlpha > 0.01) {
@@ -2204,14 +2327,101 @@
           ctx.restore();
         }
 
-        // G. 核心 4,100 颗主粒子系统（阶段 3 银河旋涡盘 → 阶段 4 向心立柱 → 阶段 5 暗粉全息骨架 → 阶段 6 自下而上爆发膨化点亮 → 终态 / 大爱心）
+        // F2. 螺旋丝带「背面半圈」（绕过树背自然被实体树芯与前层松枝遮挡，建立真 3D 穿插纵深！）
+        var ribbonProgress = smoothstep(9.05, 10.35, storyTime);
+        var ribbonVis = 1 - specialMorph;
+        function drawRibbonHalf(side) {
+          if (ribbonProgress <= 0.005 || ribbonVis <= 0.01) return;
+          var isFront = side === "front";
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+
+          var prevRibbon = null;
+          var ribbonSpineN = 104;
+          for (var rs = 0; rs <= ribbonSpineN; rs++) {
+            var ru = (rs / ribbonSpineN) * ribbonProgress;
+            var rang = -Math.PI * 0.65 + ru * 4.85 * Math.PI * 2;
+            var rrad = treeEnvelopeRadius(ru) * 1.075 + 0.025;
+            var ry = TREE_BOT_Y + 0.04 + ru * (TREE_HEIGHT - 0.05);
+            var rp = project3D(Math.sin(rang) * rrad, ry, Math.cos(rang) * rrad, userYaw, userPitch, m);
+            var segFront = rp.z >= -0.04;
+            if (prevRibbon && segFront === isFront) {
+              var sideBoost = isFront ? 1.08 : 0.30;
+              var flowPulse = 0.78 + 0.22 * Math.sin(ru * 18 - storyTime * 2.4) + beatEnergy * 0.18;
+              var widthBase = lerp(12.2, 4.4, ru) * rp.p;
+              // 外层柔樱粉宽光带
+              ctx.strokeStyle = rgbaStr(pal.ribbonGlow, 0.28 * sideBoost * flowPulse * ribbonVis);
+              ctx.lineWidth = widthBase;
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(prevRibbon.sx, prevRibbon.sy);
+              ctx.lineTo(rp.sx, rp.sy);
+              ctx.stroke();
+
+              // 中层香槟玫瑰金丝绸高光芯线
+              ctx.strokeStyle = (isFront ? "rgba(255,240,224," : "rgba(255,236,246,") + (0.40 * sideBoost * flowPulse * ribbonVis) + ")";
+              ctx.lineWidth = widthBase * 0.30;
+              ctx.beginPath();
+              ctx.moveTo(prevRibbon.sx, prevRibbon.sy);
+              ctx.lineTo(rp.sx, rp.sy);
+              ctx.stroke();
+            }
+            prevRibbon = rp;
+          }
+
+          for (var rbi = 0; rbi < ribbonParticles.length; rbi++) {
+            var rbp = ribbonParticles[rbi];
+            if (rbp.u > ribbonProgress) break;
+            var prb = project3D(rbp.x, rbp.y, rbp.z, userYaw, userPitch, m);
+            if ((prb.z >= -0.04) !== isFront) continue;
+            var appear = clamp((ribbonProgress - rbp.u) / 0.05, 0, 1);
+            var frontDim = isFront ? 1.0 : 0.34;
+            var waveGlow = 0.68 + 0.32 * Math.sin(rbp.u * 20 - storyTime * 2.6 + rbp.phase);
+            var rsz = rbp.size * prb.p * (0.75 + appear * 0.35 + beatEnergy * 0.12);
+            ctx.globalAlpha = appear * frontDim * waveGlow * ribbonVis * (rbp.isCore ? 0.94 : 0.70);
+            var rImg = rbp.isSparkle ? sprites.sparkle : (rbp.isCore ? sprites.fWhite : sprites.ribbonGlow);
+            ctx.drawImage(rImg, prb.sx - rsz, prb.sy - rsz, rsz * 2, rsz * 2);
+          }
+
+          if (isFront && ribbonProgress < 0.99 && prevRibbon) {
+            ctx.globalAlpha = 0.95 * ribbonVis;
+            ctx.drawImage(sprites.sparkle, prevRibbon.sx - 20, prevRibbon.sy - 20, 40, 40);
+          }
+          ctx.restore();
+        }
+        drawRibbonHalf("back");
+
+        // G0. 深莓紫丝绒立体树芯（Volumetric Velvet Core：赋予树体真实厚重体积与明暗对比，绝不单薄透底！）
+        var litWave = clamp((storyTime - 6.10) / 1.35, -0.08, 1.18);
+        var coreVis = clamp(litWave, 0, 1) * (1 - specialMorph);
+        if (storyTime >= 6.10 && coreVis > 0.02) {
+          ctx.save();
+          ctx.globalCompositeOperation = "source-over";
+          var coreTopY = TREE_BOT_Y + Math.min(1, litWave) * TREE_HEIGHT;
+          var pTop = project3D(0, coreTopY, 0, userYaw, userPitch, m);
+          var pBotL = project3D(-0.74, TREE_BOT_Y + 0.02, 0, userYaw, userPitch, m);
+          var pBotR = project3D(0.74, TREE_BOT_Y + 0.02, 0, userYaw, userPitch, m);
+          var coreGrad = ctx.createLinearGradient(pTop.sx, pTop.sy, pTop.sx, pBotL.sy);
+          coreGrad.addColorStop(0.00, rgbaStr(pal.skelMid, 0.34 * coreVis));
+          coreGrad.addColorStop(0.45, rgbaStr(pal.skelDark, 0.56 * coreVis));
+          coreGrad.addColorStop(1.00, "rgba(24, 10, 26, " + (0.64 * coreVis) + ")");
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath();
+          ctx.moveTo(pTop.sx, pTop.sy);
+          ctx.quadraticCurveTo(pTop.sx + (pBotR.sx - pTop.sx) * 0.58, lerp(pTop.sy, pBotR.sy, 0.52), pBotR.sx, pBotR.sy);
+          ctx.quadraticCurveTo(pTop.sx, pBotR.sy + m.scale * 0.10, pBotL.sx, pBotL.sy);
+          ctx.quadraticCurveTo(pTop.sx + (pBotL.sx - pTop.sx) * 0.58, lerp(pTop.sy, pBotL.sy, 0.52), pTop.sx, pTop.sy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // G. 核心 4,100 颗主粒子系统（阶段 3 银河旋涡盘 → 阶段 4 向心立柱 → 阶段 5 暗粉全息骨架 → 阶段 6 自下而上爆发膨化点亮 → 终态 / 大爱心 / 星河拼字）
         if (storyTime >= 3.06) {
           var scatterU = easeOutCubic(clamp((storyTime - 3.06) / 0.86, 0, 1));
           var gatherU  = easeInOutCubic(clamp((storyTime - 4.05) / 1.15, 0, 1));
           var formU    = easeInOutCubic(clamp((storyTime - 5.10) / 0.72, 0, 1));
 
-          // 自下而上的爆发点亮扫描前沿（6.10s -> 7.45s 匀速扫过 0% -> 100%）
-          var litWave = clamp((storyTime - 6.10) / 1.35, -0.08, 1.18);
           var discSpin = (storyTime - 3.06) * 0.88;
           var heartBeat = 1 + 0.035 * Math.sin(storyTime * 4.2) * heartMorph;
 
@@ -2381,65 +2591,36 @@
           giftScreenPos = { x: -999, y: -999, r: 0 };
         }
 
-        // I. 阶段 7 常驻宽厚樱粉星尘螺旋丝带（9.05s ~ 10.35s 自下而上俯视逆时针织满 4.8 圈）
-        var ribbonProgress = smoothstep(9.05, 10.35, storyTime);
-        var ribbonVis = 1 - specialMorph;
-        if (ribbonProgress > 0.005 && ribbonVis > 0.01) {
+        // H2. 高定 160 颗 3D 珍珠 & 玫瑰金水晶挂球（正常叠加保留球体镜面高光与暗部，奢华珠宝质感！）
+        if (storyTime >= 6.15 && ribbonVis > 0.02 && ornamentBalls.length > 0) {
           ctx.save();
-          ctx.globalCompositeOperation = "lighter";
-
-          // 连续柔光丝带中心光晕层（赋予丝带“宽厚柔软”的高级缎带感）
-          var prevRibbon = null;
-          var ribbonSpineN = 96;
-          for (var rs = 0; rs <= ribbonSpineN; rs++) {
-            var ru = (rs / ribbonSpineN) * ribbonProgress;
-            var rang = -Math.PI * 0.65 + ru * 4.85 * Math.PI * 2;
-            var rrad = treeEnvelopeRadius(ru) * 1.075 + 0.025;
-            var ry = TREE_BOT_Y + 0.04 + ru * (TREE_HEIGHT - 0.05);
-            var rp = project3D(Math.sin(rang) * rrad, ry, Math.cos(rang) * rrad, userYaw, userPitch, m);
-            if (prevRibbon) {
-              var frontBoost = rp.z > -0.05 ? 1.0 : 0.34;
-              var flowPulse = 0.78 + 0.22 * Math.sin(ru * 18 - storyTime * 2.4) + beatEnergy * 0.18;
-              var widthBase = lerp(11.5, 4.2, ru) * rp.p;
-              ctx.strokeStyle = rgbaStr(pal.ribbonGlow, 0.26 * frontBoost * flowPulse * ribbonVis);
-              ctx.lineWidth = widthBase;
-              ctx.lineCap = "round";
-              ctx.beginPath();
-              ctx.moveTo(prevRibbon.sx, prevRibbon.sy);
-              ctx.lineTo(rp.sx, rp.sy);
-              ctx.stroke();
-
-              ctx.strokeStyle = "rgba(255,244,253," + (0.34 * frontBoost * flowPulse * ribbonVis) + ")";
-              ctx.lineWidth = widthBase * 0.34;
-              ctx.beginPath();
-              ctx.moveTo(prevRibbon.sx, prevRibbon.sy);
-              ctx.lineTo(rp.sx, rp.sy);
-              ctx.stroke();
+          ctx.globalCompositeOperation = "source-over";
+          for (var obi = 0; obi < ornamentBalls.length; obi++) {
+            var ob = ornamentBalls[obi];
+            var obLit = clamp((litWave - ob.t) / 0.12, 0, 1);
+            if (obLit <= 0.02) continue;
+            var pob = project3D(ob.x, ob.y, ob.z, userYaw, userPitch, m);
+            if (pob.z < -0.18) continue; // 只渲染前侧与侧缘挂球，背面自然被树冠遮挡
+            var pop = easeOutBack(obLit);
+            var obSize = ob.size * pob.p * pop * (1 + beatEnergy * 0.08);
+            var depthFade = clamp(0.45 + (pob.z + 0.25) * 0.8, 0.35, 1.0);
+            ctx.globalAlpha = depthFade * ribbonVis * 0.94;
+            ctx.drawImage(sprites[ob.type], pob.sx - obSize, pob.sy - obSize, obSize * 2, obSize * 2);
+            // 挂球表面偶发微弱高光星芒
+            var glint = Math.pow(0.5 + 0.5 * Math.sin(storyTime * 2.8 + ob.phase), 6);
+            if (glint > 0.55) {
+              ctx.save();
+              ctx.globalCompositeOperation = "lighter";
+              ctx.globalAlpha = (glint - 0.45) * ribbonVis;
+              ctx.drawImage(sprites.sparkle, pob.sx - obSize * 1.1, pob.sy - obSize * 1.1, obSize * 2.2, obSize * 2.2);
+              ctx.restore();
             }
-            prevRibbon = rp;
-          }
-
-          // 860 颗高密度樱粉星尘粒子附着于丝带并沿带流光呼吸
-          for (var rbi = 0; rbi < ribbonParticles.length; rbi++) {
-            var rbp = ribbonParticles[rbi];
-            if (rbp.u > ribbonProgress) break;
-            var appear = clamp((ribbonProgress - rbp.u) / 0.05, 0, 1);
-            var prb = project3D(rbp.x, rbp.y, rbp.z, userYaw, userPitch, m);
-            var frontDim = prb.z > -0.08 ? 1.0 : 0.42;
-            var waveGlow = 0.68 + 0.32 * Math.sin(rbp.u * 20 - storyTime * 2.6 + rbp.phase);
-            var rsz = rbp.size * prb.p * (0.75 + appear * 0.35 + beatEnergy * 0.12);
-            ctx.globalAlpha = appear * frontDim * waveGlow * ribbonVis * (rbp.isCore ? 0.92 : 0.68);
-            var rImg = rbp.isSparkle ? sprites.sparkle : (rbp.isCore ? sprites.fWhite : sprites.ribbonGlow);
-            ctx.drawImage(rImg, prb.sx - rsz, prb.sy - rsz, rsz * 2, rsz * 2);
-          }
-
-          // 正在绘制丝带时的前端流光亮点
-          if (ribbonProgress < 0.99 && prevRibbon) {
-            ctx.globalAlpha = 0.95 * ribbonVis;
-            ctx.drawImage(sprites.sparkle, prevRibbon.sx - 20, prevRibbon.sy - 20, 40, 40);
           }
           ctx.restore();
         }
+
+        // I. 阶段 7 常驻宽厚香槟粉金螺旋丝带「正面半圈」（璀璨浮于松枝与珍珠挂球正前方！）
+        drawRibbonHalf("front");
 
         // I2. 树冠上的云端双人金色许愿星挂件（8.2s 后柔和显现，支持点击查看愿望）
         wishScreenStars = [];
@@ -2562,6 +2743,19 @@
             var fsz = fl.size * (fl.layer === 2 ? 1.55 : 1.15) * (blizzardTimer > 0 ? 1.2 : 1);
             ctx.globalAlpha = snowVis * fl.alpha * sTw;
             ctx.drawImage(sprites.snow, fx - fsz, fy - fsz, fsz * 2, fsz * 2);
+          }
+
+          // 极近景大光圈柔焦散景光斑（空气电影感）
+          for (var bki = 0; bki < bokehParticles.length; bki++) {
+            var bk = bokehParticles[bki];
+            bk.x += bk.vx * dt;
+            bk.y += bk.vy * dt;
+            if (bk.y < -0.1) { bk.y = 1.1; bk.x = Math.random(); }
+            if (bk.x < -0.1) bk.x = 1.1;
+            if (bk.x > 1.1) bk.x = -0.1;
+            var bTw = 0.65 + 0.35 * Math.sin(storyTime * 1.1 + bk.phase);
+            ctx.globalAlpha = snowVis * bk.alpha * bTw;
+            ctx.drawImage(sprites.bokeh, bk.x * W - bk.r, bk.y * H - bk.r, bk.r * 2, bk.r * 2);
           }
           ctx.restore();
         }

@@ -1,4 +1,4 @@
-var CACHE_NAME = "love-pixel-cache-v14";
+var CACHE_NAME = "love-pixel-cache-v15";
 var STATIC_ASSETS = [
   "./",
   "./index.html",

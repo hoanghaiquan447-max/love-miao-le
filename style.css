@@ -3,69 +3,72 @@
    ============================================================ */
 
 :root {
-  /* Apple Pastel Light Mode（草莓奶油玻璃） */
-  --bg: #f6f4f8;
-  --mesh-1: rgba(255, 188, 217, 0.55);
-  --mesh-2: rgba(167, 232, 255, 0.52);
-  --mesh-3: rgba(255, 224, 166, 0.45);
-  --surface: rgba(255, 255, 255, 0.76);
-  --surface-solid: #ffffff;
-  --surface-soft: rgba(255, 255, 255, 0.56);
-  --surface-tint: rgba(255, 232, 241, 0.72);
-  --segment-bg: rgba(120, 120, 138, 0.12);
-  --text: #1f1b2e;
-  --text-muted: #6b6380;
-  --border: rgba(255, 255, 255, 0.88);
-  --border-subtle: rgba(31, 27, 46, 0.08);
-  --shadow-ambient: 0 14px 36px rgba(45, 28, 65, 0.08), 0 2px 8px rgba(45, 28, 65, 0.04);
-  --shadow-btn: 0 4px 12px rgba(45, 28, 65, 0.08), 0 1px 2px rgba(45, 28, 65, 0.05);
-  --pink: #ff5d92;
-  --pink-dark: #e63973;
-  --mint: #32c5bb;
-  --mint-dark: #1d9a92;
-  --gold: #ffb72b;
-  --gold-dark: #d98806;
-  --lavender: #7b68ee;
-  --special-bg: rgba(255, 248, 224, 0.86);
-  --special-border: rgba(245, 166, 35, 0.42);
-  --hud-bg: rgba(255, 255, 255, 0.68);
-  --stage-border: rgba(255, 255, 255, 0.92);
-  --code-bg: #1c192b;
-  --code-text: #ffeaf2;
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Rose Champagne × Apple Editorial Light Mode（高奢玫瑰香槟琉璃） */
+  --bg: #f9f4f6;
+  --mesh-1: rgba(235, 180, 202, 0.42);
+  --mesh-2: rgba(234, 209, 184, 0.36);
+  --mesh-3: rgba(212, 194, 232, 0.34);
+  --surface: rgba(255, 252, 253, 0.78);
+  --surface-solid: #fffcfd;
+  --surface-soft: rgba(255, 250, 252, 0.62);
+  --surface-tint: rgba(246, 224, 233, 0.62);
+  --segment-bg: rgba(112, 88, 106, 0.09);
+  --text: #241926;
+  --text-muted: #705e6f;
+  --border: rgba(255, 255, 255, 0.90);
+  --border-subtle: rgba(164, 118, 138, 0.16);
+  --border-gold: rgba(210, 166, 128, 0.30);
+  --shadow-ambient: 0 22px 54px rgba(72, 36, 58, 0.085), 0 4px 14px rgba(72, 36, 58, 0.04);
+  --shadow-btn: 0 6px 18px rgba(72, 36, 58, 0.08), 0 1px 3px rgba(72, 36, 58, 0.05);
+  --pink: #d96b93;
+  --pink-dark: #b64974;
+  --mint: #5a9e9a;
+  --mint-dark: #3f7e7b;
+  --gold: #d6a46c;
+  --gold-dark: #b27d43;
+  --lavender: #8c75b8;
+  --special-bg: rgba(255, 248, 238, 0.86);
+  --special-border: rgba(214, 164, 108, 0.42);
+  --hud-bg: rgba(255, 251, 253, 0.72);
+  --stage-border: rgba(226, 188, 160, 0.55);
+  --code-bg: #18111f;
+  --code-text: #f9e6f0;
+  --font-editorial: "Didot", "Bodoni MT", "Songti SC", "STSong", "Noto Serif SC", "Georgia", serif;
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-apple: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 html[data-theme="night"] {
-  /* Apple Dark Mode（极光星夜玻璃） */
-  --bg: #0c0a17;
-  --mesh-1: rgba(139, 92, 246, 0.30);
-  --mesh-2: rgba(236, 72, 153, 0.22);
-  --mesh-3: rgba(56, 189, 248, 0.18);
-  --surface: rgba(28, 24, 48, 0.74);
-  --surface-solid: #201c38;
-  --surface-soft: rgba(38, 33, 66, 0.62);
-  --surface-tint: rgba(255, 126, 182, 0.14);
-  --segment-bg: rgba(255, 255, 255, 0.09);
-  --text: #f7f4ff;
-  --text-muted: #b8aed6;
-  --border: rgba(255, 255, 255, 0.14);
-  --border-subtle: rgba(255, 255, 255, 0.10);
-  --shadow-ambient: 0 20px 44px rgba(0, 0, 0, 0.48), 0 4px 12px rgba(0, 0, 0, 0.30);
-  --shadow-btn: 0 6px 16px rgba(0, 0, 0, 0.32);
-  --pink: #ff6fa8;
-  --pink-dark: #ff478e;
-  --mint: #4ce1d6;
-  --mint-dark: #28b7ad;
-  --gold: #ffd452;
-  --gold-dark: #eab308;
-  --lavender: #9f8cff;
-  --special-bg: rgba(66, 48, 92, 0.68);
-  --special-border: rgba(255, 212, 82, 0.42);
-  --hud-bg: rgba(20, 17, 36, 0.68);
-  --stage-border: rgba(255, 255, 255, 0.16);
-  --code-bg: #110d20;
-  --code-text: #ffe066;
+  /* Obsidian Rose Gold Dark Mode（黑曜玫瑰金星夜） */
+  --bg: #0b0811;
+  --mesh-1: rgba(182, 106, 148, 0.24);
+  --mesh-2: rgba(214, 164, 108, 0.16);
+  --mesh-3: rgba(128, 98, 176, 0.20);
+  --surface: rgba(24, 17, 34, 0.76);
+  --surface-solid: #1b1327;
+  --surface-soft: rgba(34, 24, 48, 0.64);
+  --surface-tint: rgba(226, 140, 178, 0.14);
+  --segment-bg: rgba(255, 240, 248, 0.08);
+  --text: #faf2f6;
+  --text-muted: #baa8ba;
+  --border: rgba(246, 206, 224, 0.16);
+  --border-subtle: rgba(246, 206, 224, 0.12);
+  --border-gold: rgba(230, 190, 138, 0.26);
+  --shadow-ambient: 0 26px 60px rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.34);
+  --shadow-btn: 0 8px 20px rgba(0, 0, 0, 0.36);
+  --pink: #e280a6;
+  --pink-dark: #c25782;
+  --mint: #6ab5b0;
+  --mint-dark: #4a918d;
+  --gold: #e6be8a;
+  --gold-dark: #c4965b;
+  --lavender: #a68fd4;
+  --special-bg: rgba(48, 32, 58, 0.74);
+  --special-border: rgba(230, 190, 138, 0.40);
+  --hud-bg: rgba(16, 11, 24, 0.72);
+  --stage-border: rgba(230, 190, 138, 0.30);
+  --code-bg: #100a19;
+  --code-text: #f7dfeb;
 }
 
 *,
@@ -105,11 +108,12 @@ body {
   transition: background-color 0.35s var(--ease-apple), color 0.35s var(--ease-apple);
 }
 
-html[data-theme="dark"] body,
-body[data-theme="dark"] {
+html[data-theme="night"] body,
+html[data-theme="dark"] body {
   background-image:
-    linear-gradient(180deg, rgba(16, 10, 24, 0.82) 0%, rgba(19, 12, 28, 0.86) 55%, rgba(12, 8, 19, 0.92) 100%),
-    radial-gradient(at 14% 10%, rgba(244, 143, 188, 0.16) 0px, transparent 48%),
+    linear-gradient(180deg, rgba(11, 8, 17, 0.84) 0%, rgba(16, 11, 24, 0.88) 55%, rgba(9, 6, 15, 0.94) 100%),
+    radial-gradient(at 14% 10%, rgba(226, 128, 166, 0.16) 0px, transparent 48%),
+    radial-gradient(at 86% 14%, rgba(230, 190, 138, 0.12) 0px, transparent 46%),
     url("./assets/hero-backdrop.webp");
 }
 
@@ -173,35 +177,35 @@ html[data-theme="night"] .glass-card {
 }
 
 .pixel-btn.btn-pink {
-  background: linear-gradient(135deg, var(--pink) 0%, var(--pink-dark) 100%);
+  background: linear-gradient(135deg, #e0789e 0%, #bf4e79 100%);
   color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 6px 18px rgba(255, 93, 146, 0.32);
+  border: 1px solid rgba(255, 232, 242, 0.42);
+  box-shadow: 0 8px 22px rgba(191, 78, 121, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.34);
 }
 
 .pixel-btn.btn-pink:hover {
-  box-shadow: 0 10px 24px rgba(255, 93, 146, 0.42);
+  box-shadow: 0 12px 28px rgba(191, 78, 121, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 .pixel-btn.btn-gold {
-  background: linear-gradient(135deg, #ffd452 0%, var(--gold) 100%);
-  color: #3a2312;
-  border-color: transparent;
-  box-shadow: 0 6px 18px rgba(255, 183, 43, 0.28);
+  background: linear-gradient(135deg, #e7c08e 0%, #c48d52 100%);
+  color: #2f1b0d;
+  border: 1px solid rgba(255, 242, 224, 0.5);
+  box-shadow: 0 8px 22px rgba(196, 141, 82, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .pixel-btn.btn-mint {
-  background: linear-gradient(135deg, #4ce1d6 0%, var(--mint) 100%);
-  color: #0b3332;
-  border-color: transparent;
-  box-shadow: 0 6px 18px rgba(50, 197, 187, 0.26);
+  background: linear-gradient(135deg, #74b7b2 0%, #498c88 100%);
+  color: #ffffff;
+  border: 1px solid rgba(235, 255, 252, 0.38);
+  box-shadow: 0 8px 22px rgba(73, 140, 136, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .pixel-btn.btn-accent {
-  background: linear-gradient(135deg, #9886ff 0%, var(--lavender) 100%);
+  background: linear-gradient(135deg, #a68fd1 0%, #7d63ad 100%);
   color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 6px 18px rgba(123, 104, 238, 0.3);
+  border: 1px solid rgba(244, 236, 255, 0.38);
+  box-shadow: 0 8px 22px rgba(125, 99, 173, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 .pixel-btn.btn-icon {
@@ -3902,5 +3906,121 @@ html[data-theme="night"] .back-top-fab {
     max-height: 170px;
   }
 }
+
+/* ============================================================
+   10. V15 高奢艺术画册质感精雕（Editorial Serif × Rose Champagne Gold）
+   ============================================================ */
+.pixel-box,
+.glass-card {
+  border-color: var(--border-gold);
+  box-shadow:
+    var(--shadow-ambient),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 0 0 1px rgba(255, 245, 248, 0.36);
+}
+
+html[data-theme="night"] .pixel-box,
+html[data-theme="night"] .glass-card {
+  border-color: var(--border-gold);
+  box-shadow:
+    var(--shadow-ambient),
+    inset 0 1px 0 rgba(255, 232, 244, 0.14),
+    inset 0 0 0 1px rgba(230, 190, 138, 0.08);
+}
+
+/* 典藏级衬线排印与香槟玫瑰金箔数字 */
+.hero-title,
+.card-title,
+.section-title,
+.letter-heading,
+.storybook-title,
+.modal-title {
+  font-family: var(--font-editorial);
+  letter-spacing: 0.03em;
+}
+
+.card-badge,
+.hud-badge,
+.modal-stage-tag,
+.storybook-tag {
+  letter-spacing: 0.16em;
+  font-weight: 600;
+}
+
+.big-number,
+.countdown-val {
+  font-family: var(--font-editorial);
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, #c95884 0%, #d49a64 55%, #b64974 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme="night"] .big-number,
+html[data-theme="night"] .countdown-val {
+  background: linear-gradient(135deg, #ffd6e8 0%, #f3cea0 55%, #f3a4c6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 像素舞台升级为「玫瑰香槟金水晶展柜」质感（不改动内部任何像素小人） */
+.stage-frame,
+.stage-wrapper {
+  border: 1px solid var(--stage-border);
+  box-shadow:
+    0 18px 42px rgba(72, 36, 58, 0.14),
+    0 0 0 5px rgba(255, 250, 252, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html[data-theme="night"] .stage-frame,
+html[data-theme="night"] .stage-wrapper {
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.55),
+    0 0 0 4px rgba(230, 190, 138, 0.12),
+    inset 0 1px 0 rgba(255, 240, 248, 0.15);
+}
+
+/* 五口之家绘本封面增加美术馆内嵌双金线画框 */
+.storybook-media::after {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 232, 214, 0.36);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.storybook-cta {
+  background: linear-gradient(135deg, rgba(217, 107, 147, 0.92) 0%, rgba(182, 73, 116, 0.94) 100%);
+  border: 1px solid rgba(255, 232, 214, 0.58);
+  box-shadow: 0 10px 26px rgba(182, 73, 116, 0.38);
+}
+
+/* 隐藏情书升级为暖象牙棉纸鎏金信笺 */
+.letter-paper {
+  background: linear-gradient(180deg, #fffdf9 0%, #fdf5f7 100%);
+  border: 1px solid rgba(214, 164, 108, 0.36);
+  box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.72), 0 12px 30px rgba(72, 36, 58, 0.08);
+}
+
+html[data-theme="night"] .letter-paper {
+  background: linear-gradient(180deg, rgba(32, 21, 42, 0.95) 0%, rgba(22, 15, 31, 0.98) 100%);
+  border: 1px solid rgba(230, 190, 138, 0.32);
+  box-shadow: inset 0 0 0 5px rgba(230, 190, 138, 0.07), 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.section-nav-bar {
+  border-color: var(--border-gold);
+  box-shadow: 0 10px 30px rgba(72, 36, 58, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+html[data-theme="night"] .section-nav-bar {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 236, 246, 0.12);
+}
+
 
 
