@@ -1,4 +1,4 @@
-var CACHE_NAME = "love-pixel-cache-v13";
+var CACHE_NAME = "love-pixel-cache-v14";
 var STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -8,7 +8,11 @@ var STATIC_ASSETS = [
   "./config.js",
   "./app.js",
   "./manifest.json",
-  "./icon-192.svg"
+  "./icon-192.svg",
+  "./assets/hero-backdrop.webp",
+  "./assets/story-banner.webp",
+  "./assets/xmas-sky-bg.webp",
+  "./assets/xmas-pet-postcard.webp"
 ];
 
 self.addEventListener("install", function (ev) {
