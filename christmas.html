@@ -422,6 +422,10 @@
     }
 
     .wish-mini-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       padding: 6px 10px;
       border-radius: 10px;
       background: rgba(252, 198, 228, 0.08);
@@ -431,9 +435,35 @@
       line-height: 1.5;
     }
 
+    .wish-mini-text {
+      flex: 1;
+      word-break: break-word;
+    }
+
     .wish-mini-item strong {
       color: #ffd8ee;
       margin-right: 6px;
+    }
+
+    .wish-del-btn {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 204, 228, 0.24);
+      background: rgba(255, 130, 175, 0.14);
+      color: rgba(255, 214, 232, 0.85);
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wish-del-btn:hover {
+      background: rgba(255, 102, 152, 0.34);
+      color: #fff;
     }
 
     .xmas-actions {
@@ -553,6 +583,7 @@
       <div class="xmas-meta" id="wv-date"></div>
       <div class="xmas-actions">
         <button class="xmas-btn-primary" id="btn-wv-add" type="button">🌠 我也挂一颗</button>
+        <button class="xmas-btn-ghost" id="btn-wv-del" type="button">删除这条</button>
         <button class="xmas-btn-ghost" id="btn-wv-close" type="button">关上星光 ♥</button>
       </div>
     </div>
@@ -597,7 +628,9 @@
       var wvText = document.getElementById("wv-text");
       var wvDate = document.getElementById("wv-date");
       var btnWvAdd = document.getElementById("btn-wv-add");
+      var btnWvDel = document.getElementById("btn-wv-del");
       var btnWvClose = document.getElementById("btn-wv-close");
+      var currentViewingWishId = "";
 
       // 默认 0 号为「樱粉钻尘」（原片级暗部低饱和+高光归纯白，绝不塑料荧光粉），另附原片冰晶蓝与幻梦紫粉
       var PALETTES = [
@@ -726,8 +759,12 @@
       var wishMeteors = [];
       var selectedWishAuthor = "李昊淼";
 
-      // 极细 1px 镂空雪花 / 香槟金小挂件（绝无实心塑料球！）
+      // 18 枚极细 1px 全透明镂空挂件 + 65 颗碎钻十字星芒闪点 + 24 颗绕树升腾星光萤火 + 偶发夜空流星
       var wireOrnaments = [];
+      var diamondGlints = [];
+      var risingFireflies = [];
+      var skyMeteors = [];
+      var nextSkyMeteorAt = 5.5;
       var snowFlakes = [];
 
       // 确定性伪随机
@@ -875,8 +912,8 @@
 
       function buildStarfieldData() {
         seed = 20240304;
-        TREE_N = isMobile ? 10500 : 18500;
-        RING_N = isMobile ? 2200  : 4200;
+        TREE_N = isMobile ? 13000 : 22500;
+        RING_N = isMobile ? 3500  : 5500;
         TOTAL_N = TREE_N + RING_N;
 
         aTreePos   = new Float32Array(TOTAL_N * 3);
@@ -885,24 +922,40 @@
         aKind      = new Float32Array(TOTAL_N);
         aRingParam = new Float32Array(TOTAL_N * 3);
 
-        // 1. 构建 18,500 颗主树体极细碎钻星云（沿 5.6 圈螺旋带聚集 + 带间呼吸暗缝）
+        var TIERS = 9; // 9 层云杉丰盈波浪裙摆层次
+
+        // 1. 构建 22,500 颗主树体极细碎钻星云（螺旋云带 + 9 层优雅云杉下垂枝瓣，饱满而不厚重！）
         for (var i = 0; i < TREE_N; i++) {
-          // 底部自然更密，顶部收尖精致
           var h = 1 - Math.sqrt(rand());
           var baseR = treeRadiusAt(h);
           var spiralAng = h * RIBBON_TURNS * Math.PI * 2;
 
-          var isBand = rand() < 0.68; // 68% 紧贴螺旋云带，32% 作为通透内部散云
+          // 9 层云杉自然锯齿裙摆轮廓（层底舒展外探、枝尖微垂）
+          var tierPos = h * TIERS;
+          var tierIdx = Math.floor(tierPos);
+          var tierLocal = tierPos - tierIdx;
+          var boughs = Math.max(6, Math.round(11 - h * 5));
+
+          var roll = rand();
           var ang, r, yOff;
-          if (isBand) {
-            ang = spiralAng + gaussRand() * 0.46;
-            // 轻微松枝外探有机感，底部略散开
-            var branchRipple = 1 + 0.065 * Math.cos(ang * 7 + h * 14);
-            r = baseR * (0.76 + rand() * 0.30) * branchRipple;
-            yOff = gaussRand() * 0.032 - (r / (baseR + 0.01)) * 0.025;
-          } else {
+          if (roll < 0.54) {
+            // 主螺旋浓密粉钻星云带（紧贴主丝带下方形成发光骨相）
+            ang = spiralAng + gaussRand() * 0.44;
+            var lobe1 = 0.5 + 0.5 * Math.cos(ang * boughs + tierIdx * 0.9);
+            var skirt1 = (1 - tierLocal * 0.24) * (0.86 + 0.24 * lobe1);
+            r = baseR * (0.78 + rand() * 0.28) * skirt1;
+            yOff = gaussRand() * 0.030 - Math.pow(r / (baseR + 0.01), 1.6) * 0.042;
+          } else if (roll < 0.80) {
+            // 9 层松枝外缘舒展霜雪裙摆（赋予丰盈优美树形剪影）
             ang = rand() * Math.PI * 2;
-            r = baseR * Math.sqrt(rand()) * 0.94;
+            var lobe2 = 0.5 + 0.5 * Math.cos(ang * boughs + tierIdx * 0.9);
+            var skirt2 = (1 - tierLocal * 0.30) * (0.82 + 0.32 * Math.pow(lobe2, 1.25));
+            r = baseR * (0.58 + 0.44 * Math.pow(rand(), 0.55)) * skirt2;
+            yOff = (rand() - 0.5) * 0.042 - Math.pow(r / (baseR + 0.01), 1.7) * 0.055;
+          } else {
+            // 通透星云内芯散尘（营造立体体积纵深而不透死黑）
+            ang = rand() * Math.PI * 2;
+            r = baseR * Math.sqrt(rand()) * 0.88;
             yOff = (rand() - 0.5) * 0.055;
           }
 
@@ -914,18 +967,18 @@
           aTreePos[i * 3 + 1] = ty;
           aTreePos[i * 3 + 2] = tz;
 
-          // 严格遵循参考视频实测亮度金字塔：75% 暗微尘 / 21% 中调星辉 / 4% 瞬时纯白碎钻
+          // 亮度金字塔：70% 柔暗微尘做厚实体积 + 25% 樱粉中调星辉 + 5% 瞬时纯白碎钻眨眼
           var tierRoll = rand();
           var tier, ptSize;
-          if (tierRoll < 0.75) {
+          if (tierRoll < 0.70) {
             tier = 0.0;
-            ptSize = 1.05 + rand() * 0.75; // 1.0~1.8px 极细暗微尘
-          } else if (tierRoll < 0.96) {
+            ptSize = 1.15 + rand() * 0.80;
+          } else if (tierRoll < 0.95) {
             tier = 1.0;
-            ptSize = 1.55 + rand() * 1.05; // 1.6~2.6px 中调星辉
+            ptSize = 1.65 + rand() * 1.10;
           } else {
             tier = 2.0;
-            ptSize = 2.35 + rand() * 1.45; // 2.4~3.8px 锐利碎钻闪点
+            ptSize = 2.40 + rand() * 1.45;
           }
 
           aMeta[i * 4]     = clamp(h, 0, 1);
@@ -940,13 +993,13 @@
           aHeartPos[i * 3 + 2] = hp[2];
         }
 
-        // 2. 构建 4,200 颗宽幅扁平星河波纹环（3~4 圈同心细粒子波浪环，宽达树底 2.5 倍！）
-        var ringRadii = [0.68, 1.04, 1.46, 1.94];
+        // 2. 构建 5,500 颗宽幅扁平星河波纹环（4 圈同心波浪环 + 中心微光星池，宏大梦幻）
+        var ringRadii = [0.64, 1.02, 1.44, 1.92];
         for (var j = 0; j < RING_N; j++) {
           var idx = TREE_N + j;
           var layer = j % 4;
-          var baseRad = ringRadii[layer] + gaussRand() * (0.055 + layer * 0.025);
-          if (baseRad < 0.16) baseRad = 0.16 + rand() * 0.35;
+          var baseRad = ringRadii[layer] + gaussRand() * (0.06 + layer * 0.028);
+          if (baseRad < 0.14) baseRad = 0.14 + rand() * 0.36;
           var bAng = rand() * Math.PI * 2;
 
           aTreePos[idx * 3]     = Math.sin(bAng) * baseRad;
@@ -957,9 +1010,9 @@
           aRingParam[idx * 3 + 1] = bAng;
           aRingParam[idx * 3 + 2] = layer / 3;
 
-          var rTier = rand() < 0.72 ? 0.0 : (rand() < 0.94 ? 1.0 : 2.0);
-          var rSize = rTier === 0.0 ? (1.0 + rand() * 0.65) : (rTier === 1.0 ? (1.45 + rand() * 0.85) : (2.1 + rand() * 1.0));
-          aMeta[idx * 4]     = clamp((baseRad - 0.25) / 1.95, 0, 1); // 用半径归一化做由内向外扩散进度
+          var rTier = rand() < 0.66 ? 0.0 : (rand() < 0.92 ? 1.0 : 2.0);
+          var rSize = rTier === 0.0 ? (1.1 + rand() * 0.70) : (rTier === 1.0 ? (1.55 + rand() * 0.90) : (2.2 + rand() * 1.05));
+          aMeta[idx * 4]     = clamp((baseRad - 0.22) / 1.95, 0, 1);
           aMeta[idx * 4 + 1] = rSize;
           aMeta[idx * 4 + 2] = rTier;
           aMeta[idx * 4 + 3] = rand() * Math.PI * 2;
@@ -976,20 +1029,56 @@
         aTextPos1 = sampleTextCloud(TEXT_PHRASES[1], TOTAL_N);
         aTextPos2 = sampleTextCloud(TEXT_PHRASES[2], TOTAL_N);
 
-        // 3. 极克制的 10 枚 1px 全透明镂空雪花 / 香槟金细线小挂件（零实心塑料球！）
+        // 3. 18 枚极细 1px 全透明镂空挂件（六角冰晶雪花 + 香槟金细线小铃铛 + 1px 镂空小爱心，0 实心塑料球！）
         wireOrnaments = [];
-        for (var wo = 0; wo < 10; wo++) {
-          var wh = 0.16 + (wo / 10) * 0.68 + (rand() - 0.5) * 0.04;
-          var wang = wo * 2.399 + 0.4; // 黄金角均匀错落分布
-          var wr = treeRadiusAt(wh) * 0.94;
+        var wireTypes = ["snowflake", "bell", "miniheart"];
+        for (var wo = 0; wo < 18; wo++) {
+          var wh = 0.11 + (wo / 18) * 0.76 + (rand() - 0.5) * 0.03;
+          var wang = wo * 2.39996 + 0.35;
+          var wr = treeRadiusAt(wh) * 0.96;
           wireOrnaments.push({
             h: wh,
             x: Math.sin(wang) * wr,
             y: TREE_BOT_Y + 0.02 + wh * (TREE_H - 0.02),
             z: Math.cos(wang) * wr,
-            type: wo % 3 === 0 ? "bell" : "snowflake",
-            size: 10 + rand() * 5,
+            type: wireTypes[wo % 3],
+            size: 9 + rand() * 5.5,
             phase: rand() * Math.PI * 2
+          });
+        }
+
+        // 4. 65 颗真实微型钻石十字针芒闪点（挂在 9 层松枝外缘，独立高次幂曲线随机“眨眼”）
+        diamondGlints = [];
+        var glintCount = isMobile ? 42 : 68;
+        for (var dg = 0; dg < glintCount; dg++) {
+          var gh = 0.07 + Math.pow(rand(), 0.78) * 0.87;
+          var gang = rand() * Math.PI * 2;
+          var gr = treeRadiusAt(gh) * (0.86 + rand() * 0.18);
+          diamondGlints.push({
+            h: gh,
+            x: Math.sin(gang) * gr,
+            y: TREE_BOT_Y + 0.02 + gh * (TREE_H - 0.02),
+            z: Math.cos(gang) * gr,
+            len: 6.5 + rand() * 8.5,
+            speed: 1.6 + rand() * 2.6,
+            phase: rand() * Math.PI * 2,
+            isGold: dg % 4 === 0
+          });
+        }
+
+        // 5. 24 颗绕树缓缓螺旋升腾的「粉金魔法星光萤火精灵」
+        risingFireflies = [];
+        var ffCount = isMobile ? 16 : 24;
+        for (var ff = 0; ff < ffCount; ff++) {
+          risingFireflies.push({
+            h: rand(),
+            angle: rand() * Math.PI * 2,
+            speedH: 0.055 + rand() * 0.065,
+            speedAng: (0.45 + rand() * 0.55) * (ff % 2 === 0 ? 1 : -1),
+            radMul: 1.08 + rand() * 0.34,
+            size: 1.4 + rand() * 1.6,
+            phase: rand() * Math.PI * 2,
+            isGold: ff % 3 === 0
           });
         }
 
@@ -1106,17 +1195,17 @@
         "  float twBase = 0.5 + 0.5 * sin(uTime * spd + phase);",
         "  float shimmer = pow(twBase, tier > 1.5 ? 6.0 : (tier > 0.5 ? 3.0 : 1.6));",
 
-        "  float depthFade = clamp(0.46 + (z2 + 0.9) * 0.34, 0.22, 1.0);",
-        "  float baseAlpha = tier > 1.5 ? (0.16 + 0.84 * shimmer) : (tier > 0.5 ? (0.28 + 0.38 * shimmer) : (0.14 + 0.16 * shimmer));",
-        "  baseAlpha *= (1.0 + uBeat * (tier > 1.5 ? 0.30 : 0.12));",
+        "  float depthFade = clamp(0.48 + (z2 + 0.9) * 0.34, 0.26, 1.0);",
+        "  float baseAlpha = tier > 1.5 ? (0.20 + 0.80 * shimmer) : (tier > 0.5 ? (0.36 + 0.42 * shimmer) : (0.19 + 0.21 * shimmer));",
+        "  baseAlpha *= (1.0 + uBeat * (tier > 1.5 ? 0.32 : 0.14));",
 
         "  vTier = tier;",
         "  vSparklePeak = shimmer;",
         "  vIsRing = aKind;",
         "  vAlpha = clamp(baseAlpha * depthFade * vis, 0.0, 1.0);",
 
-        "  float sizeBoost = (tier > 1.5 ? (0.75 + 0.65 * shimmer) : 1.0);",
-        "  gl_PointSize = clamp(ptSize * p * uDpr * sizeBoost, 1.0, 11.0);",
+        "  float sizeBoost = (tier > 1.5 ? (0.78 + 0.68 * shimmer) : 1.0);",
+        "  gl_PointSize = clamp(ptSize * p * uDpr * sizeBoost, 1.15, 11.5);",,
         "}"
       ].join("\n");
 
@@ -1389,42 +1478,72 @@
         bgCtx.restore();
       }
 
-      // 单条极细锐利连续螺旋光丝（前景 2.4~3.2px 纯白核心+窄樱粉晕，背面迅速压暗至 1px、24% 透明）
+      // 双螺旋流光交织细丝：主 5.6 圈纯白/樱粉锐利丝带 + 副错开半圈香槟暖金纤细丝带（前景锐亮、背面压暗 24%）
       function drawSharpSpiralRibbon(progress, totalYaw, ribbonAlpha) {
         if (progress <= 0.004 || ribbonAlpha <= 0.01) return;
         var pal = PALETTES[paletteIdx];
         var segs = isMobile ? 220 : 380;
-        var prev = null;
 
         fxCtx.save();
         fxCtx.globalCompositeOperation = "lighter";
         fxCtx.lineCap = "round";
         fxCtx.lineJoin = "round";
 
+        // 1. 副香槟暖金微光细丝（错开半圈 +PI，成型中优雅伴生交织）
+        var secProg = clamp((progress - 0.08) / 0.92, 0, 1);
+        if (secProg > 0.01) {
+          var prev2 = null;
+          for (var j = 0; j <= segs; j += 2) {
+            var u2 = (j / segs) * secProg;
+            var ang2 = u2 * RIBBON_TURNS * Math.PI * 2 + Math.PI;
+            var r2 = treeRadiusAt(u2) * 1.035 + 0.014;
+            var y2 = TREE_BOT_Y + 0.02 + u2 * (TREE_H - 0.02);
+            var pt2 = project3D(Math.sin(ang2) * r2, y2, Math.cos(ang2) * r2, totalYaw);
+            if (prev2) {
+              var z2 = clamp((pt2.z + 0.85) / 1.70, 0, 1);
+              var f2 = smoothstep(0.20, 0.72, z2);
+              var wave2 = 0.78 + 0.22 * Math.sin(u2 * 22 - storyTime * 2.2);
+              fxCtx.strokeStyle = "rgba(246, 206, 158, " + (lerp(0.05, 0.20, f2) * ribbonAlpha * wave2) + ")";
+              fxCtx.lineWidth = lerp(2.0, 5.2, f2) * pt2.p * lerp(1.0, 0.6, u2);
+              fxCtx.beginPath();
+              fxCtx.moveTo(prev2.sx, prev2.sy);
+              fxCtx.lineTo(pt2.sx, pt2.sy);
+              fxCtx.stroke();
+
+              fxCtx.strokeStyle = "rgba(255, 240, 214, " + (lerp(0.12, 0.56, f2) * ribbonAlpha * wave2) + ")";
+              fxCtx.lineWidth = lerp(0.55, 1.35, f2) * pt2.p * lerp(1.0, 0.65, u2);
+              fxCtx.beginPath();
+              fxCtx.moveTo(prev2.sx, prev2.sy);
+              fxCtx.lineTo(pt2.sx, pt2.sy);
+              fxCtx.stroke();
+            }
+            prev2 = pt2;
+          }
+        }
+
+        // 2. 主锐利纯白/樱粉流光螺旋丝带
+        var prev = null;
         for (var i = 0; i <= segs; i++) {
           var u = (i / segs) * progress;
           var sp = getSpiralPoint(u);
           var pt = project3D(sp.x, sp.y, sp.z, totalYaw);
           if (prev) {
-            // 深度决定粗细与透明度：前景锐利纯白、背面细暗，一秒钉死 3D 空间骨相！
             var zNorm = clamp((pt.z + 0.85) / 1.70, 0, 1);
             var frontFactor = smoothstep(0.18, 0.72, zNorm);
             var tipBoost = (progress < 0.995 && i > segs - 18) ? 1.35 : 1.0;
 
-            var glowW = lerp(3.2, 8.8, frontFactor) * pt.p * lerp(1.1, 0.65, u);
-            var coreW = lerp(0.9, 2.7, frontFactor) * pt.p * lerp(1.08, 0.68, u);
-            var glowA = lerp(0.06, 0.28, frontFactor) * ribbonAlpha * tipBoost;
-            var coreA = lerp(0.22, 0.94, frontFactor) * ribbonAlpha * tipBoost;
+            var glowW = lerp(3.4, 9.2, frontFactor) * pt.p * lerp(1.1, 0.65, u);
+            var coreW = lerp(0.95, 2.75, frontFactor) * pt.p * lerp(1.08, 0.68, u);
+            var glowA = lerp(0.06, 0.30, frontFactor) * ribbonAlpha * tipBoost;
+            var coreA = lerp(0.22, 0.95, frontFactor) * ribbonAlpha * tipBoost;
 
-            // 外层极窄柔和光晕
-            fxCtx.strokeStyle = hexToRgba(pal.ribbonGlow, clamp(glowA, 0, 0.9));
+            fxCtx.strokeStyle = hexToRgba(pal.ribbonGlow, clamp(glowA, 0, 0.92));
             fxCtx.lineWidth = glowW;
             fxCtx.beginPath();
             fxCtx.moveTo(prev.sx, prev.sy);
             fxCtx.lineTo(pt.sx, pt.sy);
             fxCtx.stroke();
 
-            // 极锐利纯白核心细丝
             fxCtx.strokeStyle = hexToRgba(pal.ribbonCore, clamp(coreA, 0, 1));
             fxCtx.lineWidth = coreW;
             fxCtx.beginPath();
@@ -1536,7 +1655,7 @@
         fxCtx.restore();
       }
 
-      // 极细 1px 全透明镂空雪花 & 镂空香槟金线框小铃铛（完全中空透出星尘，毫无塑料球感！）
+      // 极细 1px 全透明镂空挂件：冰晶雪花 + 香槟金细线小铃铛 + 1px 镂空小爱心（零实心塑料球！）
       function drawWireOrnaments(totalYaw, alpha) {
         if (alpha <= 0.01) return;
         var pal = PALETTES[paletteIdx];
@@ -1549,7 +1668,7 @@
           var pt = project3D(o.x, o.y, o.z, totalYaw);
           if (pt.z < -0.15) continue;
           var zFade = clamp((pt.z + 0.25) / 0.95, 0.15, 1.0);
-          var tw = 0.72 + 0.28 * Math.sin(storyTime * 1.9 + o.phase);
+          var tw = 0.70 + 0.30 * Math.sin(storyTime * 1.9 + o.phase);
           var sz = o.size * pt.p;
 
           fxCtx.save();
@@ -1557,7 +1676,6 @@
           fxCtx.globalAlpha = alpha * zFade * tw;
 
           if (o.type === "snowflake") {
-            // 极细 1px 六角冰晶细线雪花
             fxCtx.strokeStyle = pal.wireSnow;
             fxCtx.rotate(storyTime * 0.12 + o.phase);
             for (var k = 0; k < 6; k++) {
@@ -1571,8 +1689,16 @@
               fxCtx.lineTo(sz * 0.24, -sz * 0.78);
               fxCtx.stroke();
             }
+          } else if (o.type === "miniheart") {
+            // 极细 1px 全透明镂空小爱心线框
+            fxCtx.strokeStyle = pal.wireSnow;
+            var hs = sz * 0.46;
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, hs * 0.9);
+            fxCtx.bezierCurveTo(-hs * 1.35, hs * 0.1, -hs * 1.1, -hs * 0.95, 0, -hs * 0.28);
+            fxCtx.bezierCurveTo(hs * 1.1, -hs * 0.95, hs * 1.35, hs * 0.1, 0, hs * 0.9);
+            fxCtx.stroke();
           } else {
-            // 极细 1px 镂空玫瑰香槟金小铃铛线框
             fxCtx.strokeStyle = pal.wireGold;
             var r = sz * 0.55;
             fxCtx.beginPath();
@@ -1590,6 +1716,144 @@
           fxCtx.restore();
         }
         fxCtx.restore();
+      }
+
+      // 65 颗真实微型钻石十字针芒眨眼闪烁点（镶满松枝外缘的真实碎钻火彩）
+      function drawDiamondGlints(growProgress, totalYaw, alpha) {
+        if (alpha <= 0.01) return;
+        var pal = PALETTES[paletteIdx];
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = "lighter";
+        for (var i = 0; i < diamondGlints.length; i++) {
+          var g = diamondGlints[i];
+          if (g.h > growProgress) continue;
+          var pt = project3D(g.x, g.y, g.z, totalYaw);
+          if (pt.z < -0.18) continue;
+          var peak = Math.pow(0.5 + 0.5 * Math.sin(storyTime * g.speed + g.phase), 7);
+          if (peak < 0.08) continue;
+          var len = g.len * pt.p * (0.45 + 0.85 * peak) * (1 + beatEnergy * 0.22);
+          var tint = g.isGold ? "#ffe4b5" : pal.rayTint;
+          var a = peak * alpha * clamp((pt.z + 0.3) * 0.9, 0.25, 1.0);
+          fxCtx.save();
+          fxCtx.translate(pt.sx, pt.sy);
+          drawNeedleRay(0, len, 0.95, a, tint);
+          drawNeedleRay(Math.PI / 2, len, 0.95, a, tint);
+          fxCtx.restore();
+        }
+        fxCtx.restore();
+      }
+
+      // 24 颗绕树缓缓螺旋升腾的「粉金魔法星光萤火精灵」
+      function drawRisingFireflies(dt, totalYaw, alpha) {
+        if (alpha <= 0.01) return;
+        var pal = PALETTES[paletteIdx];
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = "lighter";
+        for (var i = 0; i < risingFireflies.length; i++) {
+          var f = risingFireflies[i];
+          f.h += f.speedH * dt;
+          f.angle += f.speedAng * dt;
+          if (f.h > 1.06) { f.h = 0.0; f.angle = Math.random() * Math.PI * 2; }
+
+          var fade = smoothstep(0.0, 0.14, f.h) * (1 - smoothstep(0.84, 1.06, f.h));
+          var r = treeRadiusAt(clamp(f.h, 0, 1)) * f.radMul + 0.06;
+          var y = TREE_BOT_Y + f.h * TREE_H;
+          var pt = project3D(Math.sin(f.angle) * r, y, Math.cos(f.angle) * r, totalYaw);
+
+          // 极细上升尾迹
+          var prevH = Math.max(0, f.h - 0.032);
+          var prevAng = f.angle - f.speedAng * 0.42;
+          var pr = treeRadiusAt(clamp(prevH, 0, 1)) * f.radMul + 0.06;
+          var ptPrev = project3D(Math.sin(prevAng) * pr, TREE_BOT_Y + prevH * TREE_H, Math.cos(prevAng) * pr, totalYaw);
+
+          var tw = 0.55 + 0.45 * Math.sin(storyTime * 4.2 + f.phase);
+          var fa = alpha * fade * tw * clamp((pt.z + 1.0) * 0.55, 0.22, 0.95);
+          if (fa <= 0.02) continue;
+
+          var col = f.isGold ? "#ffe6ba" : pal.rayTint;
+          var lg = fxCtx.createLinearGradient(ptPrev.sx, ptPrev.sy, pt.sx, pt.sy);
+          lg.addColorStop(0, "rgba(255,255,255,0)");
+          lg.addColorStop(1, hexToRgba(col, fa * 0.72));
+          fxCtx.strokeStyle = lg;
+          fxCtx.lineWidth = Math.max(0.8, f.size * 0.65 * pt.p);
+          fxCtx.lineCap = "round";
+          fxCtx.beginPath();
+          fxCtx.moveTo(ptPrev.sx, ptPrev.sy);
+          fxCtx.lineTo(pt.sx, pt.sy);
+          fxCtx.stroke();
+
+          fxCtx.fillStyle = "rgba(255,252,254," + fa + ")";
+          fxCtx.beginPath();
+          fxCtx.arc(pt.sx, pt.sy, f.size * pt.p, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        fxCtx.restore();
+      }
+
+      // 树底深暗冰湖柔焦树影倒影 + 高空偶发浪漫流星
+      function drawIceReflectionAndSkyMeteors(dt, growProgress, totalYaw, alpha) {
+        var pal = PALETTES[paletteIdx];
+
+        // 1. 冰湖面淡淡粉金倒置树影（呼应冰湖镜面空间感）
+        if (growProgress > 0.15 && alpha > 0.02) {
+          var reflVis = smoothstep(0.15, 0.85, growProgress) * alpha;
+          var pTop = project3D(0, TREE_BOT_Y - 0.05, 0, totalYaw);
+          var pBot = project3D(0, TREE_BOT_Y - 0.62, 0, totalYaw);
+          var rw = getViewScale() * 0.54;
+          bgCtx.save();
+          bgCtx.globalCompositeOperation = "lighter";
+          var rg = bgCtx.createLinearGradient(pTop.sx, pTop.sy, pBot.sx, pBot.sy);
+          rg.addColorStop(0.0, hexToRgba(pal.ribbonGlow, (0.14 + beatEnergy * 0.06) * reflVis));
+          rg.addColorStop(0.5, hexToRgba(pal.ribbonGlow, 0.05 * reflVis));
+          rg.addColorStop(1.0, "rgba(0,0,0,0)");
+          bgCtx.fillStyle = rg;
+          bgCtx.beginPath();
+          bgCtx.moveTo(pTop.sx - rw, pTop.sy);
+          bgCtx.lineTo(pTop.sx + rw, pTop.sy);
+          bgCtx.lineTo(pBot.sx, pBot.sy);
+          bgCtx.closePath();
+          bgCtx.fill();
+          bgCtx.restore();
+        }
+
+        // 2. 高空偶发浪漫流星（每 4.5 ~ 7.5 秒划过一颗纤细粉白流星）
+        if (storyTime >= nextSkyMeteorAt) {
+          nextSkyMeteorAt = storyTime + 4.5 + Math.random() * 3.2;
+          var fromLeft = Math.random() < 0.5;
+          skyMeteors.push({
+            x: fromLeft ? W * (0.08 + Math.random() * 0.35) : W * (0.58 + Math.random() * 0.34),
+            y: H * (0.04 + Math.random() * 0.18),
+            vx: (fromLeft ? 1 : -1) * (240 + Math.random() * 140),
+            vy: 90 + Math.random() * 70,
+            life: 0,
+            maxLife: 0.75 + Math.random() * 0.40
+          });
+        }
+        if (skyMeteors.length > 0) {
+          fxCtx.save();
+          fxCtx.globalCompositeOperation = "lighter";
+          for (var si = skyMeteors.length - 1; si >= 0; si--) {
+            var sm = skyMeteors[si];
+            sm.life += dt;
+            if (sm.life >= sm.maxLife) { skyMeteors.splice(si, 1); continue; }
+            sm.x += sm.vx * dt;
+            sm.y += sm.vy * dt;
+            var sf = Math.sin((sm.life / sm.maxLife) * Math.PI);
+            var tailX = sm.x - sm.vx * 0.14;
+            var tailY = sm.y - sm.vy * 0.14;
+            var sg = fxCtx.createLinearGradient(tailX, tailY, sm.x, sm.y);
+            sg.addColorStop(0, "rgba(255,255,255,0)");
+            sg.addColorStop(1, "rgba(255,244,252," + (0.78 * sf) + ")");
+            fxCtx.strokeStyle = sg;
+            fxCtx.lineWidth = 1.6;
+            fxCtx.lineCap = "round";
+            fxCtx.beginPath();
+            fxCtx.moveTo(tailX, tailY);
+            fxCtx.lineTo(sm.x, sm.y);
+            fxCtx.stroke();
+          }
+          fxCtx.restore();
+        }
       }
 
       // 树冠上的云端双人金色许愿星（锐利细针星芒，绝非笨重圆球）
@@ -1679,23 +1943,31 @@
         // A. 渲染底层 WebGL 22,700 颗极细碎钻星云与地面星河波纹环
         var usedGL = renderWebGLParticles(growProgress, ringExpand, totalYaw);
 
-        // B. 清空并绘制顶层 2D 精致元素
+        // B. 清空并绘制底层极光冰湖倒影 + 顶层 2D 精致元素
         fxCtx.clearRect(0, 0, W, H);
         drawNightBackdrop();
+        drawIceReflectionAndSkyMeteors(dt, growProgress, totalYaw, treeOnlyVis);
 
         // 若无 WebGL 则平滑回退 2D 极细微尘渲染
         if (!usedGL) {
           renderFallback2DParticles(growProgress, ringExpand, totalYaw);
         }
 
-        // C. 单条极细锐利连续螺旋光丝（树体模式显示）
+        // C. 双螺旋交织流光细丝（主纯白樱粉 + 副香槟暖金）
         drawSharpSpiralRibbon(growProgress, totalYaw, treeOnlyVis);
 
-        // D. 极细 1px 镂空雪花与香槟金细线挂件（7.2s 成型后柔和淡入，零实心塑料球！）
+        // C2. 65 颗真实微型钻石十字针芒眨眼闪烁点
+        drawDiamondGlints(growProgress, totalYaw, treeOnlyVis);
+
+        // C3. 24 颗绕树盘旋升腾的魔法粉金星光萤火精灵
+        var ffVis = smoothstep(5.5, 7.6, storyTime) * treeOnlyVis;
+        drawRisingFireflies(dt, totalYaw, ffVis);
+
+        // D. 18 枚极细 1px 镂空雪花、香槟金小铃铛与镂空小爱心（零实心塑料球！）
         var wireVis = smoothstep(7.15, 8.60, storyTime) * treeOnlyVis;
         drawWireOrnaments(totalYaw, wireVis);
 
-        // E. 树冠上的双人云端许愿星（7.6s 后轻柔可见，可点击查看）
+        // E. 树冠上的双人云端许愿星（7.6s 后轻柔可见，可点击查看或删除）
         var wishVis = smoothstep(7.50, 8.60, storyTime) * treeOnlyVis;
         drawWishStars(totalYaw, wishVis);
 
@@ -2028,8 +2300,8 @@
       window.addEventListener("keydown", unlockOnGesture, { passive: true, capture: true });
       document.addEventListener("WeixinJSBridgeReady", function () { tryAutoStartMusic(false); });
 
-      // 双人云端「挂许愿星」同步（本地保底 + 跨站共享云端接口）
-      var WISH_LOCAL_KEY = "love-miao-le-xmas-wishes-v1";
+      // 双人云端「挂许愿星」同步（以云端为权威源，彻底清理本地已删旧记录）
+      var WISH_LOCAL_KEY = "love-miao-le-xmas-wishes-v2";
       var WISH_SYNC_URL = (location.hostname === "love-miao-le.netlify.app" || location.hostname === "localhost" || location.hostname === "127.0.0.1")
         ? "/api/love-sync"
         : "https://love-miao-le.netlify.app/api/love-sync";
@@ -2054,33 +2326,66 @@
         return out.slice(0, 24);
       }
 
+      function deleteXmasWish(wishId) {
+        if (!wishId) return;
+        xmasWishes = xmasWishes.filter(function (w) { return w.id !== wishId; });
+        try { localStorage.setItem(WISH_LOCAL_KEY, JSON.stringify(xmasWishes)); } catch (e) {}
+        renderWishMiniList();
+        if (currentViewingWishId === wishId) {
+          currentViewingWishId = "";
+          wishViewModal.hidden = true;
+        }
+        if (typeof fetch === "function" && location.protocol && location.protocol.indexOf("http") === 0) {
+          fetch(WISH_SYNC_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "delXmasWish", payload: { id: wishId } })
+          }).catch(function () {});
+        }
+        showToast("已从树冠摘下这条愿望 ✨", 2200);
+      }
+
       function renderWishMiniList() {
         if (!wishListMini) return;
         wishListMini.innerHTML = "";
         for (var i = 0; i < xmasWishes.length; i++) {
-          var w = xmasWishes[i];
-          var div = document.createElement("div");
-          div.className = "wish-mini-item";
-          div.innerHTML = "<strong>⭐ " + escapeHtml(w.author) + ":</strong>" + escapeHtml(w.text);
-          wishListMini.appendChild(div);
+          (function (w) {
+            var div = document.createElement("div");
+            div.className = "wish-mini-item";
+            var span = document.createElement("span");
+            span.className = "wish-mini-text";
+            span.innerHTML = "<strong>⭐ " + escapeHtml(w.author) + ":</strong>" + escapeHtml(w.text);
+            var del = document.createElement("button");
+            del.className = "wish-del-btn";
+            del.type = "button";
+            del.title = "删除这条愿望";
+            del.textContent = "×";
+            del.addEventListener("click", function () { deleteXmasWish(w.id); });
+            div.appendChild(span);
+            div.appendChild(del);
+            wishListMini.appendChild(div);
+          })(xmasWishes[i]);
         }
       }
 
       function loadXmasWishes() {
         var localList = [];
         try {
+          // 顺手清理旧版 v1 缓存防止已删除愿望复活
+          if (window.localStorage) localStorage.removeItem("love-miao-le-xmas-wishes-v1");
           var raw = window.localStorage && localStorage.getItem(WISH_LOCAL_KEY);
           if (raw) localList = JSON.parse(raw) || [];
         } catch (e) {}
-        xmasWishes = mergeWishes(localList, DEFAULT_WISHES);
+        xmasWishes = localList.length > 0 ? localList : DEFAULT_WISHES.slice();
         renderWishMiniList();
 
         if (typeof fetch === "function" && location.protocol && location.protocol.indexOf("http") === 0) {
           fetch(WISH_SYNC_URL, { cache: "no-store" })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (j) {
-              if (j && j.ok && j.state && Array.isArray(j.state.xmasWishes) && j.state.xmasWishes.length > 0) {
-                xmasWishes = mergeWishes(j.state.xmasWishes, xmasWishes);
+              if (j && j.ok && j.state && Array.isArray(j.state.xmasWishes)) {
+                // 云端为权威列表，确保云端删除后各设备同步消失
+                xmasWishes = j.state.xmasWishes.length > 0 ? j.state.xmasWishes : DEFAULT_WISHES.slice();
                 try { localStorage.setItem(WISH_LOCAL_KEY, JSON.stringify(xmasWishes)); } catch (e) {}
                 renderWishMiniList();
               }
@@ -2244,6 +2549,7 @@
           var ws = wishScreenStars[i];
           var dx = ev.clientX - ws.x, dy = ev.clientY - ws.y;
           if (dx * dx + dy * dy <= ws.r * ws.r) {
+            currentViewingWishId = ws.wish.id;
             wvAuthor.textContent = "⭐ " + ws.wish.author + " 挂下的圣诞愿望";
             wvText.textContent = "“" + ws.wish.text + "”";
             wvDate.textContent = ws.wish.date ? ("许愿日期：" + ws.wish.date) : "";
@@ -2294,6 +2600,7 @@
       });
       btnWishClose.addEventListener("click", function () { wishModal.hidden = true; });
       wishModal.addEventListener("click", function (ev) { if (ev.target === wishModal) wishModal.hidden = true; });
+      if (btnWvDel) btnWvDel.addEventListener("click", function () { if (currentViewingWishId) deleteXmasWish(currentViewingWishId); });
       btnWvClose.addEventListener("click", function () { wishViewModal.hidden = true; });
       btnWvAdd.addEventListener("click", function () { wishViewModal.hidden = true; renderWishMiniList(); wishModal.hidden = false; });
       wishViewModal.addEventListener("click", function (ev) { if (ev.target === wishViewModal) wishViewModal.hidden = true; });
