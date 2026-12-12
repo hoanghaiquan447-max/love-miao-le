@@ -654,8 +654,13 @@
           starFaceMid:   "#f3b5d6",
           starFaceDark:  "#8e4d73",
           rayTint: "#ffd2eb",
-          wireGold: "rgba(236, 198, 160, 0.58)",
-          wireSnow: "rgba(255, 232, 246, 0.46)"
+          wireGold: "rgba(248, 214, 152, 0.88)",
+          wireSnow: "rgba(255, 238, 248, 0.84)",
+          ornPink: "#ff9ed0",
+          ornCrimson: "#ff6b98",
+          ornGold: "#ffe09e",
+          ornWhite: "#fff6fb",
+          ornGreen: "#8de4c4"
         },
         {
           id: "ice",
@@ -677,8 +682,13 @@
           starFaceMid:   "#b8d4ea",
           starFaceDark:  "#637d94",
           rayTint: "#d4eeff",
-          wireGold: "rgba(210, 174, 108, 0.58)",
-          wireSnow: "rgba(220, 240, 255, 0.48)"
+          wireGold: "rgba(240, 210, 148, 0.86)",
+          wireSnow: "rgba(226, 244, 255, 0.86)",
+          ornPink: "#9cd6ff",
+          ornCrimson: "#ff88a8",
+          ornGold: "#ffe2a6",
+          ornWhite: "#f2fbff",
+          ornGreen: "#8ae6d4"
         },
         {
           id: "lilac",
@@ -700,8 +710,13 @@
           starFaceMid:   "#ddb8f7",
           starFaceDark:  "#744e98",
           rayTint: "#ebd4ff",
-          wireGold: "rgba(240, 206, 182, 0.56)",
-          wireSnow: "rgba(244, 228, 255, 0.48)"
+          wireGold: "rgba(248, 214, 170, 0.86)",
+          wireSnow: "rgba(246, 232, 255, 0.84)",
+          ornPink: "#e0a6ff",
+          ornCrimson: "#ff7fb2",
+          ornGold: "#ffe2aa",
+          ornWhite: "#fbf4ff",
+          ornGreen: "#96e8cc"
         }
       ];
       var paletteIdx = 0;
@@ -759,9 +774,8 @@
       var wishMeteors = [];
       var selectedWishAuthor = "李昊淼";
 
-      // 18 枚极细 1px 全透明镂空挂件 + 65 颗碎钻十字星芒闪点 + 24 颗绕树升腾星光萤火 + 偶发夜空流星
+      // 44 枚精致发光圣诞元素装饰挂件（蝴蝶结/礼盒/拐杖糖/金铃铛/圣诞袜/冬青花环/冰晶雪花，替代树身十字星光）+ 24 颗绕树升腾微光 + 偶发夜空流星
       var wireOrnaments = [];
-      var diamondGlints = [];
       var risingFireflies = [];
       var skyMeteors = [];
       var nextSkyMeteorAt = 5.5;
@@ -1029,40 +1043,30 @@
         aTextPos1 = sampleTextCloud(TEXT_PHRASES[1], TOTAL_N);
         aTextPos2 = sampleTextCloud(TEXT_PHRASES[2], TOTAL_N);
 
-        // 3. 18 枚极细 1px 全透明镂空挂件（六角冰晶雪花 + 香槟金细线小铃铛 + 1px 镂空小爱心，0 实心塑料球！）
+        // 3. 精致发光圣诞元素装饰挂件（7 类经典圣诞元素：蝴蝶结、小礼盒、拐杖糖、圣诞金铃铛、圣诞袜、冬青花环、六角冰晶雪花，替代树身星光！）
         wireOrnaments = [];
-        var wireTypes = ["snowflake", "bell", "miniheart"];
-        for (var wo = 0; wo < 18; wo++) {
-          var wh = 0.11 + (wo / 18) * 0.76 + (rand() - 0.5) * 0.03;
-          var wang = wo * 2.39996 + 0.35;
-          var wr = treeRadiusAt(wh) * 0.96;
+        var xmasTypes = ["bow", "gift", "candycane", "bell", "stocking", "wreath", "snowflake"];
+        var ornCount = isMobile ? 30 : 44;
+        for (var wo = 0; wo < ornCount; wo++) {
+          // 底部稍宽挂得多、顶梢更纤细克制，沿黄金角螺旋均匀错落分布
+          var u = (wo + 0.5) / ornCount;
+          var wh = 0.08 + Math.pow(u, 0.86) * 0.81 + (rand() - 0.5) * 0.02;
+          wh = clamp(wh, 0.07, 0.90);
+          var wang = wo * 2.399963 + 0.42 + (rand() - 0.5) * 0.16;
+          var wr = treeRadiusAt(wh) * (0.94 + rand() * 0.08);
+          var type = xmasTypes[wo % xmasTypes.length];
+          var baseSz = type === "snowflake" ? (10.5 + rand() * 4.5) : (12.5 + rand() * 5.0);
+          // 靠近树顶略微缩小，比例更协调
+          var taper = lerp(1.08, 0.78, wh);
           wireOrnaments.push({
             h: wh,
             x: Math.sin(wang) * wr,
             y: TREE_BOT_Y + 0.02 + wh * (TREE_H - 0.02),
             z: Math.cos(wang) * wr,
-            type: wireTypes[wo % 3],
-            size: 9 + rand() * 5.5,
-            phase: rand() * Math.PI * 2
-          });
-        }
-
-        // 4. 65 颗真实微型钻石十字针芒闪点（挂在 9 层松枝外缘，独立高次幂曲线随机“眨眼”）
-        diamondGlints = [];
-        var glintCount = isMobile ? 42 : 68;
-        for (var dg = 0; dg < glintCount; dg++) {
-          var gh = 0.07 + Math.pow(rand(), 0.78) * 0.87;
-          var gang = rand() * Math.PI * 2;
-          var gr = treeRadiusAt(gh) * (0.86 + rand() * 0.18);
-          diamondGlints.push({
-            h: gh,
-            x: Math.sin(gang) * gr,
-            y: TREE_BOT_Y + 0.02 + gh * (TREE_H - 0.02),
-            z: Math.cos(gang) * gr,
-            len: 6.5 + rand() * 8.5,
-            speed: 1.6 + rand() * 2.6,
+            type: type,
+            size: baseSz * taper,
             phase: rand() * Math.PI * 2,
-            isGold: dg % 4 === 0
+            tilt: (rand() - 0.5) * 0.24
           });
         }
 
@@ -1655,89 +1659,243 @@
         fxCtx.restore();
       }
 
-      // 极细 1px 全透明镂空挂件：冰晶雪花 + 香槟金细线小铃铛 + 1px 镂空小爱心（零实心塑料球！）
-      function drawWireOrnaments(totalYaw, alpha) {
+      // 7 类精致发光圣诞元素挂件：🎀蝴蝶结 / 🎁圣诞礼盒 / 🍬拐杖糖 / 🔔圣诞金铃铛 / 🧦圣诞袜 / 🌿冬青花环 / ❄️冰晶雪花
+      // 全透明微光玻璃+细金线质感，完全替代树身十字星光，零笨重实心塑料球！
+      function drawWireOrnaments(growProgress, totalYaw, alpha) {
         if (alpha <= 0.01) return;
         var pal = PALETTES[paletteIdx];
         fxCtx.save();
-        fxCtx.globalCompositeOperation = "lighter";
-        fxCtx.lineWidth = 1.0;
+        fxCtx.lineCap = "round";
+        fxCtx.lineJoin = "round";
 
         for (var i = 0; i < wireOrnaments.length; i++) {
           var o = wireOrnaments[i];
+          var reveal = smoothstep(o.h - 0.05, o.h + 0.09, growProgress);
+          if (reveal <= 0.02) continue;
+
           var pt = project3D(o.x, o.y, o.z, totalYaw);
-          if (pt.z < -0.15) continue;
-          var zFade = clamp((pt.z + 0.25) / 0.95, 0.15, 1.0);
-          var tw = 0.70 + 0.30 * Math.sin(storyTime * 1.9 + o.phase);
-          var sz = o.size * pt.p;
+          if (pt.z < -0.22) continue;
+          var zFade = clamp((pt.z + 0.28) / 0.95, 0.18, 1.0);
+          var tw = 0.78 + 0.22 * Math.sin(storyTime * 2.1 + o.phase) + beatEnergy * 0.10;
+          var sz = o.size * pt.p * (0.72 + 0.28 * reveal);
+          var oa = alpha * reveal * zFade * Math.min(1.0, tw);
+          var sway = Math.sin(storyTime * 1.45 + o.phase) * 0.11 + (o.tilt || 0);
 
           fxCtx.save();
           fxCtx.translate(pt.sx, pt.sy);
-          fxCtx.globalAlpha = alpha * zFade * tw;
+          fxCtx.globalAlpha = oa;
 
-          if (o.type === "snowflake") {
-            fxCtx.strokeStyle = pal.wireSnow;
-            fxCtx.rotate(storyTime * 0.12 + o.phase);
+          // 柔和微光底晕，让圣诞元素在暗夜星尘上清晰可读而不显厚重
+          fxCtx.globalCompositeOperation = "lighter";
+          var haloR = sz * 1.15;
+          var hg = fxCtx.createRadialGradient(0, 0, 0.5, 0, 0, haloR);
+          var haloHex = (o.type === "bell" || o.type === "gift") ? pal.ornGold
+            : (o.type === "wreath" ? pal.ornGreen : (o.type === "snowflake" ? pal.ornWhite : pal.ornPink));
+          hg.addColorStop(0, hexToRgba(haloHex, 0.22));
+          hg.addColorStop(1, "rgba(0,0,0,0)");
+          fxCtx.fillStyle = hg;
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, haloR, 0, Math.PI * 2);
+          fxCtx.fill();
+
+          fxCtx.lineWidth = Math.max(1.05, sz * 0.095);
+
+          if (o.type === "bow") {
+            // 🎀 樱粉/玫瑰金丝带蝴蝶结
+            fxCtx.rotate(sway);
+            var bw = sz * 0.72;
+            var bh = sz * 0.44;
+            fxCtx.fillStyle = hexToRgba(pal.ornPink, 0.20);
+            fxCtx.strokeStyle = pal.ornPink;
+            // 左耳
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, 0);
+            fxCtx.bezierCurveTo(-bw * 0.48, -bh * 1.25, -bw * 1.15, -bh * 0.65, -bw * 0.92, bh * 0.18);
+            fxCtx.bezierCurveTo(-bw * 0.75, bh * 0.68, -bw * 0.28, bh * 0.35, 0, 0);
+            fxCtx.fill();
+            fxCtx.stroke();
+            // 右耳
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, 0);
+            fxCtx.bezierCurveTo(bw * 0.48, -bh * 1.25, bw * 1.15, -bh * 0.65, bw * 0.92, bh * 0.18);
+            fxCtx.bezierCurveTo(bw * 0.75, bh * 0.68, bw * 0.28, bh * 0.35, 0, 0);
+            fxCtx.fill();
+            fxCtx.stroke();
+            // 双燕尾飘带
+            fxCtx.strokeStyle = pal.ornWhite;
+            fxCtx.beginPath();
+            fxCtx.moveTo(-bw * 0.08, bh * 0.12);
+            fxCtx.quadraticCurveTo(-bw * 0.42, bh * 0.92, -bw * 0.56, bh * 1.48);
+            fxCtx.moveTo(bw * 0.08, bh * 0.12);
+            fxCtx.quadraticCurveTo(bw * 0.42, bh * 0.92, bw * 0.56, bh * 1.48);
+            fxCtx.stroke();
+            // 中心珍珠结
+            fxCtx.fillStyle = pal.ornGold;
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, Math.max(1.4, sz * 0.13), 0, Math.PI * 2);
+            fxCtx.fill();
+
+          } else if (o.type === "gift") {
+            // 🎁 圣诞小礼物盒（方盒 + 盒盖 + 十字丝带 + 顶双环结）
+            fxCtx.rotate(sway * 0.8);
+            var gs = sz * 0.58;
+            fxCtx.fillStyle = hexToRgba(pal.ornPink, 0.18);
+            fxCtx.strokeStyle = pal.ornGold;
+            fxCtx.beginPath();
+            fxCtx.rect(-gs, -gs * 0.72, gs * 2, gs * 1.72);
+            fxCtx.fill();
+            fxCtx.stroke();
+            // 盒盖外沿
+            fxCtx.fillStyle = hexToRgba(pal.ornGold, 0.22);
+            fxCtx.beginPath();
+            fxCtx.rect(-gs * 1.12, -gs * 0.95, gs * 2.24, gs * 0.36);
+            fxCtx.fill();
+            fxCtx.stroke();
+            // 十字丝带
+            fxCtx.strokeStyle = pal.ornCrimson;
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, -gs * 0.95);
+            fxCtx.lineTo(0, gs);
+            fxCtx.moveTo(-gs, gs * 0.12);
+            fxCtx.lineTo(gs, gs * 0.12);
+            // 顶部小蝴蝶结
+            fxCtx.moveTo(0, -gs * 0.95);
+            fxCtx.quadraticCurveTo(-gs * 0.58, -gs * 1.55, -gs * 0.42, -gs * 0.95);
+            fxCtx.moveTo(0, -gs * 0.95);
+            fxCtx.quadraticCurveTo(gs * 0.58, -gs * 1.55, gs * 0.42, -gs * 0.95);
+            fxCtx.stroke();
+
+          } else if (o.type === "candycane") {
+            // 🍬 经典弯钩圣诞拐杖糖（柔白糖管 + 粉红斜条纹）
+            fxCtx.rotate(sway + 0.18);
+            var ch = sz * 0.82;
+            var cr = sz * 0.34;
+            fxCtx.lineWidth = Math.max(2.1, sz * 0.19);
+            fxCtx.strokeStyle = pal.ornWhite;
+            fxCtx.beginPath();
+            fxCtx.moveTo(-cr * 0.75, -ch * 0.36);
+            fxCtx.arc(0, -ch * 0.36, cr * 0.75, Math.PI, 0, false);
+            fxCtx.lineTo(cr * 0.75, ch * 0.72);
+            fxCtx.stroke();
+            // 粉红/圣诞红经典斜条纹
+            fxCtx.lineWidth = Math.max(1.2, sz * 0.105);
+            fxCtx.strokeStyle = pal.ornCrimson;
+            for (var st = 0; st < 4; st++) {
+              var sy = -ch * 0.22 + st * (ch * 0.24);
+              fxCtx.beginPath();
+              fxCtx.moveTo(cr * 0.50, sy);
+              fxCtx.lineTo(cr * 1.00, sy + ch * 0.10);
+              fxCtx.stroke();
+            }
+            fxCtx.beginPath();
+            fxCtx.moveTo(-cr * 0.46, -ch * 0.62);
+            fxCtx.lineTo(-cr * 0.18, -ch * 0.48);
+            fxCtx.moveTo(cr * 0.14, -ch * 0.66);
+            fxCtx.lineTo(cr * 0.40, -ch * 0.50);
+            fxCtx.stroke();
+
+          } else if (o.type === "bell") {
+            // 🔔 圣诞香槟金铃铛（钟身 + 铃舌 + 顶蝴蝶结）
+            fxCtx.rotate(sway * 1.35);
+            var r = sz * 0.56;
+            fxCtx.fillStyle = hexToRgba(pal.ornGold, 0.18);
+            fxCtx.strokeStyle = pal.ornGold;
+            fxCtx.beginPath();
+            fxCtx.moveTo(-r * 0.56, -r * 0.34);
+            fxCtx.quadraticCurveTo(0, -r * 0.98, r * 0.56, -r * 0.34);
+            fxCtx.lineTo(r * 0.94, r * 0.64);
+            fxCtx.quadraticCurveTo(0, r * 0.92, -r * 0.94, r * 0.64);
+            fxCtx.closePath();
+            fxCtx.fill();
+            fxCtx.stroke();
+            // 摇曳铃舌
+            var clapperX = Math.sin(storyTime * 2.9 + o.phase) * r * 0.18;
+            fxCtx.fillStyle = pal.ornWhite;
+            fxCtx.beginPath();
+            fxCtx.arc(clapperX, r * 0.86, Math.max(1.5, r * 0.20), 0, Math.PI * 2);
+            fxCtx.fill();
+            // 顶部小粉红蝴蝶结
+            fxCtx.strokeStyle = pal.ornPink;
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, -r * 0.78);
+            fxCtx.quadraticCurveTo(-r * 0.58, -r * 1.25, -r * 0.40, -r * 0.76);
+            fxCtx.moveTo(0, -r * 0.78);
+            fxCtx.quadraticCurveTo(r * 0.58, -r * 1.25, r * 0.40, -r * 0.76);
+            fxCtx.stroke();
+
+          } else if (o.type === "stocking") {
+            // 🧦 温馨圣诞长袜（绒白袜口 + 弯脚袜身）
+            fxCtx.rotate(sway);
+            var sk = sz * 0.66;
+            fxCtx.fillStyle = hexToRgba(pal.ornCrimson, 0.22);
+            fxCtx.strokeStyle = pal.ornCrimson;
+            fxCtx.beginPath();
+            fxCtx.moveTo(-sk * 0.38, -sk * 0.58);
+            fxCtx.lineTo(sk * 0.38, -sk * 0.58);
+            fxCtx.lineTo(sk * 0.38, sk * 0.36);
+            fxCtx.quadraticCurveTo(sk * 0.38, sk * 0.92, -sk * 0.16, sk * 0.92);
+            fxCtx.lineTo(-sk * 0.62, sk * 0.86);
+            fxCtx.quadraticCurveTo(-sk * 0.98, sk * 0.76, -sk * 0.82, sk * 0.38);
+            fxCtx.quadraticCurveTo(-sk * 0.68, sk * 0.16, -sk * 0.38, sk * 0.14);
+            fxCtx.closePath();
+            fxCtx.fill();
+            fxCtx.stroke();
+            // 蓬松雪白袜口
+            fxCtx.fillStyle = hexToRgba(pal.ornWhite, 0.45);
+            fxCtx.strokeStyle = pal.ornWhite;
+            fxCtx.beginPath();
+            fxCtx.rect(-sk * 0.48, -sk * 0.90, sk * 0.96, sk * 0.34);
+            fxCtx.fill();
+            fxCtx.stroke();
+
+          } else if (o.type === "wreath") {
+            // 🌿 圣诞冬青小花环（柔和松绿光环 + 3 颗微光小红果 + 顶小蝴蝶结）
+            fxCtx.rotate(sway * 0.6);
+            var wr = sz * 0.58;
+            fxCtx.strokeStyle = pal.ornGreen;
+            fxCtx.lineWidth = Math.max(1.8, sz * 0.15);
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, wr, 0, Math.PI * 2);
+            fxCtx.stroke();
+            // 细金丝缠绕高光
+            fxCtx.lineWidth = Math.max(0.9, sz * 0.075);
+            fxCtx.strokeStyle = pal.ornGold;
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, wr * 0.82, 0.3, Math.PI * 1.7);
+            fxCtx.stroke();
+            // 顶部小蝴蝶结
+            fxCtx.strokeStyle = pal.ornCrimson;
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, -wr);
+            fxCtx.quadraticCurveTo(-wr * 0.58, -wr * 1.48, -wr * 0.36, -wr * 0.96);
+            fxCtx.moveTo(0, -wr);
+            fxCtx.quadraticCurveTo(wr * 0.58, -wr * 1.48, wr * 0.36, -wr * 0.96);
+            fxCtx.stroke();
+            // 3 颗冬青红果点缀
+            fxCtx.fillStyle = pal.ornCrimson;
+            var br = Math.max(1.3, sz * 0.105);
+            fxCtx.beginPath();
+            fxCtx.arc(0, wr * 0.96, br, 0, Math.PI * 2);
+            fxCtx.arc(-wr * 0.86, wr * 0.34, br * 0.9, 0, Math.PI * 2);
+            fxCtx.arc(wr * 0.86, wr * 0.34, br * 0.9, 0, Math.PI * 2);
+            fxCtx.fill();
+
+          } else {
+            // ❄️ 六角水晶雪花
+            fxCtx.strokeStyle = pal.ornWhite;
+            fxCtx.rotate(storyTime * 0.16 + o.phase);
             for (var k = 0; k < 6; k++) {
               fxCtx.rotate(Math.PI / 3);
               fxCtx.beginPath();
               fxCtx.moveTo(0, 0);
-              fxCtx.lineTo(0, -sz);
-              fxCtx.moveTo(0, -sz * 0.56);
-              fxCtx.lineTo(-sz * 0.24, -sz * 0.78);
-              fxCtx.moveTo(0, -sz * 0.56);
-              fxCtx.lineTo(sz * 0.24, -sz * 0.78);
+              fxCtx.lineTo(0, -sz * 0.88);
+              fxCtx.moveTo(0, -sz * 0.48);
+              fxCtx.lineTo(-sz * 0.24, -sz * 0.70);
+              fxCtx.moveTo(0, -sz * 0.48);
+              fxCtx.lineTo(sz * 0.24, -sz * 0.70);
               fxCtx.stroke();
             }
-          } else if (o.type === "miniheart") {
-            // 极细 1px 全透明镂空小爱心线框
-            fxCtx.strokeStyle = pal.wireSnow;
-            var hs = sz * 0.46;
-            fxCtx.beginPath();
-            fxCtx.moveTo(0, hs * 0.9);
-            fxCtx.bezierCurveTo(-hs * 1.35, hs * 0.1, -hs * 1.1, -hs * 0.95, 0, -hs * 0.28);
-            fxCtx.bezierCurveTo(hs * 1.1, -hs * 0.95, hs * 1.35, hs * 0.1, 0, hs * 0.9);
-            fxCtx.stroke();
-          } else {
-            fxCtx.strokeStyle = pal.wireGold;
-            var r = sz * 0.55;
-            fxCtx.beginPath();
-            fxCtx.arc(0, -r * 0.95, r * 0.22, 0, Math.PI * 2);
-            fxCtx.moveTo(-r * 0.55, -r * 0.35);
-            fxCtx.quadraticCurveTo(0, -r * 0.95, r * 0.55, -r * 0.35);
-            fxCtx.lineTo(r * 0.92, r * 0.62);
-            fxCtx.quadraticCurveTo(0, r * 0.92, -r * 0.92, r * 0.62);
-            fxCtx.closePath();
-            fxCtx.stroke();
-            fxCtx.beginPath();
-            fxCtx.arc(0, r * 0.85, r * 0.18, 0, Math.PI * 2);
-            fxCtx.stroke();
           }
-          fxCtx.restore();
-        }
-        fxCtx.restore();
-      }
-
-      // 65 颗真实微型钻石十字针芒眨眼闪烁点（镶满松枝外缘的真实碎钻火彩）
-      function drawDiamondGlints(growProgress, totalYaw, alpha) {
-        if (alpha <= 0.01) return;
-        var pal = PALETTES[paletteIdx];
-        fxCtx.save();
-        fxCtx.globalCompositeOperation = "lighter";
-        for (var i = 0; i < diamondGlints.length; i++) {
-          var g = diamondGlints[i];
-          if (g.h > growProgress) continue;
-          var pt = project3D(g.x, g.y, g.z, totalYaw);
-          if (pt.z < -0.18) continue;
-          var peak = Math.pow(0.5 + 0.5 * Math.sin(storyTime * g.speed + g.phase), 7);
-          if (peak < 0.08) continue;
-          var len = g.len * pt.p * (0.45 + 0.85 * peak) * (1 + beatEnergy * 0.22);
-          var tint = g.isGold ? "#ffe4b5" : pal.rayTint;
-          var a = peak * alpha * clamp((pt.z + 0.3) * 0.9, 0.25, 1.0);
-          fxCtx.save();
-          fxCtx.translate(pt.sx, pt.sy);
-          drawNeedleRay(0, len, 0.95, a, tint);
-          drawNeedleRay(Math.PI / 2, len, 0.95, a, tint);
           fxCtx.restore();
         }
         fxCtx.restore();
@@ -1856,33 +2014,66 @@
         }
       }
 
-      // 树冠上的云端双人金色许愿星（锐利细针星芒，绝非笨重圆球）
+      // 树冠上的云端双人香槟金许愿小礼盒挂坠（点击可查看或删除愿望，替代十字星光）
       function drawWishStars(totalYaw, alpha) {
         wishScreenStars = [];
         if (alpha <= 0.02 || xmasWishes.length === 0) return;
         fxCtx.save();
         fxCtx.globalCompositeOperation = "lighter";
+        fxCtx.lineCap = "round";
+        fxCtx.lineJoin = "round";
         for (var i = 0; i < xmasWishes.length; i++) {
           var w = xmasWishes[i];
           var wr = treeRadiusAt(w.t) * 1.03 + 0.02;
           var wy = TREE_BOT_Y + 0.02 + w.t * (TREE_H - 0.02);
           var pt = project3D(Math.sin(w.angle) * wr, wy, Math.cos(w.angle) * wr, totalYaw);
-          var pulse = 0.82 + 0.18 * Math.sin(storyTime * 2.8 + i * 1.7) + beatEnergy * 0.22;
-          var zVis = pt.z > -0.15 ? 0.95 : 0.30;
-          var len = (11 + (pt.z > 0 ? 4 : 0)) * pt.p * pulse;
+          var pulse = 0.88 + 0.14 * Math.sin(storyTime * 2.6 + i * 1.7) + beatEnergy * 0.16;
+          var zVis = pt.z > -0.15 ? 0.96 : 0.34;
+          var sz = (10.5 + (pt.z > 0 ? 3.2 : 0)) * pt.p * pulse;
+          var sway = Math.sin(storyTime * 1.8 + i * 2.1) * 0.12;
 
           fxCtx.save();
           fxCtx.translate(pt.sx, pt.sy);
-          drawNeedleRay(0, len, 1.5, alpha * zVis, "#ffe4a8");
-          drawNeedleRay(Math.PI / 2, len, 1.5, alpha * zVis, "#ffe4a8");
-          fxCtx.fillStyle = "rgba(255,252,232," + (alpha * zVis) + ")";
+          fxCtx.rotate(sway);
+          fxCtx.globalAlpha = alpha * zVis;
+
+          // 暖香槟金柔和光晕
+          var wg = fxCtx.createRadialGradient(0, 0, 1, 0, 0, sz * 1.85);
+          wg.addColorStop(0, "rgba(255, 228, 152, 0.42)");
+          wg.addColorStop(1, "rgba(255, 228, 152, 0)");
+          fxCtx.fillStyle = wg;
           fxCtx.beginPath();
-          fxCtx.arc(0, 0, 2.2 * pt.p, 0, Math.PI * 2);
+          fxCtx.arc(0, 0, sz * 1.85, 0, Math.PI * 2);
           fxCtx.fill();
+
+          // 精致发光金色许愿礼盒挂牌
+          var bs = sz * 0.62;
+          fxCtx.lineWidth = Math.max(1.25, sz * 0.11);
+          fxCtx.fillStyle = "rgba(255, 222, 138, 0.28)";
+          fxCtx.strokeStyle = "#ffe8aa";
+          fxCtx.beginPath();
+          fxCtx.rect(-bs, -bs * 0.65, bs * 2, bs * 1.65);
+          fxCtx.fill();
+          fxCtx.stroke();
+          // 礼盒盖 + 樱粉丝带蝴蝶结
+          fxCtx.beginPath();
+          fxCtx.rect(-bs * 1.12, -bs * 0.92, bs * 2.24, bs * 0.34);
+          fxCtx.stroke();
+          fxCtx.strokeStyle = "#ff9ecc";
+          fxCtx.beginPath();
+          fxCtx.moveTo(0, -bs * 0.92);
+          fxCtx.lineTo(0, bs);
+          fxCtx.moveTo(-bs, bs * 0.14);
+          fxCtx.lineTo(bs, bs * 0.14);
+          fxCtx.moveTo(0, -bs * 0.92);
+          fxCtx.quadraticCurveTo(-bs * 0.65, -bs * 1.58, -bs * 0.42, -bs * 0.92);
+          fxCtx.moveTo(0, -bs * 0.92);
+          fxCtx.quadraticCurveTo(bs * 0.65, -bs * 1.58, bs * 0.42, -bs * 0.92);
+          fxCtx.stroke();
           fxCtx.restore();
 
           if (pt.z > -0.20) {
-            wishScreenStars.push({ x: pt.sx, y: pt.sy, r: Math.max(18, len * 1.2), wish: w });
+            wishScreenStars.push({ x: pt.sx, y: pt.sy, r: Math.max(20, sz * 1.6), wish: w });
           }
         }
         fxCtx.restore();
@@ -1956,18 +2147,14 @@
         // C. 双螺旋交织流光细丝（主纯白樱粉 + 副香槟暖金）
         drawSharpSpiralRibbon(growProgress, totalYaw, treeOnlyVis);
 
-        // C2. 65 颗真实微型钻石十字针芒眨眼闪烁点
-        drawDiamondGlints(growProgress, totalYaw, treeOnlyVis);
-
-        // C3. 24 颗绕树盘旋升腾的魔法粉金星光萤火精灵
+        // C2. 24 颗绕树盘旋升腾的柔和微光萤火
         var ffVis = smoothstep(5.5, 7.6, storyTime) * treeOnlyVis;
         drawRisingFireflies(dt, totalYaw, ffVis);
 
-        // D. 18 枚极细 1px 镂空雪花、香槟金小铃铛与镂空小爱心（零实心塑料球！）
-        var wireVis = smoothstep(7.15, 8.60, storyTime) * treeOnlyVis;
-        drawWireOrnaments(totalYaw, wireVis);
+        // D. 7 类精致发光圣诞元素装饰挂件（蝴蝶结/小礼盒/拐杖糖/金铃铛/圣诞袜/冬青花环/冰晶雪花，随树生长逐层绽放）
+        drawWireOrnaments(growProgress, totalYaw, treeOnlyVis);
 
-        // E. 树冠上的双人云端许愿星（7.6s 后轻柔可见，可点击查看或删除）
+        // E. 树冠上的双人云端香槟金许愿小礼盒（7.5s 后轻柔可见，可点击查看或删除）
         var wishVis = smoothstep(7.50, 8.60, storyTime) * treeOnlyVis;
         drawWishStars(totalYaw, wishVis);
 
@@ -2666,6 +2853,7 @@
             ringParticles: RING_N,
             totalParticles: TOTAL_N,
             wireOrnaments: wireOrnaments.length,
+            ornamentTypes: ["bow", "gift", "candycane", "bell", "stocking", "wreath", "snowflake"],
             webglActive: !!gl,
             wishes: xmasWishes.length
           };
