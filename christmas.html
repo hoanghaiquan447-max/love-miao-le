@@ -498,9 +498,82 @@
       cursor: pointer;
     }
 
+    /* Apple HIG Liquid Glass 功能层 + Dark Sheet 弹窗 + 无障碍底线 (dickwu/apple-design-skill) */
+    .glass-pill,
+    .dock-bar {
+      background: rgba(24, 24, 28, 0.56);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 30px rgba(0, 0, 0, 0.42);
+    }
+
+    .glass-pill,
+    .dock-btn {
+      color: rgba(255, 255, 255, 0.92);
+      transition: background 0.16s cubic-bezier(0.32, 0.72, 0, 1), transform 0.16s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .dock-btn.is-active {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+
+    /* 仅保留 1 枚主强调按钮 (#btn-wish)，遵守 buttons.md 克制色彩预算 */
+    #btn-wish {
+      background: #c72e66;
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Apple Dark Sheet 弹窗：实底 #1c1c1e（不在正文背后堆叠模糊玻璃） */
+    .xmas-card {
+      position: relative;
+      border-radius: 24px;
+      background: #1c1c1e;
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+    }
+
+    .xmas-card::before {
+      content: "";
+      display: block;
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      margin: -6px auto 12px;
+    }
+
+    .xmas-btn-primary {
+      background: #c72e66;
+      color: #ffffff;
+      min-height: 44px;
+    }
+
+    .xmas-btn-ghost {
+      background: rgba(120, 120, 128, 0.24);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      min-height: 44px;
+    }
+
+    :where(button, a, textarea):focus-visible {
+      outline: 2px solid #ff6b9d;
+      outline-offset: 2px;
+    }
+
     @media (max-width: 720px) {
+      .glass-pill,
+      .dock-btn {
+        min-height: 44px;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
       .title-overlay {
-        bottom: calc(62px + var(--safe-bottom));
+        bottom: calc(74px + var(--safe-bottom));
       }
       .merry-script {
         font-size: clamp(26px, 8vw, 38px);
@@ -508,6 +581,35 @@
       .merry-sub {
         font-size: 12px;
         letter-spacing: 0.11em;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-pill,
+      .dock-bar,
+      .stage-toast {
+        background: #1c1c1e;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        border-color: rgba(255, 255, 255, 0.28);
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      .glass-pill,
+      .dock-bar,
+      .xmas-card {
+        border-width: 1px;
+        border-color: rgba(255, 255, 255, 0.45);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glass-pill,
+      .dock-btn,
+      .title-overlay,
+      .stage-toast {
+        transition: none !important;
       }
     }
   </style>

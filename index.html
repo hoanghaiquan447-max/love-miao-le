@@ -12,6 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.svg" />
   <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./apple-hig.css" />
 </head>
 <body>
   <!-- 离线 SVG 像素图标库（无需联网即可完整显示） -->
@@ -72,7 +73,7 @@
   <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
 
   <!-- 顶部复古游戏 HUD 状态栏 -->
-  <header class="hud-bar">
+  <header class="hud-bar" id="top">
     <div class="hud-inner">
       <div class="hud-players">
         <span class="player-badge p1">P1 <strong id="hud-her-name">李昊淼</strong></span>
@@ -1073,6 +1074,26 @@
       </div>
     </div>
   </div>
+
+  <!-- 移动端原生 iOS Liquid Glass 底部 Tab Bar（桌面端 >=900px 自动隐藏） -->
+  <nav class="ios-tabbar" aria-label="主导航">
+    <a class="ios-tab" href="#top" aria-current="page">
+      <span class="ios-tab-icon" aria-hidden="true">🏠</span>
+      <span>小屋</span>
+    </a>
+    <a class="ios-tab" href="#advent-calendar-section">
+      <span class="ios-tab-icon" aria-hidden="true">🎁</span>
+      <span>盲盒</span>
+    </a>
+    <a class="ios-tab" href="./christmas.html">
+      <span class="ios-tab-icon" aria-hidden="true">🎄</span>
+      <span>圣诞树</span>
+    </a>
+    <a class="ios-tab" href="./newyear.html">
+      <span class="ios-tab-icon" aria-hidden="true">🎆</span>
+      <span>烟花</span>
+    </a>
+  </nav>
 
   <!-- 悬浮回到顶部舞台按钮 -->
   <button class="back-top-fab" id="btn-back-top" type="button" title="回到顶部像素舞台" aria-label="回到顶部像素舞台">

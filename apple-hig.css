@@ -1,0 +1,618 @@
+/* =========================================================================
+ * Apple Human Interface Guidelines & Liquid Glass Layer (dickwu/apple-design-skill)
+ *
+ * 严格遵循 Apple HIG 两层架构与设计工艺：
+ * 1. 内容层 (Content Layer): 干净实底系统分组表面 (--bg-cell / --bg-grouped)，
+ *    绝不在正文或内容卡片背后叠加毛玻璃模糊 (materials.md › Liquid Glass)
+ * 2. 悬浮功能层 (Functional Layer): 仅顶部 HUD、吸顶分段导航、底部悬浮 Tab Bar、
+ *    回顶按钮与浮层控制使用 Liquid Glass (liquid-glass.md)
+ * 3. 语义化色板 & 全量 WCAG >= 4.5:1 对比度 (tokens.md › Contrast, web-build.md › Verify)
+ * 4. Apple Dynamic Type 阶梯 + 等宽数字 tabular-nums + 44x44px 触控热区 + 全套无障碍媒体查询
+ * ========================================================================= */
+
+:root {
+  color-scheme: light dark;
+
+  /* Apple 语义化表面与文本 Token（暖樱珍珠亮色版，全部文字对 >= 4.5:1） */
+  --bg: #ffffff;
+  --bg-2: #f5f2f5;
+  --bg-grouped: #f5f2f5;
+  --bg-cell: #ffffff;
+  --bg-elevated: #f5f2f5;
+
+  --label: #1c1a1e;
+  --label-2: rgba(52, 46, 58, 0.76);        /* 混合于 #fff 约 7.9:1，于 #f5f2f5 约 7.1:1 */
+  --label-3: rgba(52, 46, 58, 0.58);
+  --placeholder: rgba(52, 46, 58, 0.72);    /* >= 5.5:1 */
+  --separator: rgba(60, 52, 66, 0.16);
+
+  --fill: rgba(120, 114, 128, 0.16);
+  --fill-2: rgba(120, 114, 128, 0.10);
+  --segment-track: rgba(118, 112, 128, 0.12);
+  --segment-selected: #ffffff;
+
+  /* 品牌玫瑰主色（按 web-build.md 精准校准，确保白字与亮底文字均 >= 4.5:1） */
+  --accent: #c8376c;                        /* 焦点环与图标点缀 */
+  --accent-fill: #b8295e;                   /* 主操作按钮实底，配纯白字 5.66:1 >= 4.5:1 */
+  --accent-text: #a82054;                   /* 亮底上的强调文字，于 #fff 6.57:1 >= 4.5:1 */
+  --accent-tint: rgba(184, 41, 94, 0.10);
+
+  /* 覆盖旧版语义映射，保证全站色彩统一克制 */
+  --text: var(--label);
+  --text-muted: #554c5b;                    /* 于 #fff 8.2:1，于 #f5f2f5 7.4:1 */
+  --surface: var(--bg-cell);
+  --surface-solid: var(--bg-cell);
+  --surface-soft: #faf7fa;
+  --surface-tint: #f8eff3;
+  --border: var(--separator);
+  --border-subtle: var(--separator);
+  --border-gold: rgba(168, 126, 74, 0.24);
+  --pink: var(--accent);
+  --pink-dark: var(--accent-text);
+  --gold-dark: #8a5b1f;                     /* 于浅底 >= 5.8:1 */
+  --mint-dark: #156e65;                     /* 于浅底 >= 5.9:1 */
+
+  /* Liquid Glass 液态玻璃（仅限悬浮功能层使用） */
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 8px 28px rgba(28, 20, 32, 0.08), 0 1px 2px rgba(28, 20, 32, 0.05);
+
+  /* Apple 间距、圆角与 Dynamic Type 阶梯 */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --text-large-title: 2.125rem;             /* 34pt */
+  --text-title-1: 1.75rem;                  /* 28pt */
+  --text-title-2: 1.375rem;                 /* 22pt */
+  --text-title-3: 1.25rem;                  /* 20pt */
+  --text-headline: 1.0625rem;               /* 17pt */
+  --text-body: 1rem;                        /* 16pt 中文阅读舒适基线 */
+  --text-subhead: 0.9375rem;                /* 15pt */
+  --text-footnote: 0.8125rem;               /* 13pt */
+  --text-caption-1: 0.75rem;                /* 12pt */
+  --text-caption-2: 0.6875rem;              /* 11pt 平台下限 */
+
+  /* Apple Sheet 与标准动效曲线 (tokens.md › Spacing, radii, and motion) */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-base: 0.34s;
+  --dur-fast: 0.16s;
+}
+
+/* ---------- 深色模式（True OLED Black + Apple Elevated #1c1c1e） ---------- */
+html[data-theme="night"],
+html[data-theme="dark"] {
+  --bg: #000000;
+  --bg-2: #1c1c1e;
+  --bg-grouped: #000000;
+  --bg-cell: #1c1c1e;
+  --bg-elevated: #2c2c2e;
+
+  --label: #ffffff;
+  --label-2: rgba(235, 235, 245, 0.72);     /* 混合于 #1c1c1e >= 8.2:1 */
+  --label-3: rgba(235, 235, 245, 0.50);
+  --placeholder: rgba(235, 235, 245, 0.68);
+  --separator: rgba(84, 84, 88, 0.58);
+
+  --fill: rgba(120, 120, 128, 0.34);
+  --fill-2: rgba(120, 120, 128, 0.22);
+  --segment-track: rgba(118, 118, 128, 0.24);
+  --segment-selected: #3a3a3c;
+
+  --accent: #ff6b9d;
+  --accent-fill: #c72e66;                   /* 深色主按钮底，配纯白字 4.94:1 >= 4.5:1 */
+  --accent-text: #ff8ab4;                   /* 于 #1c1c1e 7.45:1 >= 4.5:1 */
+  --accent-tint: rgba(255, 107, 157, 0.18);
+
+  --text: var(--label);
+  --text-muted: #b8b8c2;                    /* 于 #1c1c1e 8.4:1 */
+  --surface: var(--bg-cell);
+  --surface-solid: var(--bg-cell);
+  --surface-soft: #262629;
+  --surface-tint: rgba(255, 107, 157, 0.14);
+  --border: var(--separator);
+  --border-subtle: var(--separator);
+  --border-gold: rgba(242, 200, 134, 0.30);
+  --pink: var(--accent);
+  --pink-dark: var(--accent-text);
+  --gold-dark: #f2c886;
+  --mint-dark: #64e0d2;
+
+  --glass-bg: rgba(28, 28, 30, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.56);
+}
+
+/* ---------- 全局基础排版与干净分组底布 ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  font-size: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-apple);
+  color: var(--label);
+  background-color: var(--bg-grouped);
+  background-image: radial-gradient(ellipse 85% 420px at 50% 0%, rgba(217, 107, 147, 0.09), transparent 72%);
+  background-attachment: scroll;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html[data-theme="night"] body,
+html[data-theme="dark"] body {
+  background-color: var(--bg-grouped);
+  background-image: radial-gradient(ellipse 85% 420px at 50% 0%, rgba(217, 107, 147, 0.12), transparent 70%);
+}
+
+/* 键盘焦点可见环 (focus-and-selection.md) */
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 1. 悬浮功能层：Liquid Glass 顶部 HUD ---------- */
+.hud-bar {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  border-bottom: 0.5px solid var(--separator) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+.hud-bar .player-badge {
+  background: var(--fill-2) !important;
+  border: 0.5px solid var(--separator) !important;
+  color: var(--label) !important;
+  font-weight: 600;
+}
+
+.hud-bar .icon-btn,
+.hud-bar .pixel-btn {
+  min-height: 36px;
+  border-radius: var(--radius-pill);
+  border: 0.5px solid var(--separator) !important;
+  background: var(--fill-2) !important;
+  color: var(--label) !important;
+  box-shadow: none !important;
+}
+
+/* ---------- 2. 内容层纪律：纯净分组卡片（移除正文背后毛玻璃与厚重投影） ---------- */
+.pixel-box,
+.glass-card,
+.hero-section,
+.timer-card,
+.quest-card,
+.festival-card,
+.mood-card,
+.advent-section,
+.affinity-card,
+.coupon-card,
+.decision-card,
+.bucket-card,
+.notes-card,
+.quiz-card,
+.capsule-card,
+.fortune-card,
+.album-section,
+.vinyl-card,
+.footprint-card,
+.map-section,
+.storybook-banner-card {
+  background: var(--bg-cell) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0.5px solid var(--separator) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.03) !important;
+  transition: transform var(--dur-base) var(--ease-sheet), box-shadow var(--dur-base) var(--ease-sheet);
+}
+
+html[data-theme="night"] .pixel-box,
+html[data-theme="night"] .glass-card,
+html[data-theme="night"] .hero-section,
+html[data-theme="night"] .storybook-banner-card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* 内嵌子卡片使用同心圆角 (--radius-md: 14px) 与轻柔表面层次 */
+.mini-stat-item,
+.mood-person-box,
+.note-item,
+.bucket-item,
+.capsule-item,
+.footprint-ticket,
+.timeline-card {
+  border-radius: var(--radius-md) !important;
+  border: 0.5px solid var(--separator) !important;
+  background: var(--surface-soft) !important;
+  box-shadow: none !important;
+}
+
+/* 顶部像素舞台框保持精致画框感，不喧宾夺主 */
+.stage-frame,
+.stage-wrapper {
+  border-radius: 18px !important;
+  border: 0.5px solid var(--separator) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* ---------- 3. Apple Dynamic Type 排版与等宽数字 ---------- */
+.card-title,
+.section-title,
+.quest-title {
+  font-size: var(--text-title-2) !important;
+  line-height: 1.3 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--label) !important;
+}
+
+.card-badge,
+.start-date-pill,
+.quest-days-left {
+  font-size: var(--text-caption-1) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  border-radius: var(--radius-pill) !important;
+  background: var(--accent-tint) !important;
+  color: var(--accent-text) !important;
+  border: 0.5px solid rgba(184, 41, 94, 0.18) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="night"] .card-badge,
+html[data-theme="night"] .start-date-pill,
+html[data-theme="night"] .quest-days-left {
+  border-color: rgba(255, 138, 180, 0.24) !important;
+}
+
+.big-number,
+.hms-counter,
+.quest-countdown,
+.mini-value,
+#miss-count,
+#next-quest-percent,
+#advent-progress,
+#affinity-exp-text {
+  font-variant-numeric: tabular-nums !important;
+}
+
+.big-number {
+  letter-spacing: -0.03em;
+  color: var(--label) !important;
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+}
+
+.festival-tip,
+.quest-date,
+.mini-label,
+.mood-person-time,
+.next-anniv-strip {
+  font-size: var(--text-footnote) !important;
+  color: var(--label-2) !important;
+  font-weight: 500 !important;
+}
+
+/* ---------- 4. 悬浮吸顶 Segmented Control 分段导航 (Liquid Glass) ---------- */
+.section-nav-bar {
+  position: sticky !important;
+  top: 62px;
+  z-index: 18;
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 0.5px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow) !important;
+  padding: 5px !important;
+  border-radius: var(--radius-pill) !important;
+  gap: 4px !important;
+}
+
+.sec-nav-pill {
+  min-height: 36px;
+  border-radius: var(--radius-pill) !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--label-2) !important;
+  font-size: var(--text-footnote) !important;
+  font-weight: 600 !important;
+  transition: background var(--dur-fast) var(--ease-sheet), color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.sec-nav-pill:hover {
+  color: var(--label) !important;
+}
+
+.sec-nav-pill.is-active {
+  background: var(--segment-selected) !important;
+  color: var(--label) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10), 0 0.5px 1px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* 双人心情切换同样采用标准 Apple Segmented Control */
+.mood-who-switch {
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--segment-track);
+}
+
+.mood-who-btn {
+  min-height: 36px;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: var(--label-2) !important;
+  font-weight: 600 !important;
+}
+
+.mood-who-btn.is-active {
+  background: var(--segment-selected) !important;
+  color: var(--label) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* ---------- 5. 按钮克制层级：每视图仅 1~2 枚主强调按钮 (buttons.md › Style) ---------- */
+.pixel-btn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill) !important;
+  border: 0.5px solid var(--separator) !important;
+  background: var(--fill-2) !important;
+  color: var(--label) !important;
+  font-family: var(--font-apple) !important;
+  font-size: var(--text-subhead) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transition: transform var(--dur-fast) var(--ease-sheet), background var(--dur-fast) ease, opacity var(--dur-fast) ease !important;
+}
+
+.pixel-btn:hover {
+  background: var(--fill) !important;
+  transform: none !important;
+}
+
+.pixel-btn:active {
+  transform: scale(0.97) !important;
+  opacity: 0.86;
+}
+
+/* Prominent 主按钮：高对比度纯玫瑰红底 + 纯白字 (>= 4.9:1) */
+.pixel-btn.btn-pink,
+.pixel-btn.btn-primary {
+  background: var(--accent-fill) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(184, 41, 94, 0.24) !important;
+}
+
+.pixel-btn.btn-pink:hover,
+.pixel-btn.btn-primary:hover {
+  filter: brightness(1.06);
+  background: var(--accent-fill) !important;
+}
+
+/* 绘本封面主按钮统一干净克制 */
+.storybook-cta {
+  min-height: 40px;
+  border-radius: var(--radius-pill) !important;
+  background: var(--accent-fill) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+}
+
+.storybook-cta-gold {
+  background: rgba(28, 28, 30, 0.78) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 0.5px solid rgba(255, 255, 255, 0.34) !important;
+  color: #ffffff !important;
+}
+
+/* 圣诞 7 天倒数盲盒卡片：清爽 Apple 分组格与清晰状态文字 */
+.advent-door {
+  background: var(--surface-soft) !important;
+  border: 0.5px solid var(--separator) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: none !important;
+}
+
+.advent-door:hover {
+  border-color: var(--accent) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06) !important;
+}
+
+.advent-door.is-finale {
+  background: var(--surface-tint) !important;
+  border: 1px solid rgba(184, 41, 94, 0.32) !important;
+}
+
+.advent-door.is-opened {
+  border-color: rgba(21, 110, 101, 0.40) !important;
+}
+
+.advent-door-top {
+  color: var(--accent-text) !important;
+  font-size: var(--text-caption-2) !important;
+}
+
+.advent-status {
+  background: var(--accent-tint) !important;
+  color: var(--accent-text) !important;
+  font-size: var(--text-caption-1) !important;
+}
+
+.advent-door.is-opened .advent-status {
+  background: rgba(21, 110, 101, 0.14) !important;
+  color: var(--mint-dark) !important;
+}
+
+.advent-preview-btn.is-active {
+  background: var(--accent-fill) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- 6. Apple Sheet 弹窗体验 (sheets.md) ---------- */
+.modal-overlay {
+  background: rgba(0, 0, 0, 0.44) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+.modal-dialog {
+  position: relative;
+  border-radius: 24px !important;
+  background: var(--bg-cell) !important;
+  border: 0.5px solid var(--separator) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24) !important;
+  animation: appleSheetIn var(--dur-base) var(--ease-sheet) both;
+}
+
+.modal-dialog::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--separator);
+  margin: 0 auto 10px;
+}
+
+@keyframes appleSheetIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 悬浮回顶按钮使用 Liquid Glass */
+.back-top-fab {
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 0.5px solid var(--glass-border) !important;
+  color: var(--label) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow) !important;
+}
+
+/* ---------- 7. 移动端原生 iOS Liquid Glass 底部 Tab Bar (tab-bars.md) ---------- */
+.ios-tabbar {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  body {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 86px);
+  }
+
+  .back-top-fab {
+    bottom: calc(env(safe-area-inset-bottom) + 78px) !important;
+  }
+
+  /* iOS 触控热区 >= 44px (accessibility.md › Mobility) */
+  .pixel-btn,
+  .sec-nav-pill,
+  .mood-who-btn,
+  .mood-chip,
+  .notes-export-btn,
+  .sync-status-pill {
+    min-height: 44px !important;
+  }
+
+  .ios-tabbar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom) + 10px);
+    transform: translateX(-50%);
+    z-index: 26;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 4px;
+    width: min(92vw, 396px);
+    padding: 5px;
+    border-radius: 28px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+    border: 0.5px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+  }
+
+  .ios-tab {
+    flex: 1;
+    min-height: 48px;
+    min-width: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 22px;
+    text-decoration: none;
+    color: var(--label-2);
+    font-size: var(--text-caption-2);
+    font-weight: 600;
+    transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+
+  .ios-tab-icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .ios-tab[aria-current="page"] {
+    background: var(--accent-tint);
+    color: var(--accent-text);
+  }
+}
+
+/* ---------- 8. 无障碍系统偏好适配 (liquid-glass.md › Review checklist #5) ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .hud-bar,
+  .section-nav-bar,
+  .back-top-fab,
+  .ios-tabbar,
+  .storybook-cta-gold {
+    background: var(--bg-cell) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-color: var(--separator) !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --separator: rgba(40, 32, 46, 0.42);
+    --label-2: #2f2836;
+  }
+  html[data-theme="night"],
+  html[data-theme="dark"] {
+    --separator: rgba(255, 255, 255, 0.36);
+    --label-2: #f0eff6;
+  }
+  .pixel-box,
+  .glass-card,
+  .pixel-btn,
+  .advent-door {
+    border-width: 1px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

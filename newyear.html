@@ -495,10 +495,113 @@
       cursor: pointer;
     }
 
-    @media (max-width: 640px) {
-      .glass-pill { height: 32px; padding: 0 10px; font-size: 12px; }
-      .dock-btn { height: 32px; padding: 0 10px; font-size: 12px; }
-      .countdown-hud { top: max(56px, calc(env(safe-area-inset-top) + 44px)); }
+    /* Apple HIG Liquid Glass 功能层 + Dark Sheet + 等宽数字 + 无障碍底线 (dickwu/apple-design-skill) */
+    .glass-pill,
+    .dock-bar,
+    .hud-timer {
+      background: rgba(24, 24, 28, 0.56);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 30px rgba(0, 0, 0, 0.44);
+    }
+
+    .hud-timer strong,
+    .big-num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dock-btn.is-active {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+
+    /* 单一主强调按钮 (#btn-preview-zero)，白字对比度 >= 4.9:1 */
+    .dock-btn.is-accent {
+      background: #c72e66;
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Apple Dark Sheet 弹窗（实底 #1c1c1e，正文无毛玻璃干扰） */
+    .ny-card {
+      position: relative;
+      border-radius: 24px;
+      background: #1c1c1e;
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+    }
+
+    .ny-card::before {
+      content: "";
+      display: block;
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      margin: -6px auto 12px;
+    }
+
+    .btn-primary {
+      background: #c72e66;
+      color: #ffffff;
+      min-height: 44px;
+    }
+
+    .btn-ghost {
+      background: rgba(120, 120, 128, 0.24);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      min-height: 44px;
+    }
+
+    :where(button, a, textarea):focus-visible {
+      outline: 2px solid #ff6b9d;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .glass-pill,
+      .dock-btn {
+        min-height: 44px;
+        padding: 0 12px;
+        font-size: 13px;
+      }
+      .countdown-hud { top: max(66px, calc(env(safe-area-inset-top) + 56px)); }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-pill,
+      .dock-bar,
+      .hud-timer,
+      .stage-toast {
+        background: #1c1c1e;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        border-color: rgba(255, 255, 255, 0.28);
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      .glass-pill,
+      .dock-bar,
+      .hud-timer,
+      .ny-card {
+        border-width: 1px;
+        border-color: rgba(255, 255, 255, 0.45);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glass-pill,
+      .dock-btn,
+      .big-num,
+      .stage-toast {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>

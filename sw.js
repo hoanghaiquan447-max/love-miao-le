@@ -1,4 +1,4 @@
-var CACHE_NAME = "love-pixel-cache-v19";
+var CACHE_NAME = "love-pixel-cache-v20";
 var STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ var STATIC_ASSETS = [
   "./newyear.html",
   "./christmas-bgm.mp3",
   "./style.css",
+  "./apple-hig.css",
   "./config.js",
   "./app.js",
   "./advent.js",
