@@ -4,678 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>📖 我们的 2026 年度恋爱报告 · 李昊淼 ♥ 胡佳乐</title>
-  <meta name="description" content="100% 纯本地浏览器流式解析微信聊天记录（零上传），生成李昊淼与胡佳乐专属的 2026 年度恋爱报告" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="李昊淼与胡佳乐的粉色像素恋爱纪念册。聊天记录在浏览器本地处理，可预览演示、导入记录并保存年度总结。" />
+  <meta name="theme-color" content="#fff8fb" />
   <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
-  <style>
-    /* =========================================================================
-     * Apple HIG + Liquid Glass 年度恋爱报告样式（遵循 dickwu/apple-design-skill）
-     * - 内容层：深色实底卡片 (#1c1c1e) + 0.5px 发丝线（无正文背后毛玻璃）
-     * - 悬浮功能层：顶部导航与底部翻页控台使用 Liquid Glass
-     * - 全量对比度 >= 4.5:1，等宽数字 tabular-nums，44px 触控热区，全套无障碍媒体查询
-     * ========================================================================= */
-    :root {
-      color-scheme: dark;
-      --bg: #000000;
-      --bg-cell: #1c1c1e;
-      --bg-cell-2: #26262a;
-      --label: #ffffff;
-      --label-2: rgba(235, 235, 245, 0.74);
-      --separator: rgba(255, 255, 255, 0.14);
-      --fill-2: rgba(120, 120, 128, 0.24);
-      --accent: #ff6b9d;
-      --accent-fill: #c72e66;
-      --accent-text: #ff8ab4;
-      --gold: #f4cc84;
-      --mint: #6ae2d2;
-      --glass-bg: rgba(28, 28, 30, 0.68);
-      --glass-border: rgba(255, 255, 255, 0.18);
-      --glass-highlight: rgba(255, 255, 255, 0.20);
-      --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #000000;
-      color: var(--label);
-      font-family: var(--font);
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-    }
-
-    :where(button, a, input, select):focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    /* 柔和背景氛围光（位于最底层，不干扰实底卡片文字对比度） */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 75% 48% at 18% 12%, rgba(199, 46, 102, 0.22), transparent 68%),
-        radial-gradient(ellipse 68% 44% at 84% 86%, rgba(244, 204, 132, 0.14), transparent 66%),
-        #000000;
-    }
-
-    /* 顶部悬浮 Liquid Glass 导航栏 */
-    .top-bar {
-      position: fixed;
-      top: max(12px, env(safe-area-inset-top));
-      left: 16px;
-      right: 16px;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .top-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      pointer-events: auto;
-      flex-wrap: wrap;
-    }
-
-    .glass-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 40px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 0.5px solid var(--glass-border);
-      background: var(--glass-bg);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      backdrop-filter: blur(24px) saturate(180%);
-      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px rgba(0, 0, 0, 0.44);
-      transition: transform 0.16s var(--ease-sheet), background 0.16s ease;
-    }
-
-    .glass-pill:active { transform: scale(0.97); }
-    .glass-pill.is-primary { background: var(--accent-fill); border-color: rgba(255, 255, 255, 0.24); }
-
-    /* 全屏翻页舞台 */
-    .deck-viewport {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    .slide {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: calc(env(safe-area-inset-top) + 64px) 16px calc(env(safe-area-inset-bottom) + 84px);
-      opacity: 0;
-      transform: translateY(28px) scale(0.985);
-      pointer-events: none;
-      transition: opacity 0.36s var(--ease-sheet), transform 0.36s var(--ease-sheet);
-      overflow-y: auto;
-    }
-
-    .slide.is-active {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-
-    .slide.is-prev {
-      opacity: 0;
-      transform: translateY(-28px) scale(0.985);
-    }
-
-    /* 内容卡片：干净实底 #1c1c1e（严格遵守 Apple HIG 内容层无毛玻璃原则） */
-    .report-card {
-      width: min(100%, 560px);
-      max-height: 100%;
-      overflow-y: auto;
-      padding: 24px 22px 22px;
-      border-radius: 24px;
-      background: var(--bg-cell);
-      border: 0.5px solid var(--separator);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      align-self: flex-start;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: rgba(255, 107, 157, 0.16);
-      border: 0.5px solid rgba(255, 138, 180, 0.28);
-      color: var(--accent-text);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-    }
-
-    .slide-title {
-      font-size: clamp(22px, 5vw, 28px);
-      line-height: 1.28;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-    }
-
-    .slide-desc {
-      font-size: 14.5px;
-      line-height: 1.65;
-      color: var(--label-2);
-    }
-
-    .big-metric-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .metric-tile {
-      padding: 14px 14px 12px;
-      border-radius: 16px;
-      background: var(--bg-cell-2);
-      border: 0.5px solid var(--separator);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .metric-tile.is-wide { grid-column: span 2; }
-
-    .metric-label {
-      font-size: 12.5px;
-      color: var(--label-2);
-      font-weight: 500;
-    }
-
-    .metric-val {
-      font-size: clamp(24px, 5.5vw, 34px);
-      font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      color: #ffffff;
-    }
-
-    .metric-val.is-rose { color: var(--accent-text); }
-    .metric-val.is-gold { color: var(--gold); }
-    .metric-val.is-mint { color: var(--mint); }
-
-    .metric-sub {
-      font-size: 12.5px;
-      color: var(--label-2);
-      line-height: 1.45;
-    }
-
-    /* 拖拽导入区（Slide 1） */
-    .drop-zone {
-      position: relative;
-      padding: 20px 16px;
-      border-radius: 18px;
-      border: 1.5px dashed rgba(255, 138, 180, 0.45);
-      background: #231b22;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .drop-zone.is-dragover {
-      border-color: var(--accent);
-      background: #301d2a;
-    }
-
-    .drop-zone input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    .drop-icon { font-size: 30px; margin-bottom: 6px; }
-    .drop-title { font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
-    .drop-hint { font-size: 12.5px; color: var(--label-2); line-height: 1.5; }
-
-    .config-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .field-box {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field-box label {
-      font-size: 12px;
-      color: var(--label-2);
-      font-weight: 600;
-    }
-
-    .field-box input,
-    .field-box select {
-      height: 38px;
-      padding: 0 10px;
-      border-radius: 10px;
-      border: 0.5px solid var(--separator);
-      background: var(--bg-cell-2);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 13.5px;
-    }
-
-    .progress-wrap {
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--bg-cell-2);
-      border: 0.5px solid var(--separator);
-    }
-
-    .progress-wrap.is-visible { display: flex; }
-
-    .progress-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-      color: var(--label-2);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .progress-track {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.10);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-fill), var(--gold));
-      transition: width 0.18s ease;
-    }
-
-    .action-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary,
-    .btn-secondary {
-      flex: 1;
-      min-width: 132px;
-      min-height: 44px;
-      padding: 0 16px;
-      border-radius: 999px;
-      border: 0.5px solid transparent;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.16s var(--ease-sheet), filter 0.16s ease;
-    }
-
-    .btn-primary {
-      background: var(--accent-fill);
-      color: #ffffff;
-    }
-
-    .btn-secondary {
-      background: var(--fill-2);
-      border-color: var(--separator);
-      color: #ffffff;
-    }
-
-    .btn-primary:active,
-    .btn-secondary:active { transform: scale(0.97); }
-
-    /* 对比进度条（Slide 3 & Slide 6） */
-    .split-bar-box {
-      padding: 14px;
-      border-radius: 16px;
-      background: var(--bg-cell-2);
-      border: 0.5px solid var(--separator);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .split-names {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13.5px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .split-track {
-      height: 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.10);
-      overflow: hidden;
-      display: flex;
-    }
-
-    .split-her {
-      background: var(--accent-fill);
-      height: 100%;
-      transition: width 0.45s var(--ease-sheet);
-    }
-
-    .split-my {
-      background: #4e8ef7;
-      height: 100%;
-      transition: width 0.45s var(--ease-sheet);
-    }
-
-    /* 月度/24小时微型柱状图 */
-    .bar-chart {
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
-      height: 112px;
-      padding: 12px 10px 8px;
-      border-radius: 16px;
-      background: var(--bg-cell-2);
-      border: 0.5px solid var(--separator);
-    }
-
-    .bar-col {
-      flex: 1;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .bar-stick {
-      width: 100%;
-      max-width: 18px;
-      min-height: 4px;
-      border-radius: 4px 4px 2px 2px;
-      background: rgba(255, 138, 180, 0.52);
-    }
-
-    .bar-stick.is-peak {
-      background: var(--gold);
-    }
-
-    .bar-lbl {
-      font-size: 10px;
-      color: var(--label-2);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* 甜度关键词 PK 列表 & 词云 */
-    .kw-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .kw-row {
-      display: grid;
-      grid-template-columns: 78px 1fr auto;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: var(--bg-cell-2);
-      border: 0.5px solid var(--separator);
-      font-size: 13px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .kw-word { font-weight: 700; color: #ffffff; }
-    .kw-detail { font-size: 12px; color: var(--label-2); }
-    .kw-total { font-weight: 700; color: var(--gold); }
-
-    .word-cloud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      padding: 12px;
-      border-radius: 16px;
-      background: var(--bg-cell-2);
-      border: 0.5px solid var(--separator);
-    }
-
-    .wc-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 107, 157, 0.14);
-      border: 0.5px solid rgba(255, 138, 180, 0.24);
-      color: #ffffff;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .wc-chip small { color: var(--label-2); font-size: 11px; }
-
-    /* 五口之家萌宠榜 */
-    .pet-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .pet-tile {
-      padding: 14px 10px;
-      border-radius: 16px;
-      background: var(--bg-cell-2);
-      border: 0.5px solid var(--separator);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pet-tile.is-mvp {
-      border-color: rgba(244, 204, 132, 0.55);
-      background: #2b241d;
-    }
-
-    .pet-emoji { font-size: 28px; }
-    .pet-name { font-size: 14px; font-weight: 700; color: #ffffff; }
-    .pet-cnt { font-size: 20px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
-    .pet-tag { font-size: 11.5px; color: var(--label-2); }
-
-    /* 终章称号大卡 */
-    .award-box {
-      padding: 18px 16px;
-      border-radius: 18px;
-      background: linear-gradient(150deg, #2d1a27 0%, #1f1a29 100%);
-      border: 0.5px solid rgba(244, 204, 132, 0.36);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .award-rank {
-      font-size: clamp(20px, 5vw, 26px);
-      font-weight: 800;
-      color: var(--gold);
-    }
-
-    .award-summary {
-      font-size: 13.5px;
-      line-height: 1.7;
-      color: rgba(255, 245, 250, 0.90);
-    }
-
-    .data-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--mint);
-      font-weight: 600;
-    }
-
-    /* 底部悬浮 Liquid Glass 翻页控台 */
-    .pager-dock {
-      position: fixed;
-      left: 50%;
-      bottom: max(14px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      border: 0.5px solid var(--glass-border);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      backdrop-filter: blur(24px) saturate(180%);
-      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 12px 32px rgba(0, 0, 0, 0.54);
-    }
-
-    .pager-btn {
-      min-width: 44px;
-      min-height: 40px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 0;
-      background: rgba(255, 255, 255, 0.10);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .pager-btn:disabled { opacity: 0.36; cursor: not-allowed; }
-
-    .page-dots {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 0 4px;
-    }
-
-    .page-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      border: 0;
-      background: rgba(255, 255, 255, 0.28);
-      cursor: pointer;
-      transition: width 0.24s var(--ease-sheet), background 0.24s ease;
-    }
-
-    .page-dot.is-active {
-      width: 22px;
-      background: #ffffff;
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      top: max(64px, calc(env(safe-area-inset-top) + 52px));
-      transform: translateX(-50%) translateY(-8px);
-      z-index: 30;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: #2c2c2e;
-      border: 0.5px solid rgba(255, 255, 255, 0.20);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.24s ease, transform 0.24s ease;
-      max-width: 90vw;
-      text-align: center;
-    }
-
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    @media (max-width: 640px) {
-      .glass-pill, .pager-btn { min-height: 44px; }
-      .report-card { padding: 20px 16px 18px; }
-      .config-row { grid-template-columns: 1fr 1fr; }
-      .config-row .field-box:last-child { grid-column: span 2; }
-    }
-
-    @media (prefers-reduced-transparency: reduce) {
-      .glass-pill, .pager-dock {
-        background: #1c1c1e;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-      }
-    }
-
-    @media (prefers-contrast: more) {
-      .report-card, .metric-tile, .glass-pill, .pager-dock {
-        border-width: 1px;
-        border-color: rgba(255, 255, 255, 0.42);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .slide, .page-dot, .split-her, .split-my, .progress-fill {
-        transition: none !important;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="./report2026.css" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
 
   <header class="top-bar">
-    <div class="top-group">
-      <a class="glass-pill" href="./index.html" title="返回五口之家主站">🏠 小屋</a>
-      <a class="glass-pill" href="./christmas.html" title="去看粉钻圣诞树">🎄 圣诞树</a>
-      <a class="glass-pill" href="./newyear.html" title="去看 2027 跨年烟花">🎆 烟花</a>
-    </div>
-    <div class="top-group">
-      <span class="glass-pill" id="mode-pill">🔒 纯本地解析 · 零上传</span>
-    </div>
+    <a class="brand" href="./index.html" aria-label="返回淼乐小屋"><span class="brand-mark"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 2h4v1h1v1h2V3h1V2h4v1h1v5h-1v2h-2v2h-2v2H6v-2H4v-2H2V8H1V3h1z"/></svg></span><span class="brand-name">淼乐小屋<small>OUR LITTLE WORLD</small></span></a>
+    <nav class="top-group top-links" aria-label="小屋导航"><a class="top-link" href="./index.html">小屋</a><a class="top-link" href="./report2026.html" aria-current="page">年度纪念册</a><a class="top-link" href="./christmas.html">圣诞树</a><a class="top-link" href="./newyear.html">跨年烟花</a></nav>
+    <span class="mode-pill" id="mode-pill">真实存档</span>
   </header>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -683,58 +23,75 @@
   <main class="deck-viewport" id="deck-viewport">
     <!-- Slide 1: 封面与本地大文件拖拽解析 -->
     <section class="slide is-active" data-slide="0" aria-label="封面与导入聊天记录">
-      <article class="report-card">
-        <span class="eyebrow">📖 2026 LOVE WRAPPED · 李昊淼 ♥ 胡佳乐</span>
-        <h1 class="slide-title">我们的 2026 年度恋爱报告</h1>
-        <p class="slide-desc">100% 纯本地浏览器分块流式解析（支持几十万条聊天、百兆纯文本秒算），<strong>原始聊天记录绝不离开你的设备</strong>。把从微信导出的纯文字 <code>.csv</code> / <code>.json</code> / <code>.txt</code> 拖进来，或直接点下方预览完整效果。</p>
-
-        <div class="drop-zone" id="drop-zone">
-          <input type="file" id="file-input" accept=".csv,.json,.txt,.log" aria-label="选择微信导出的纯文本聊天记录文件" />
-          <div class="drop-icon" aria-hidden="true">📂</div>
-          <div class="drop-title">点击选择或拖入微信纯文字导出文件</div>
-          <div class="drop-hint">兼容 留痕(MemoTrace) / WeFlow / PyWxDump / chatlog 的 CSV · JSON · TXT<br />也支持直接拖入本页导出的 ~15KB 分享统计包</div>
-        </div>
-
-        <div class="config-row">
-          <div class="field-box">
-            <label for="inp-her-name">她的微信备注/昵称</label>
-            <input id="inp-her-name" type="text" value="李昊淼" placeholder="如：李昊淼" />
+      <article class="report-card cover-card">
+        <div class="cover-copy">
+          <div class="cover-kicker">THE <span id="cover-year">2026</span> LOVE YEARBOOK</div>
+          <h1 class="cover-title">把喜欢，<br>写进<span class="rose">每一天。</span></h1>
+          <p class="slide-desc">早安、晚安，还有说不完的碎碎念。<br>这一年，我们的小小世界又多了好多故事。</p>
+          <div class="couple-signature"><span class="signature-name" id="cover-her-name">李昊淼</span><span class="signature-heart">♥</span><span class="signature-name" id="cover-my-name">胡佳乐</span><span class="cover-hint">的年度恋爱报告</span></div>
+          <div class="period-switch" role="tablist" aria-label="切换统计年份">
+            <button class="period-pill is-active" type="button" data-period="2026" aria-selected="true">2026 年度</button>
+            <button class="period-pill" type="button" data-period="2025" aria-selected="false">2025 年度</button>
+            <button class="period-pill" type="button" data-period="all" aria-selected="false">全部 25.6 万条</button>
           </div>
-          <div class="field-box">
-            <label for="inp-my-name">我的微信昵称</label>
-            <input id="inp-my-name" type="text" value="胡佳乐" placeholder="如：胡佳乐" />
-          </div>
-          <div class="field-box">
-            <label for="inp-year">统计年份</label>
-            <select id="inp-year">
-              <option value="2026" selected>2026 年度</option>
-              <option value="2025">2025 年度</option>
-              <option value="all">全部年份</option>
-            </select>
-          </div>
+          <div class="cover-actions"><button class="btn-primary" id="btn-start-report" type="button">翻开我们的这一年 <span aria-hidden="true">↗</span></button><a class="btn-secondary" href="#import-panel" id="btn-open-import">更新聊天记录 <span aria-hidden="true">↓</span></a></div>
+          <p class="cover-hint" id="cover-state">已载入 2026 年度真实统计 · 88,936 条消息（零原文上传）。</p>
         </div>
-
-        <div class="progress-wrap" id="progress-wrap">
-          <div class="progress-head">
-            <span id="progress-label">正在本地分块解析...</span>
-            <span id="progress-pct">0%</span>
+        <div class="cover-art" aria-label="像素爱心信封与两只小猫的纪念册插画" role="img">
+  <span class="art-corner" aria-hidden="true">+</span>
+  <div class="art-sheet"><div class="art-tape"></div>
+    <div class="art-edition"><span>OUR LITTLE WORLD</span><span>VOL. 2026</span></div>
+    <svg class="pixel-scene" viewBox="0 0 320 230" fill="none" shape-rendering="crispEdges" aria-hidden="true">
+      <path fill="#b83c6c" d="M130 21h24v8h12v-8h24v8h8v24h-8v12h-12v12h-12v10h-12V77h-12V65h-12V53h-8V29h8z"/>
+      <path fill="#ea87ad" d="M138 29h16v8h-16z"/>
+      <path fill="#dba4be" d="M82 87h156v100H82z"/>
+      <path fill="#fff9fc" d="M72 77h156v100H72z"/>
+      <path fill="#b77997" d="M72 77h156v5H72zm0 5h5v90h151v5H72zm151 0h5v90h-5z"/>
+      <path fill="#f5cade" d="M80 85h20v8h16v8h16v8h16v8h16v-8h16v-8h16v-8h16v-8h8v80H80z"/>
+      <path fill="#fff3f8" d="M80 165v-12h16v-12h16v-12h16v-12h16v8h16v-8h16v12h16v12h16v12h12v12z"/>
+      <path fill="#b83c6c" d="M142 119h10v5h8v-5h10v5h5v10h-5v7h-7v7h-10v-7h-6v-7h-5z"/>
+      <path fill="#b98ec9" d="M252 50h8v-8h8v8h8v8h-8v8h-8v-8h-8zM39 49h6v-6h6v6h6v6h-6v6h-6v-6h-6z"/>
+      <path fill="#b83c6c" d="M275 108h6v-6h6v6h6v6h-6v6h-6v-6h-6z"/>
+      <path fill="#a7bda7" d="M44 123h8v24h-8zM36 131h8v8h-8zM52 139h8v8h-8z"/>
+      <path fill="#f6b5cb" d="M36 107h8v-8h8v8h8v8h-8v8h-8v-8h-8z"/>
+      <path fill="#dbc6df" d="M26 201h270v5H26z"/>
+      <path fill="#80536a" d="M57 155h12v10h21v-10h12v14h7v28H51v-28h6z"/>
+      <path fill="#fff9fc" d="M60 165h8v8h25v-8h8v12h-1v20H59v-20h1z"/>
+      <path fill="#80536a" d="M68 180h5v6h-5zm21 0h5v6h-5zm-12 9h8v5h-8z"/>
+      <path fill="#eea2bf" d="M62 187h7v4h-7zm30 0h7v4h-7z"/>
+      <path fill="#80536a" d="M220 155h12v10h21v-10h12v14h7v28h-58v-28h6z"/>
+      <path fill="#d4bedf" d="M223 165h8v8h25v-8h8v32h-42v-20h1z"/>
+      <path fill="#80536a" d="M231 180h5v6h-5zm21 0h5v6h-5zm-12 9h8v5h-8z"/>
+      <path fill="#eea2bf" d="M225 187h7v4h-7zm30 0h7v4h-7z"/>
+      <path fill="#dca3bb" d="M146 194h7v6h-7zm20-6h5v5h-5z"/>
+    </svg>
+    <div class="art-caption">把日常，存成喜欢。</div><div class="art-subcaption">TWO PLAYERS · ONE LITTLE WORLD</div>
+  </div><div class="art-sticker">PLAYER 01 + 02<br>LOVE, SAVED. ♡</div>
+</div>
+        <details class="import-panel" id="import-panel"><summary>用真实记录，收藏这一年 <small>本地处理 · CSV / JSON / TXT</small></summary>
+          <div class="import-content">
+            <p class="drop-hint">文件只在当前浏览器中处理。支持常见微信导出字段；不同工具的版本和格式可能需要调整。</p>
+            <div class="drop-zone" id="drop-zone">
+              <input type="file" id="file-input" accept=".csv,.json,.txt,.log" aria-label="选择聊天记录或年度统计包" />
+              <div class="drop-icon" aria-hidden="true">↑</div><div class="drop-title">选择文件，或把它拖到这里</div><div class="drop-hint">CSV · JSON · TXT · 本页导出的统计包</div>
+            </div>
+            <div class="config-row">
+              <div class="field-box"><label for="inp-her-name">她的微信备注 / 昵称</label><input id="inp-her-name" type="text" value="李昊淼" placeholder="如：李昊淼" /></div>
+              <div class="field-box"><label for="inp-my-name">我的微信昵称</label><input id="inp-my-name" type="text" value="佳乐" placeholder="如：佳乐 / 胡佳乐" /></div>
+              <div class="field-box"><label for="inp-year">统计年份</label><select id="inp-year"><option value="2026" selected>2026 年度</option><option value="2025">2025 年度</option><option value="all">全部年份</option></select></div>
+            </div>
+            <div class="progress-wrap" id="progress-wrap" role="status" aria-live="polite"><div class="progress-head"><span id="progress-label">正在本地解析…</span><span id="progress-pct">0%</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div>
+            <div class="data-badge" id="data-source-badge">已内置 2024~2026 真实统计（零原文）</div>
+            <div><button class="btn-secondary" id="btn-load-demo" type="button">恢复内置真实存档</button></div>
           </div>
-          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-        </div>
-
-        <div class="data-badge" id="data-source-badge">✨ 当前已载入演示样本，点「开启年度报告」即可抢先翻页预览</div>
-
-        <div class="action-row">
-          <button class="btn-primary" id="btn-start-report" type="button">✨ 开启年度报告 →</button>
-          <button class="btn-secondary" id="btn-load-demo" type="button">重置为演示数据</button>
-        </div>
+        </details>
       </article>
     </section>
 
     <!-- Slide 2: 全年总字数与陪伴天数 -->
     <section class="slide" data-slide="1" aria-label="全年总消息与总字数">
       <article class="report-card">
-        <span class="eyebrow">01 / VOLUME · 岁月的重量</span>
+        <span class="eyebrow">01 / ALL THE LITTLE THINGS · 日常的分量</span>
         <h2 class="slide-title" id="s2-title">2026 年，我们把思念写成了长诗</h2>
         <p class="slide-desc" id="s2-desc">每一条平平淡淡的早安、碎碎念和晚安，连起来都是最珍贵的恋爱存档。</p>
         <div class="big-metric-row">
@@ -790,7 +147,7 @@
             <span class="metric-sub" id="m-my-chars">共 0 字</span>
           </div>
           <div class="metric-tile is-wide">
-            <span class="metric-label">一分钟内「心动秒回」次数</span>
+            <span class="metric-label">一分钟内回复的次数</span>
             <strong class="metric-val is-gold" id="m-fast-replies">0 次</strong>
             <span class="metric-sub" id="m-reply-speed">中位回复速度约 0 秒 · 看到你的消息总是放不下手机</span>
           </div>
@@ -805,12 +162,12 @@
         <h2 class="slide-title" id="s4-title">这一天，我们的聊天框彻底刷屏了</h2>
         <div class="big-metric-row">
           <div class="metric-tile is-wide">
-            <span class="metric-label">🔥 热聊 TOP 1 日期</span>
+            <span class="metric-label">最舍不得结束的那一天</span>
             <strong class="metric-val is-gold" id="m-peak-day">2026-03-04</strong>
             <span class="metric-sub" id="m-peak-day-sub">当天一共发了 0 条消息，字里行间全是舍不得说晚安</span>
           </div>
         </div>
-        <div class="metric-label">12 个月聊天热度分布（金色为年度巅峰月份）</div>
+        <div class="metric-label">一年里的聊天节奏 / 深玫红为巅峰月份</div>
         <div class="bar-chart" id="month-chart" aria-label="月度消息柱状图"></div>
         <div class="kw-list" id="top-days-list"></div>
       </article>
@@ -823,7 +180,7 @@
         <h2 class="slide-title" id="s5-title">世界都睡了，只有我们还在发光</h2>
         <div class="big-metric-row">
           <div class="metric-tile">
-            <span class="metric-label">🌙 最晚熬夜聊天纪录</span>
+            <span class="metric-label">最后一句晚安，留在了</span>
             <strong class="metric-val is-gold" id="m-latest-time">02:47</strong>
             <span class="metric-sub" id="m-latest-date">发生于 2026-08-19</span>
           </div>
@@ -833,7 +190,7 @@
             <span class="metric-sub" id="m-peak-hour">最爱聊时段：22:00 ~ 23:00</span>
           </div>
         </div>
-        <div class="metric-label">24 小时活跃节律曲线（0 点 ~ 23 点）</div>
+        <div class="metric-label">24 小时的陪伴轨迹 / 00:00 — 23:00</div>
         <div class="bar-chart" id="hour-chart" aria-label="24小时消息分布图"></div>
       </article>
     </section>
@@ -843,9 +200,9 @@
       <article class="report-card">
         <span class="eyebrow">05 / SWEET WORDS · 爱意高频词典</span>
         <h2 class="slide-title">谁更爱说「晚安」和「爱你」？</h2>
-        <div class="kw-list" id="sweet-kw-list"></div>
-        <div class="metric-label">你们专属的年度高频词云</div>
-        <div class="word-cloud" id="word-cloud"></div>
+<div class="words-layout">        <div class="kw-list" id="sweet-kw-list"></div>
+<div class="words-side">        <div class="metric-label">你们专属的年度高频词云</div>
+        <div class="word-cloud" id="word-cloud"></div></div></div>
       </article>
     </section>
 
@@ -853,11 +210,11 @@
     <section class="slide" data-slide="6" aria-label="雪球肉卷咪咪聊天室人气榜">
       <article class="report-card">
         <span class="eyebrow">06 / FAMILY PETS · 五口之家萌宠榜</span>
-        <h2 class="slide-title" id="s7-title">雪球、肉卷和咪咪也常驻聊天框！</h2>
-        <p class="slide-desc">统计你们这一年在微信里提到三位毛孩子的总次数，看看谁是今年聊天室里的「头号顶流」🐾</p>
+        <h2 class="slide-title" id="s7-title">两个人，和三位毛孩子。</h2>
+        <p class="slide-desc">有猫、有狗，还有彼此。那些关于雪球、肉卷和咪咪的日常，也值得好好收藏。</p>
         <div class="pet-grid" id="pet-grid"></div>
         <div class="metric-tile">
-          <span class="metric-label">🐾 萌宠话题总计提及</span>
+          <span class="metric-label">三位毛孩子，出现在了这些对话里</span>
           <strong class="metric-val is-mint" id="m-pet-total">0 次</strong>
           <span class="metric-sub" id="m-pet-mvp">有猫有狗有彼此，这就是五口之家最好的日常</span>
         </div>
@@ -868,30 +225,30 @@
     <section class="slide" data-slide="7" aria-label="年度恋爱称号与导出分享">
       <article class="report-card">
         <span class="eyebrow">07 / FINALE · 2026 专属恋爱认证</span>
-        <div class="award-box">
-          <span class="metric-label" id="award-year-lbl">2026 年度恋爱称号</span>
-          <div class="award-rank" id="award-rank">「深夜话痨 · 双向奔赴秒回拍档」</div>
+        <div class="award-box"><div class="award-mark"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 2h4v1h1v1h2V3h1V2h4v1h1v5h-1v2h-2v2h-2v2H6v-2H4v-2H2V8H1V3h1z"/></svg></div>
+          <span class="metric-label" id="award-year-lbl">这一年，我们的专属称号</span>
+          <h2 class="award-rank" id="award-rank">「深夜话痨 · 双向奔赴秒回拍档」</h2>
           <p class="award-summary" id="award-summary"></p>
         </div>
-        <p class="slide-desc">✨ 想让 <strong>李昊淼</strong> 在手机上也能直接翻看这份真实数据？点下面「📦 导出精简统计包（仅 ~15KB，<strong>不含任何原始聊天原文</strong>）」，把那个小文件发给我就可嵌入线上页面！</p>
+        <p class="share-note">保存一张年度总结，把这一年留在相册里。也可导出不含逐条聊天原文的统计包；包内仍包含姓名、日期和高频词，分享前请先确认。</p>
         <div class="action-row">
-          <button class="btn-primary" id="btn-save-poster" type="button">📸 保存高清总结图</button>
-          <button class="btn-secondary" id="btn-export-summary" type="button">📦 导出 15KB 分享包</button>
+          <button class="btn-primary" id="btn-save-poster" type="button">保存年度总结图 ↗</button>
+          <button class="btn-secondary" id="btn-export-summary" type="button">导出统计包 ↓</button>
         </div>
         <div class="action-row">
-          <button class="btn-secondary" id="btn-back-import" type="button">📂 重新导入聊天记录</button>
-          <a class="btn-secondary" href="./newyear.html" style="text-decoration:none;">🎆 去看 2027 烟花</a>
+          <button class="btn-secondary" id="btn-back-import" type="button">重新导入记录</button>
+          <a class="btn-secondary" href="./newyear.html" style="text-decoration:none;">下一站，2027 烟花 ↗</a>
         </div>
       </article>
     </section>
   </main>
 
   <!-- 底部悬浮 Liquid Glass 翻页控台 -->
-  <nav class="pager-dock" aria-label="报告翻页控制">
-    <button class="pager-btn" id="btn-prev" type="button" aria-label="上一页">← 上页</button>
-    <div class="page-dots" id="page-dots" role="tablist" aria-label="报告页码"></div>
-    <button class="pager-btn" id="btn-next" type="button" aria-label="下一页">下页 →</button>
-  </nav>
+  <nav class="pager-dock" aria-label="报告翻页控制"><div class="pager-inner">
+    <div class="page-position"><span class="page-count" id="page-count" role="status" aria-live="polite" aria-atomic="true">01 / 08</span><span class="page-caption" id="page-caption">序章 · 我们的这一年</span></div>
+    <div class="page-dots" id="page-dots" role="group" aria-label="选择章节"></div>
+    <div class="pager-arrows"><span class="pager-hint">← → 翻页</span><button class="pager-btn" id="btn-prev" type="button" aria-label="上一章">←</button><button class="pager-btn" id="btn-next" type="button" aria-label="下一章">→</button></div>
+  </div></nav>
 
   <script>
     (function () {
@@ -938,52 +295,149 @@
         return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
 
-      /* ---------------- 1. 演示样本数据（零导入时也可完整体验全部 8 页） ---------------- */
-      function buildDemoReport() {
-        return {
+      /* ---------------- 1. 内置真实聚合统计数据（基于 256,741 条真实聊天本地计算，绝不含任何原文！） ---------------- */
+      var EMBEDDED_REPORTS = {
+        "2026": {
           schema: "love-miao-le-report-v1",
-          isDemo: true,
-          yearLabel: "2026 年度（演示预览）",
+          isDemo: false,
+          yearLabel: "2026 年度",
+          dateRange: "2026-01-01 ~ 2026-12-18",
           herName: "李昊淼",
           myName: "胡佳乐",
-          totalMsgs: 48620,
-          totalChars: 428910,
-          activeDays: 351,
-          maxStreak: 168,
-          herMsgs: 25140,
-          myMsgs: 23480,
-          herChars: 219650,
-          myChars: 209260,
-          fastReplies: 19420,
-          medianReplySec: 28,
-          peakDay: { date: "2026-03-04", count: 842 },
+          totalMsgs: 88936,
+          totalChars: 495672,
+          activeDays: 349,
+          maxStreak: 229,
+          herMsgs: 34675,
+          myMsgs: 54261,
+          herChars: 231911,
+          myChars: 263761,
+          fastReplies: 30055,
+          medianReplySec: 15,
+          peakDay: { date: "2026-05-16", count: 1094 },
           topDays: [
-            { date: "2026-03-04", count: 842 },
-            { date: "2026-05-20", count: 695 },
-            { date: "2026-10-01", count: 618 }
+            { date: "2026-05-16", count: 1094 },
+            { date: "2026-05-15", count: 1010 },
+            { date: "2026-04-07", count: 975 }
           ],
-          months: [3420, 3880, 4960, 3910, 4620, 3840, 4120, 4390, 3780, 4450, 3690, 3560],
-          hours: [1480, 760, 310, 95, 42, 35, 180, 690, 1420, 1890, 2150, 2410, 3120, 2680, 2390, 2440, 2610, 2890, 3380, 3510, 3920, 4380, 4860, 3018],
-          nightMsgs: 2687,
-          latestNight: { time: "03:18", date: "2026-08-19", who: "李昊淼" },
+          months: [4612, 6695, 11890, 10291, 14113, 7566, 2180, 2590, 6223, 10394, 8126, 4256],
+          hours: [8545, 2412, 264, 22, 6, 9, 14, 393, 1076, 1301, 2610, 2935, 4405, 3926, 3533, 4238, 5002, 5475, 5911, 6610, 6515, 6803, 7625, 9306],
+          nightMsgs: 11249,
+          latestNight: { time: "04:15", date: "2026-02-12", who: "李昊淼" },
           sweetKeywords: [
-            { key: "晚安", her: 312, my: 348 },
-            { key: "爱你", her: 264, my: 418 },
-            { key: "想你", her: 385, my: 432 },
-            { key: "宝贝/老婆", her: 196, my: 528 },
-            { key: "哈哈", her: 2140, my: 1860 },
-            { key: "吃什么", her: 245, my: 198 }
+            { key: "晚安", her: 38, my: 192 },
+            { key: "爱你", her: 89, my: 453 },
+            { key: "想你", her: 215, my: 233 },
+            { key: "宝贝/老婆", her: 40, my: 746 },
+            { key: "哈哈", her: 1575, my: 341 },
+            { key: "吃什么", her: 345, my: 520 }
           ],
           wordCloud: [
-            { word: "想你", count: 817 }, { word: "晚安", count: 660 }, { word: "爱你", count: 682 },
-            { word: "老婆", count: 492 }, { word: "哈哈哈哈", count: 924 }, { word: "雪球", count: 412 },
-            { word: "肉卷", count: 386 }, { word: "咪咪", count: 329 }, { word: "奶茶", count: 274 },
-            { word: "抱抱", count: 358 }, { word: "回家", count: 295 }, { word: "下班", count: 441 },
-            { word: "吃饭", count: 512 }, { word: "周末", count: 268 }, { word: "开心", count: 310 },
-            { word: "电影", count: 184 }
+            { word: "嘻嘻", count: 1677 }, { word: "哈哈", count: 1573 }, { word: "哥哥", count: 780 },
+            { word: "喜欢", count: 667 }, { word: "呜呜", count: 666 }, { word: "搞笑", count: 636 },
+            { word: "老婆", count: 534 }, { word: "好看", count: 490 }, { word: "睡觉", count: 480 },
+            { word: "咪咪", count: 465 }, { word: "嘿嘿", count: 402 }, { word: "好吃", count: 386 },
+            { word: "老公", count: 365 }, { word: "吃饭", count: 359 }, { word: "减肥", count: 347 },
+            { word: "开心", count: 334 }, { word: "想你", count: 296 }, { word: "嘤嘤", count: 253 }
           ],
-          pets: { xueqiu: 412, roujuan: 386, mimi: 329 }
-        };
+          pets: { xueqiu: 271, roujuan: 500, mimi: 466 }
+        },
+        "2025": {
+          schema: "love-miao-le-report-v1",
+          isDemo: false,
+          yearLabel: "2025 年度",
+          dateRange: "2025-01-01 ~ 2025-12-31",
+          herName: "李昊淼",
+          myName: "胡佳乐",
+          totalMsgs: 87701,
+          totalChars: 443830,
+          activeDays: 364,
+          maxStreak: 221,
+          herMsgs: 37140,
+          myMsgs: 50561,
+          herChars: 239300,
+          myChars: 204530,
+          fastReplies: 29829,
+          medianReplySec: 15,
+          peakDay: { date: "2025-01-01", count: 1099 },
+          topDays: [
+            { date: "2025-01-01", count: 1099 },
+            { date: "2025-06-15", count: 928 },
+            { date: "2025-01-08", count: 790 }
+          ],
+          months: [5687, 5294, 9859, 9875, 8325, 8376, 2317, 1136, 9303, 8559, 9964, 9006],
+          hours: [8864, 2079, 341, 68, 19, 36, 148, 659, 833, 1536, 2350, 3777, 4328, 4013, 3583, 3950, 3863, 4758, 6104, 5664, 5801, 6489, 8097, 10341],
+          nightMsgs: 11371,
+          latestNight: { time: "04:59", date: "2025-05-10", who: "李昊淼" },
+          sweetKeywords: [
+            { key: "晚安", her: 31, my: 153 },
+            { key: "爱你", her: 208, my: 718 },
+            { key: "想你", her: 662, my: 547 },
+            { key: "宝贝/老婆", her: 101, my: 3298 },
+            { key: "哈哈", her: 2376, my: 1028 },
+            { key: "吃什么", her: 312, my: 425 }
+          ],
+          wordCloud: [
+            { word: "嘻嘻", count: 3529 }, { word: "宝宝", count: 1688 }, { word: "老婆", count: 1643 },
+            { word: "哈哈", count: 1621 }, { word: "呜呜", count: 1330 }, { word: "想你", count: 992 },
+            { word: "哥哥", count: 978 }, { word: "喜欢", count: 795 }, { word: "睡觉", count: 487 },
+            { word: "嘿嘿", count: 453 }, { word: "哼哼", count: 439 }, { word: "我爱你", count: 419 },
+            { word: "开心", count: 406 }, { word: "好看", count: 377 }, { word: "咪咪", count: 364 },
+            { word: "好吃", count: 324 }, { word: "搞笑", count: 297 }, { word: "吃饭", count: 284 },
+            { word: "老公", count: 274 }
+          ],
+          pets: { xueqiu: 259, roujuan: 22, mimi: 358 }
+        },
+        "all": {
+          schema: "love-miao-le-report-v1",
+          isDemo: false,
+          yearLabel: "2024~2026 全部存档",
+          dateRange: "2024-06-26 ~ 2026-12-18",
+          herName: "李昊淼",
+          myName: "胡佳乐",
+          totalMsgs: 256741,
+          totalChars: 1237664,
+          activeDays: 902,
+          maxStreak: 410,
+          herMsgs: 107496,
+          myMsgs: 149245,
+          herChars: 627194,
+          myChars: 610470,
+          fastReplies: 86473,
+          medianReplySec: 14,
+          peakDay: { date: "2024-09-03", count: 1420 },
+          topDays: [
+            { date: "2024-09-03", count: 1420 },
+            { date: "2024-09-09", count: 1352 },
+            { date: "2024-12-17", count: 1114 }
+          ],
+          months: [10299, 11989, 21749, 20166, 22438, 18942, 14759, 16575, 32968, 29080, 31644, 26132],
+          hours: [25442, 6095, 712, 100, 77, 59, 237, 1991, 3354, 4952, 7494, 9362, 13092, 10171, 9923, 10614, 12054, 14762, 16864, 17191, 17687, 19542, 25399, 29567],
+          nightMsgs: 32426,
+          latestNight: { time: "04:59", date: "2024-08-23", who: "李昊淼" },
+          sweetKeywords: [
+            { key: "晚安", her: 134, my: 522 },
+            { key: "爱你", her: 745, my: 1860 },
+            { key: "想你", her: 1467, my: 1376 },
+            { key: "宝贝/老婆", her: 268, my: 9761 },
+            { key: "哈哈", her: 7536, my: 2803 },
+            { key: "吃什么", her: 888, my: 1322 }
+          ],
+          wordCloud: [
+            { word: "嘻嘻", count: 10608 }, { word: "宝宝", count: 5755 }, { word: "哈哈", count: 4752 },
+            { word: "老婆", count: 3981 }, { word: "哥哥", count: 3306 }, { word: "呜呜", count: 2826 },
+            { word: "喜欢", count: 2563 }, { word: "想你", count: 2278 }, { word: "睡觉", count: 1341 },
+            { word: "老公", count: 1340 }, { word: "好看", count: 1198 }, { word: "开心", count: 1137 },
+            { word: "搞笑", count: 1097 }, { word: "嘿嘿", count: 1069 }, { word: "吃饭", count: 983 },
+            { word: "我爱你", count: 971 }, { word: "好吃", count: 907 }, { word: "咪咪", count: 854 },
+            { word: "哼哼", count: 852 }
+          ],
+          pets: { xueqiu: 530, roujuan: 544, mimi: 849 }
+        }
+      };
+
+      function buildDemoReport(periodKey) {
+        return EMBEDDED_REPORTS[periodKey || "2026"] || EMBEDDED_REPORTS["2026"];
       }
 
       /* ---------------- 2. 超大文件流式统计聚合器（O(1) 内存，支持几十万条） ---------------- */
@@ -1248,7 +702,7 @@
         if (sn) {
           if (myName && sn.indexOf(myName) !== -1) return "my";
           if (herName && sn.indexOf(herName) !== -1) return "her";
-          if (/^(我|me|self|胡佳乐)$/i.test(sn)) return "my";
+          if (/^(我|me|self|胡佳乐|佳乐)$/i.test(sn)) return "my";
         }
         return "her";
       }
@@ -1258,7 +712,7 @@
         for (var i = 0; i < headers.length; i++) {
           var h = headers[i].replace(/^\uFEFF/, "").trim().toLowerCase();
           if (idx.isSender < 0 && /^(issender|is_sender|issend|is_self)$/.test(h)) idx.isSender = i;
-          if (idx.sender < 0 && /^(nickname|sender|sender_name|talker|remark|from|发送人|昵称)$/.test(h)) idx.sender = i;
+          if (idx.sender < 0 && /^(nickname|sender|sender_name|talker|remark|from|发送者|发送人|昵称)$/.test(h)) idx.sender = i;
           if (idx.content < 0 && /^(strcontent|content|msg|message|text|内容|消息内容)$/.test(h)) idx.content = i;
           if (idx.time < 0 && /^(strtime|createtime|create_time|time|timestamp|date|datetime|时间)$/.test(h)) idx.time = i;
           if (idx.type < 0 && /^(type|type_name|msgtype|类型)$/.test(h)) idx.type = i;
@@ -1366,11 +820,18 @@
       /* ---------------- 4. 渲染 8 页年度报告 ---------------- */
       function renderReport(r) {
         currentReport = r;
+        document.getElementById("cover-her-name").textContent = r.herName || "李昊淼";
+        document.getElementById("cover-my-name").textContent = r.myName || "胡佳乐";
+        document.getElementById("cover-year").textContent = r.yearLabel.indexOf("全部") !== -1 ? "2024–2026" : (String(r.yearLabel).match(/\d{4}/) || ["2026"])[0];
+        document.getElementById("mode-pill").textContent = r.isDemo ? "演示预览" : "真实存档";
+        document.getElementById("cover-state").textContent =
+          (r.dateRange ? (r.dateRange + " · ") : (r.yearLabel + " · "))
+          + fmtNum(r.totalMsgs) + " 条真实消息、" + (r.totalChars / 10000).toFixed(1) + " 万字（零原文上传）。";
         var her = r.herName || "李昊淼";
         var my = r.myName || "胡佳乐";
 
         // Slide 2
-        document.getElementById("s2-title").textContent = r.yearLabel + "，我们把思念写成了长诗";
+        document.getElementById("s2-title").textContent = "每一句日常，都是我们的长诗。";
         document.getElementById("m-total-msgs").textContent = fmtNum(r.totalMsgs);
         var avgDaily = r.activeDays > 0 ? Math.round(r.totalMsgs / r.activeDays) : 0;
         document.getElementById("m-avg-daily").textContent = "聊天日均 " + fmtNum(avgDaily) + " 条消息";
@@ -1404,7 +865,7 @@
         var monthChart = document.getElementById("month-chart");
         var maxM = Math.max.apply(null, r.months.concat([1]));
         monthChart.innerHTML = r.months.map(function (v, idx) {
-          var h = Math.max(6, Math.round((v / maxM) * 78));
+          var h = Math.max(6, Math.round((v / maxM) * 126));
           var isPeak = v === maxM && v > 0;
           return '<div class="bar-col" title="' + (idx + 1) + '月：' + fmtNum(v) + '条">'
             + '<div class="bar-stick' + (isPeak ? ' is-peak' : '') + '" style="height:' + h + 'px"></div>'
@@ -1424,7 +885,7 @@
         var peakHIdx = r.hours.indexOf(maxH);
         document.getElementById("m-peak-hour").textContent = "最爱聊时段：" + String(peakHIdx).padStart(2, "0") + ":00 ~ " + String((peakHIdx + 1) % 24).padStart(2, "0") + ":00";
         document.getElementById("hour-chart").innerHTML = r.hours.map(function (v, idx) {
-          var h = Math.max(4, Math.round((v / maxH) * 78));
+          var h = Math.max(4, Math.round((v / maxH) * 126));
           var isPeak = idx === peakHIdx && v > 0;
           var showLbl = idx % 3 === 0 ? String(idx) : "";
           return '<div class="bar-col" title="' + idx + '点：' + fmtNum(v) + '条">'
@@ -1458,7 +919,7 @@
         document.getElementById("pet-grid").innerHTML = petArr.map(function (p) {
           var isMvp = p.count === mvpCount && p.count > 0;
           return '<div class="pet-tile' + (isMvp ? ' is-mvp' : '') + '">'
-            + '<span class="pet-emoji">' + p.emoji + '</span>'
+            + '<span class="pet-emoji" aria-hidden="true">' + p.emoji + '</span>'
             + '<span class="pet-name">' + p.name + (isMvp ? ' 👑' : '') + '</span>'
             + '<strong class="pet-cnt">' + fmtNum(p.count) + '</strong>'
             + '<span class="pet-tag">' + p.role + ' · 提及次</span></div>';
@@ -1480,8 +941,8 @@
           + "在 " + r.activeDays + " 天里互道思念，最长连续热聊 " + r.maxStreak + " 天。愿 2027 年，我们继续把每一天都聊成甜度满格的童话！";
 
         dataSourceBadge.textContent = r.isDemo
-          ? "✨ 当前为演示样本 · 拖入你们导出的 CSV/JSON/TXT 即可替换成真实数据"
-          : ("✅ 已本地解析真实数据（" + r.yearLabel + " · 共 " + fmtNum(r.totalMsgs) + " 条，零上传）");
+          ? "演示样本 · 导入 CSV / JSON / TXT 后替换为你们的数据"
+          : ("已载入本地数据（" + r.yearLabel + " · 共 " + fmtNum(r.totalMsgs) + " 条，零上传）");
       }
 
       /* ---------------- 5. 翻页控制（按钮 / 键盘 / 触摸滑动 / 滚轮） ---------------- */
@@ -1497,34 +958,84 @@
         }
       }
 
+      var chapterNames = ["序章 · 我们的这一年", "日常的分量", "双向的默契", "热聊的日子", "深夜的陪伴", "爱意词典", "我们的五口之家", "把这一年收藏"];
+
       function goSlide(idx) {
         var next = Math.max(0, Math.min(slides.length - 1, idx));
+        var changed = next !== currentSlide;
+        var focusWasInPage = changed && slides[currentSlide].contains(document.activeElement);
         currentSlide = next;
         for (var i = 0; i < slides.length; i++) {
           slides[i].classList.toggle("is-active", i === next);
           slides[i].classList.toggle("is-prev", i < next);
+          slides[i].inert = i !== next;
+          slides[i].setAttribute("aria-hidden", String(i !== next));
         }
         var dots = pageDotsEl.querySelectorAll(".page-dot");
         for (var d = 0; d < dots.length; d++) {
           dots[d].classList.toggle("is-active", d === next);
+          if (d === next) dots[d].setAttribute("aria-current", "step");
+          else dots[d].removeAttribute("aria-current");
         }
+        document.getElementById("page-count").textContent = String(next + 1).padStart(2, "0") + " / 08";
+        document.getElementById("page-caption").textContent = chapterNames[next];
         btnPrev.disabled = next === 0;
         btnNext.disabled = next === slides.length - 1;
+        if (changed) slides[next].scrollTop = 0;
+        if (focusWasInPage) {
+          var heading = slides[next].querySelector("h1, h2");
+          heading.setAttribute("tabindex", "-1");
+          heading.focus({ preventScroll: true });
+        }
       }
+
+      function openImport() {
+        goSlide(0);
+        var panel = document.getElementById("import-panel");
+        panel.open = true;
+        panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        panel.querySelector("summary").focus({ preventScroll: true });
+      }
+      document.getElementById("btn-open-import").addEventListener("click", function (ev) {
+        ev.preventDefault();
+        openImport();
+      });
 
       btnPrev.addEventListener("click", function () { goSlide(currentSlide - 1); });
       btnNext.addEventListener("click", function () { goSlide(currentSlide + 1); });
       btnStartReport.addEventListener("click", function () { goSlide(1); });
-      btnBackImport.addEventListener("click", function () { goSlide(0); });
+      btnBackImport.addEventListener("click", openImport);
+      var periodPills = document.querySelectorAll(".period-pill");
+      for (var pi = 0; pi < periodPills.length; pi++) {
+        (function (btn) {
+          btn.addEventListener("click", function () {
+            var pKey = btn.getAttribute("data-period") || "2026";
+            for (var k = 0; k < periodPills.length; k++) {
+              var on = periodPills[k] === btn;
+              periodPills[k].classList.toggle("is-active", on);
+              periodPills[k].setAttribute("aria-selected", on ? "true" : "false");
+            }
+            renderReport(buildDemoReport(pKey));
+            showToast("已切换到「" + buildDemoReport(pKey).yearLabel + "」真实统计 ✨");
+          });
+        })(periodPills[pi]);
+      }
+
       btnLoadDemo.addEventListener("click", function () {
-        renderReport(buildDemoReport());
-        showToast("已恢复 2026 年度演示数据 ✨");
+        renderReport(buildDemoReport("2026"));
+        showToast("已恢复内置 2026 真实存档 ✨");
       });
 
       window.addEventListener("keydown", function (ev) {
-        if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
-        if (ev.key === "ArrowRight" || ev.key === "ArrowDown" || ev.key === " ") goSlide(currentSlide + 1);
-        if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") goSlide(currentSlide - 1);
+        if (ev.altKey || ev.ctrlKey || ev.metaKey || (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))) return;
+        if (ev.key === "ArrowRight" || ev.key === "PageDown") {
+          ev.preventDefault();
+          goSlide(currentSlide + 1);
+        }
+        if (ev.key === "ArrowLeft" || ev.key === "PageUp") {
+          ev.preventDefault();
+          goSlide(currentSlide - 1);
+        }
       });
 
       var touchStartY = 0, touchStartX = 0;
@@ -1601,7 +1112,7 @@
         a.download = "love-report-2026-summary.json";
         a.click();
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        showToast("📦 已导出零隐私统计包（仅含数字与词云，不含原聊天记录）！", 3400);
+        showToast("📦 已导出统计包（含姓名、日期与词云；分享前请确认）！", 3400);
       });
 
       btnSavePoster.addEventListener("click", function () {
@@ -1612,42 +1123,51 @@
         c.height = 1480;
         var ctx = c.getContext("2d");
         var g = ctx.createLinearGradient(0, 0, 1080, 1480);
-        g.addColorStop(0, "#120916");
-        g.addColorStop(0.5, "#1d1024");
-        g.addColorStop(1, "#09070f");
+        g.addColorStop(0, "#fff8fb");
+        g.addColorStop(0.5, "#ffe7f1");
+        g.addColorStop(1, "#fff4f9");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, 1080, 1480);
+        ctx.fillStyle = "#f0c5d9";
+        for (var gx = 48; gx < 1080; gx += 32) {
+          for (var gy = 48; gy < 1480; gy += 32) ctx.fillRect(gx, gy, 2, 2);
+        }
+        if (r.isDemo) {
+          ctx.fillStyle = "#b83c6c";
+          ctx.font = "600 24px sans-serif";
+          ctx.fillText("演示样本", 850, 130);
+        }
 
         // 内嵌香槟金细线画框
-        ctx.strokeStyle = "rgba(244, 204, 132, 0.36)";
+        ctx.strokeStyle = "#d99eb8";
         ctx.lineWidth = 2;
         ctx.strokeRect(48, 48, 984, 1384);
 
-        ctx.fillStyle = "#ff8ab4";
+        ctx.fillStyle = "#b83c6c";
         ctx.font = "600 28px -apple-system, 'PingFang SC', sans-serif";
         ctx.fillText("2026 LOVE WRAPPED · 年度恋爱档案", 92, 130);
 
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#432738";
         ctx.font = "700 58px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText(r.herName + " ♥ " + r.myName, 92, 214);
+        ctx.fillText(r.herName + " ♥ " + r.myName, 92, 214, 896);
 
-        ctx.fillStyle = "rgba(235, 235, 245, 0.78)";
+        ctx.fillStyle = "#806572";
         ctx.font = "400 30px -apple-system, 'PingFang SC', sans-serif";
         ctx.fillText(r.yearLabel + " · 五口之家（雪球 · 肉卷 · 咪咪）", 92, 268);
 
         var rows = [
-          ["全年聊天总条数", fmtNum(r.totalMsgs) + " 条", "#ff8ab4"],
-          ["累计打字总字数", fmtNum(r.totalChars) + " 字", "#f4cc84"],
-          ["有对话天数 / 最长连聊", r.activeDays + " 天 / " + r.maxStreak + " 天", "#6ae2d2"],
-          ["全年热聊巅峰日", r.peakDay.date + "（" + fmtNum(r.peakDay.count) + " 条）", "#f4cc84"],
-          ["最晚熬夜聊天纪录", r.latestNight.time + "（" + r.latestNight.date + "）", "#ff8ab4"],
-          ["雪球 / 肉卷 / 咪咪提及", r.pets.xueqiu + " / " + r.pets.roujuan + " / " + r.pets.mimi + " 次", "#6ae2d2"]
+          ["全年聊天总条数", fmtNum(r.totalMsgs) + " 条", "#b83c6c"],
+          ["累计打字总字数", fmtNum(r.totalChars) + " 字", "#936225"],
+          ["有对话天数 / 最长连聊", r.activeDays + " 天 / " + r.maxStreak + " 天", "#347765"],
+          ["全年热聊巅峰日", r.peakDay.date + "（" + fmtNum(r.peakDay.count) + " 条）", "#936225"],
+          ["最晚熬夜聊天纪录", r.latestNight.time + "（" + r.latestNight.date + "）", "#b83c6c"],
+          ["雪球 / 肉卷 / 咪咪提及", r.pets.xueqiu + " / " + r.pets.roujuan + " / " + r.pets.mimi + " 次", "#347765"]
         ];
         for (var i = 0; i < rows.length; i++) {
           var y = 340 + i * 145;
-          ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+          ctx.fillStyle = "#ffffff";
           ctx.fillRect(92, y, 896, 118);
-          ctx.fillStyle = "rgba(235, 235, 245, 0.76)";
+          ctx.fillStyle = "#806572";
           ctx.font = "500 26px -apple-system, 'PingFang SC', sans-serif";
           ctx.fillText(rows[i][0], 124, y + 44);
           ctx.fillStyle = rows[i][2];
@@ -1655,13 +1175,13 @@
           ctx.fillText(rows[i][1], 124, y + 96);
         }
 
-        ctx.fillStyle = "#f4cc84";
+        ctx.fillStyle = "#936225";
         ctx.font = "700 34px -apple-system, 'PingFang SC', sans-serif";
         ctx.fillText(document.getElementById("award-rank").textContent, 92, 1278);
 
-        ctx.fillStyle = "rgba(235, 235, 245, 0.66)";
+        ctx.fillStyle = "#806572";
         ctx.font = "400 24px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText("100% 纯本地浏览器生成 · 专属永久纪念站", 92, 1340);
+        ctx.fillText("本地生成 · 把日常，存成喜欢。", 92, 1340);
 
         var a = document.createElement("a");
         a.download = "2026-love-report-miao-le.png";
@@ -1671,12 +1191,13 @@
       });
 
       buildDots();
-      renderReport(buildDemoReport());
+      renderReport(buildDemoReport("2026"));
       goSlide(0);
 
       // 暴露自动化校验钩子
       window.__LOVE_REPORT__ = {
         parseFileStreaming: parseFileStreaming,
+        selectPeriod: function (k) { renderReport(buildDemoReport(k)); },
         getReport: function () { return currentReport; },
         goSlide: goSlide,
         getSlideIndex: function () { return currentSlide; }
