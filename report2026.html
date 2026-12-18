@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>📖 我们的 2026 年度恋爱报告 · 李昊淼 ♥ 胡佳乐</title>
+  <meta name="description" content="100% 纯本地浏览器流式解析微信聊天记录（零上传），生成李昊淼与胡佳乐专属的 2026 年度恋爱报告" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
+  <style>
+    /* =========================================================================
+     * Apple HIG + Liquid Glass 年度恋爱报告样式（遵循 dickwu/apple-design-skill）
+     * - 内容层：深色实底卡片 (#1c1c1e) + 0.5px 发丝线（无正文背后毛玻璃）
+     * - 悬浮功能层：顶部导航与底部翻页控台使用 Liquid Glass
+     * - 全量对比度 >= 4.5:1，等宽数字 tabular-nums，44px 触控热区，全套无障碍媒体查询
+     * ========================================================================= */
+    :root {
+      color-scheme: dark;
+      --bg: #000000;
+      --bg-cell: #1c1c1e;
+      --bg-cell-2: #26262a;
+      --label: #ffffff;
+      --label-2: rgba(235, 235, 245, 0.74);
+      --separator: rgba(255, 255, 255, 0.14);
+      --fill-2: rgba(120, 120, 128, 0.24);
+      --accent: #ff6b9d;
+      --accent-fill: #c72e66;
+      --accent-text: #ff8ab4;
+      --gold: #f4cc84;
+      --mint: #6ae2d2;
+      --glass-bg: rgba(28, 28, 30, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.20);
+      --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: var(--label);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    :where(button, a, input, select):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* 柔和背景氛围光（位于最底层，不干扰实底卡片文字对比度） */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 48% at 18% 12%, rgba(199, 46, 102, 0.22), transparent 68%),
+        radial-gradient(ellipse 68% 44% at 84% 86%, rgba(244, 204, 132, 0.14), transparent 66%),
+        #000000;
+    }
+
+    /* 顶部悬浮 Liquid Glass 导航栏 */
+    .top-bar {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 0.5px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px rgba(0, 0, 0, 0.44);
+      transition: transform 0.16s var(--ease-sheet), background 0.16s ease;
+    }
+
+    .glass-pill:active { transform: scale(0.97); }
+    .glass-pill.is-primary { background: var(--accent-fill); border-color: rgba(255, 255, 255, 0.24); }
+
+    /* 全屏翻页舞台 */
+    .deck-viewport {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top) + 64px) 16px calc(env(safe-area-inset-bottom) + 84px);
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.36s var(--ease-sheet), transform 0.36s var(--ease-sheet);
+      overflow-y: auto;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .slide.is-prev {
+      opacity: 0;
+      transform: translateY(-28px) scale(0.985);
+    }
+
+    /* 内容卡片：干净实底 #1c1c1e（严格遵守 Apple HIG 内容层无毛玻璃原则） */
+    .report-card {
+      width: min(100%, 560px);
+      max-height: 100%;
+      overflow-y: auto;
+      padding: 24px 22px 22px;
+      border-radius: 24px;
+      background: var(--bg-cell);
+      border: 0.5px solid var(--separator);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 107, 157, 0.16);
+      border: 0.5px solid rgba(255, 138, 180, 0.28);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .slide-title {
+      font-size: clamp(22px, 5vw, 28px);
+      line-height: 1.28;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .slide-desc {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--label-2);
+    }
+
+    .big-metric-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-tile {
+      padding: 14px 14px 12px;
+      border-radius: 16px;
+      background: var(--bg-cell-2);
+      border: 0.5px solid var(--separator);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-tile.is-wide { grid-column: span 2; }
+
+    .metric-label {
+      font-size: 12.5px;
+      color: var(--label-2);
+      font-weight: 500;
+    }
+
+    .metric-val {
+      font-size: clamp(24px, 5.5vw, 34px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .metric-val.is-rose { color: var(--accent-text); }
+    .metric-val.is-gold { color: var(--gold); }
+    .metric-val.is-mint { color: var(--mint); }
+
+    .metric-sub {
+      font-size: 12.5px;
+      color: var(--label-2);
+      line-height: 1.45;
+    }
+
+    /* 拖拽导入区（Slide 1） */
+    .drop-zone {
+      position: relative;
+      padding: 20px 16px;
+      border-radius: 18px;
+      border: 1.5px dashed rgba(255, 138, 180, 0.45);
+      background: #231b22;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .drop-zone.is-dragover {
+      border-color: var(--accent);
+      background: #301d2a;
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .drop-icon { font-size: 30px; margin-bottom: 6px; }
+    .drop-title { font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
+    .drop-hint { font-size: 12.5px; color: var(--label-2); line-height: 1.5; }
+
+    .config-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-box label {
+      font-size: 12px;
+      color: var(--label-2);
+      font-weight: 600;
+    }
+
+    .field-box input,
+    .field-box select {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 0.5px solid var(--separator);
+      background: var(--bg-cell-2);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-cell-2);
+      border: 0.5px solid var(--separator);
+    }
+
+    .progress-wrap.is-visible { display: flex; }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--label-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-fill), var(--gold));
+      transition: width 0.18s ease;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      flex: 1;
+      min-width: 132px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 0.5px solid transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.16s var(--ease-sheet), filter 0.16s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-fill);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--fill-2);
+      border-color: var(--separator);
+      color: #ffffff;
+    }
+
+    .btn-primary:active,
+    .btn-secondary:active { transform: scale(0.97); }
+
+    /* 对比进度条（Slide 3 & Slide 6） */
+    .split-bar-box {
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--bg-cell-2);
+      border: 0.5px solid var(--separator);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .split-names {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .split-track {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .split-her {
+      background: var(--accent-fill);
+      height: 100%;
+      transition: width 0.45s var(--ease-sheet);
+    }
+
+    .split-my {
+      background: #4e8ef7;
+      height: 100%;
+      transition: width 0.45s var(--ease-sheet);
+    }
+
+    /* 月度/24小时微型柱状图 */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 112px;
+      padding: 12px 10px 8px;
+      border-radius: 16px;
+      background: var(--bg-cell-2);
+      border: 0.5px solid var(--separator);
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .bar-stick {
+      width: 100%;
+      max-width: 18px;
+      min-height: 4px;
+      border-radius: 4px 4px 2px 2px;
+      background: rgba(255, 138, 180, 0.52);
+    }
+
+    .bar-stick.is-peak {
+      background: var(--gold);
+    }
+
+    .bar-lbl {
+      font-size: 10px;
+      color: var(--label-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 甜度关键词 PK 列表 & 词云 */
+    .kw-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kw-row {
+      display: grid;
+      grid-template-columns: 78px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--bg-cell-2);
+      border: 0.5px solid var(--separator);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kw-word { font-weight: 700; color: #ffffff; }
+    .kw-detail { font-size: 12px; color: var(--label-2); }
+    .kw-total { font-weight: 700; color: var(--gold); }
+
+    .word-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--bg-cell-2);
+      border: 0.5px solid var(--separator);
+    }
+
+    .wc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 107, 157, 0.14);
+      border: 0.5px solid rgba(255, 138, 180, 0.24);
+      color: #ffffff;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wc-chip small { color: var(--label-2); font-size: 11px; }
+
+    /* 五口之家萌宠榜 */
+    .pet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pet-tile {
+      padding: 14px 10px;
+      border-radius: 16px;
+      background: var(--bg-cell-2);
+      border: 0.5px solid var(--separator);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pet-tile.is-mvp {
+      border-color: rgba(244, 204, 132, 0.55);
+      background: #2b241d;
+    }
+
+    .pet-emoji { font-size: 28px; }
+    .pet-name { font-size: 14px; font-weight: 700; color: #ffffff; }
+    .pet-cnt { font-size: 20px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .pet-tag { font-size: 11.5px; color: var(--label-2); }
+
+    /* 终章称号大卡 */
+    .award-box {
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: linear-gradient(150deg, #2d1a27 0%, #1f1a29 100%);
+      border: 0.5px solid rgba(244, 204, 132, 0.36);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .award-rank {
+      font-size: clamp(20px, 5vw, 26px);
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .award-summary {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: rgba(255, 245, 250, 0.90);
+    }
+
+    .data-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--mint);
+      font-weight: 600;
+    }
+
+    /* 底部悬浮 Liquid Glass 翻页控台 */
+    .pager-dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 0.5px solid var(--glass-border);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 12px 32px rgba(0, 0, 0, 0.54);
+    }
+
+    .pager-btn {
+      min-width: 44px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pager-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+
+    .page-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 4px;
+    }
+
+    .page-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      transition: width 0.24s var(--ease-sheet), background 0.24s ease;
+    }
+
+    .page-dot.is-active {
+      width: 22px;
+      background: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: max(64px, calc(env(safe-area-inset-top) + 52px));
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 30;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #2c2c2e;
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .glass-pill, .pager-btn { min-height: 44px; }
+      .report-card { padding: 20px 16px 18px; }
+      .config-row { grid-template-columns: 1fr 1fr; }
+      .config-row .field-box:last-child { grid-column: span 2; }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-pill, .pager-dock {
+        background: #1c1c1e;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      .report-card, .metric-tile, .glass-pill, .pager-dock {
+        border-width: 1px;
+        border-color: rgba(255, 255, 255, 0.42);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide, .page-dot, .split-her, .split-my, .progress-fill {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="top-group">
+      <a class="glass-pill" href="./index.html" title="返回五口之家主站">🏠 小屋</a>
+      <a class="glass-pill" href="./christmas.html" title="去看粉钻圣诞树">🎄 圣诞树</a>
+      <a class="glass-pill" href="./newyear.html" title="去看 2027 跨年烟花">🎆 烟花</a>
+    </div>
+    <div class="top-group">
+      <span class="glass-pill" id="mode-pill">🔒 纯本地解析 · 零上传</span>
+    </div>
+  </header>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <main class="deck-viewport" id="deck-viewport">
+    <!-- Slide 1: 封面与本地大文件拖拽解析 -->
+    <section class="slide is-active" data-slide="0" aria-label="封面与导入聊天记录">
+      <article class="report-card">
+        <span class="eyebrow">📖 2026 LOVE WRAPPED · 李昊淼 ♥ 胡佳乐</span>
+        <h1 class="slide-title">我们的 2026 年度恋爱报告</h1>
+        <p class="slide-desc">100% 纯本地浏览器分块流式解析（支持几十万条聊天、百兆纯文本秒算），<strong>原始聊天记录绝不离开你的设备</strong>。把从微信导出的纯文字 <code>.csv</code> / <code>.json</code> / <code>.txt</code> 拖进来，或直接点下方预览完整效果。</p>
+
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="file-input" accept=".csv,.json,.txt,.log" aria-label="选择微信导出的纯文本聊天记录文件" />
+          <div class="drop-icon" aria-hidden="true">📂</div>
+          <div class="drop-title">点击选择或拖入微信纯文字导出文件</div>
+          <div class="drop-hint">兼容 留痕(MemoTrace) / WeFlow / PyWxDump / chatlog 的 CSV · JSON · TXT<br />也支持直接拖入本页导出的 ~15KB 分享统计包</div>
+        </div>
+
+        <div class="config-row">
+          <div class="field-box">
+            <label for="inp-her-name">她的微信备注/昵称</label>
+            <input id="inp-her-name" type="text" value="李昊淼" placeholder="如：李昊淼" />
+          </div>
+          <div class="field-box">
+            <label for="inp-my-name">我的微信昵称</label>
+            <input id="inp-my-name" type="text" value="胡佳乐" placeholder="如：胡佳乐" />
+          </div>
+          <div class="field-box">
+            <label for="inp-year">统计年份</label>
+            <select id="inp-year">
+              <option value="2026" selected>2026 年度</option>
+              <option value="2025">2025 年度</option>
+              <option value="all">全部年份</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="progress-head">
+            <span id="progress-label">正在本地分块解析...</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+
+        <div class="data-badge" id="data-source-badge">✨ 当前已载入演示样本，点「开启年度报告」即可抢先翻页预览</div>
+
+        <div class="action-row">
+          <button class="btn-primary" id="btn-start-report" type="button">✨ 开启年度报告 →</button>
+          <button class="btn-secondary" id="btn-load-demo" type="button">重置为演示数据</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Slide 2: 全年总字数与陪伴天数 -->
+    <section class="slide" data-slide="1" aria-label="全年总消息与总字数">
+      <article class="report-card">
+        <span class="eyebrow">01 / VOLUME · 岁月的重量</span>
+        <h2 class="slide-title" id="s2-title">2026 年，我们把思念写成了长诗</h2>
+        <p class="slide-desc" id="s2-desc">每一条平平淡淡的早安、碎碎念和晚安，连起来都是最珍贵的恋爱存档。</p>
+        <div class="big-metric-row">
+          <div class="metric-tile">
+            <span class="metric-label">全年聊天总条数</span>
+            <strong class="metric-val is-rose" id="m-total-msgs">0</strong>
+            <span class="metric-sub" id="m-avg-daily">日均 0 条</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">累计打字总字数</span>
+            <strong class="metric-val is-gold" id="m-total-chars">0</strong>
+            <span class="metric-sub" id="m-books-eq">相当于 0 本《小王子》</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">有对话的天数</span>
+            <strong class="metric-val is-mint" id="m-active-days">0 天</strong>
+            <span class="metric-sub">几乎每天都有彼此的回响</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">最长连续热聊</span>
+            <strong class="metric-val" id="m-max-streak">0 天</strong>
+            <span class="metric-sub">一天不落的心动连击</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Slide 3: 话痨担当与秒回速度 -->
+    <section class="slide" data-slide="2" aria-label="双人发言与秒回榜">
+      <article class="report-card">
+        <span class="eyebrow">02 / CHEMISTRY · 话痨与秒回榜</span>
+        <h2 class="slide-title" id="s3-title">谁更爱分享日常？</h2>
+        <p class="slide-desc" id="s3-desc">不用猜，数据早就记下了每次满怀期待的敲字与秒回。</p>
+        <div class="split-bar-box">
+          <div class="split-names">
+            <span style="color:var(--accent-text);" id="s3-her-lbl">李昊淼 50%</span>
+            <span style="color:#8cb8ff;" id="s3-my-lbl">胡佳乐 50%</span>
+          </div>
+          <div class="split-track">
+            <div class="split-her" id="s3-bar-her" style="width:50%;"></div>
+            <div class="split-my" id="s3-bar-my" style="width:50%;"></div>
+          </div>
+        </div>
+        <div class="big-metric-row">
+          <div class="metric-tile">
+            <span class="metric-label" id="s3-her-stat-lbl">李昊淼 发言</span>
+            <strong class="metric-val is-rose" id="m-her-msgs">0</strong>
+            <span class="metric-sub" id="m-her-chars">共 0 字</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label" id="s3-my-stat-lbl">胡佳乐 发言</span>
+            <strong class="metric-val" style="color:#8cb8ff;" id="m-my-msgs">0</strong>
+            <span class="metric-sub" id="m-my-chars">共 0 字</span>
+          </div>
+          <div class="metric-tile is-wide">
+            <span class="metric-label">一分钟内「心动秒回」次数</span>
+            <strong class="metric-val is-gold" id="m-fast-replies">0 次</strong>
+            <span class="metric-sub" id="m-reply-speed">中位回复速度约 0 秒 · 看到你的消息总是放不下手机</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Slide 4: 全年热聊月度节奏 & 巅峰日期 -->
+    <section class="slide" data-slide="3" aria-label="热聊峰值日期与月度曲线">
+      <article class="report-card">
+        <span class="eyebrow">03 / PEAK DAY · 全年最火热的一天</span>
+        <h2 class="slide-title" id="s4-title">这一天，我们的聊天框彻底刷屏了</h2>
+        <div class="big-metric-row">
+          <div class="metric-tile is-wide">
+            <span class="metric-label">🔥 热聊 TOP 1 日期</span>
+            <strong class="metric-val is-gold" id="m-peak-day">2026-03-04</strong>
+            <span class="metric-sub" id="m-peak-day-sub">当天一共发了 0 条消息，字里行间全是舍不得说晚安</span>
+          </div>
+        </div>
+        <div class="metric-label">12 个月聊天热度分布（金色为年度巅峰月份）</div>
+        <div class="bar-chart" id="month-chart" aria-label="月度消息柱状图"></div>
+        <div class="kw-list" id="top-days-list"></div>
+      </article>
+    </section>
+
+    <!-- Slide 5: 24 小时节律 & 最晚熬夜纪录 -->
+    <section class="slide" data-slide="4" aria-label="熬夜纪录与24小时节律">
+      <article class="report-card">
+        <span class="eyebrow">04 / MIDNIGHT · 深夜心动时刻</span>
+        <h2 class="slide-title" id="s5-title">世界都睡了，只有我们还在发光</h2>
+        <div class="big-metric-row">
+          <div class="metric-tile">
+            <span class="metric-label">🌙 最晚熬夜聊天纪录</span>
+            <strong class="metric-val is-gold" id="m-latest-time">02:47</strong>
+            <span class="metric-sub" id="m-latest-date">发生于 2026-08-19</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">凌晨 0~5 点深夜条数</span>
+            <strong class="metric-val is-rose" id="m-night-msgs">0 条</strong>
+            <span class="metric-sub" id="m-peak-hour">最爱聊时段：22:00 ~ 23:00</span>
+          </div>
+        </div>
+        <div class="metric-label">24 小时活跃节律曲线（0 点 ~ 23 点）</div>
+        <div class="bar-chart" id="hour-chart" aria-label="24小时消息分布图"></div>
+      </article>
+    </section>
+
+    <!-- Slide 6: 甜度关键词 PK & 高频词云 -->
+    <section class="slide" data-slide="5" aria-label="甜度关键词与高频词云">
+      <article class="report-card">
+        <span class="eyebrow">05 / SWEET WORDS · 爱意高频词典</span>
+        <h2 class="slide-title">谁更爱说「晚安」和「爱你」？</h2>
+        <div class="kw-list" id="sweet-kw-list"></div>
+        <div class="metric-label">你们专属的年度高频词云</div>
+        <div class="word-cloud" id="word-cloud"></div>
+      </article>
+    </section>
+
+    <!-- Slide 7: 五口之家萌宠出镜榜 -->
+    <section class="slide" data-slide="6" aria-label="雪球肉卷咪咪聊天室人气榜">
+      <article class="report-card">
+        <span class="eyebrow">06 / FAMILY PETS · 五口之家萌宠榜</span>
+        <h2 class="slide-title" id="s7-title">雪球、肉卷和咪咪也常驻聊天框！</h2>
+        <p class="slide-desc">统计你们这一年在微信里提到三位毛孩子的总次数，看看谁是今年聊天室里的「头号顶流」🐾</p>
+        <div class="pet-grid" id="pet-grid"></div>
+        <div class="metric-tile">
+          <span class="metric-label">🐾 萌宠话题总计提及</span>
+          <strong class="metric-val is-mint" id="m-pet-total">0 次</strong>
+          <span class="metric-sub" id="m-pet-mvp">有猫有狗有彼此，这就是五口之家最好的日常</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Slide 8: 年度称号 + 保存高清卡片 + 导出 15KB 分享统计包 -->
+    <section class="slide" data-slide="7" aria-label="年度恋爱称号与导出分享">
+      <article class="report-card">
+        <span class="eyebrow">07 / FINALE · 2026 专属恋爱认证</span>
+        <div class="award-box">
+          <span class="metric-label" id="award-year-lbl">2026 年度恋爱称号</span>
+          <div class="award-rank" id="award-rank">「深夜话痨 · 双向奔赴秒回拍档」</div>
+          <p class="award-summary" id="award-summary"></p>
+        </div>
+        <p class="slide-desc">✨ 想让 <strong>李昊淼</strong> 在手机上也能直接翻看这份真实数据？点下面「📦 导出精简统计包（仅 ~15KB，<strong>不含任何原始聊天原文</strong>）」，把那个小文件发给我就可嵌入线上页面！</p>
+        <div class="action-row">
+          <button class="btn-primary" id="btn-save-poster" type="button">📸 保存高清总结图</button>
+          <button class="btn-secondary" id="btn-export-summary" type="button">📦 导出 15KB 分享包</button>
+        </div>
+        <div class="action-row">
+          <button class="btn-secondary" id="btn-back-import" type="button">📂 重新导入聊天记录</button>
+          <a class="btn-secondary" href="./newyear.html" style="text-decoration:none;">🎆 去看 2027 烟花</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- 底部悬浮 Liquid Glass 翻页控台 -->
+  <nav class="pager-dock" aria-label="报告翻页控制">
+    <button class="pager-btn" id="btn-prev" type="button" aria-label="上一页">← 上页</button>
+    <div class="page-dots" id="page-dots" role="tablist" aria-label="报告页码"></div>
+    <button class="pager-btn" id="btn-next" type="button" aria-label="下一页">下页 →</button>
+  </nav>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var pageDotsEl = document.getElementById("page-dots");
+      var btnPrev = document.getElementById("btn-prev");
+      var btnNext = document.getElementById("btn-next");
+      var btnStartReport = document.getElementById("btn-start-report");
+      var btnLoadDemo = document.getElementById("btn-load-demo");
+      var btnSavePoster = document.getElementById("btn-save-poster");
+      var btnExportSummary = document.getElementById("btn-export-summary");
+      var btnBackImport = document.getElementById("btn-back-import");
+      var dropZone = document.getElementById("drop-zone");
+      var fileInput = document.getElementById("file-input");
+      var inpHerName = document.getElementById("inp-her-name");
+      var inpMyName = document.getElementById("inp-my-name");
+      var inpYear = document.getElementById("inp-year");
+      var progressWrap = document.getElementById("progress-wrap");
+      var progressLabel = document.getElementById("progress-label");
+      var progressPct = document.getElementById("progress-pct");
+      var progressFill = document.getElementById("progress-fill");
+      var dataSourceBadge = document.getElementById("data-source-badge");
+      var toastEl = document.getElementById("toast");
+
+      var currentSlide = 0;
+      var currentReport = null;
+      var toastTimer = null;
+
+      function showToast(msg, ms) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, ms || 2800);
+      }
+
+      function fmtNum(n) {
+        return Number(n || 0).toLocaleString("zh-CN");
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      /* ---------------- 1. 演示样本数据（零导入时也可完整体验全部 8 页） ---------------- */
+      function buildDemoReport() {
+        return {
+          schema: "love-miao-le-report-v1",
+          isDemo: true,
+          yearLabel: "2026 年度（演示预览）",
+          herName: "李昊淼",
+          myName: "胡佳乐",
+          totalMsgs: 48620,
+          totalChars: 428910,
+          activeDays: 351,
+          maxStreak: 168,
+          herMsgs: 25140,
+          myMsgs: 23480,
+          herChars: 219650,
+          myChars: 209260,
+          fastReplies: 19420,
+          medianReplySec: 28,
+          peakDay: { date: "2026-03-04", count: 842 },
+          topDays: [
+            { date: "2026-03-04", count: 842 },
+            { date: "2026-05-20", count: 695 },
+            { date: "2026-10-01", count: 618 }
+          ],
+          months: [3420, 3880, 4960, 3910, 4620, 3840, 4120, 4390, 3780, 4450, 3690, 3560],
+          hours: [1480, 760, 310, 95, 42, 35, 180, 690, 1420, 1890, 2150, 2410, 3120, 2680, 2390, 2440, 2610, 2890, 3380, 3510, 3920, 4380, 4860, 3018],
+          nightMsgs: 2687,
+          latestNight: { time: "03:18", date: "2026-08-19", who: "李昊淼" },
+          sweetKeywords: [
+            { key: "晚安", her: 312, my: 348 },
+            { key: "爱你", her: 264, my: 418 },
+            { key: "想你", her: 385, my: 432 },
+            { key: "宝贝/老婆", her: 196, my: 528 },
+            { key: "哈哈", her: 2140, my: 1860 },
+            { key: "吃什么", her: 245, my: 198 }
+          ],
+          wordCloud: [
+            { word: "想你", count: 817 }, { word: "晚安", count: 660 }, { word: "爱你", count: 682 },
+            { word: "老婆", count: 492 }, { word: "哈哈哈哈", count: 924 }, { word: "雪球", count: 412 },
+            { word: "肉卷", count: 386 }, { word: "咪咪", count: 329 }, { word: "奶茶", count: 274 },
+            { word: "抱抱", count: 358 }, { word: "回家", count: 295 }, { word: "下班", count: 441 },
+            { word: "吃饭", count: 512 }, { word: "周末", count: 268 }, { word: "开心", count: 310 },
+            { word: "电影", count: 184 }
+          ],
+          pets: { xueqiu: 412, roujuan: 386, mimi: 329 }
+        };
+      }
+
+      /* ---------------- 2. 超大文件流式统计聚合器（O(1) 内存，支持几十万条） ---------------- */
+      var SWEET_DEFS = [
+        { key: "晚安", re: /晚安|安安|好梦/ },
+        { key: "爱你", re: /爱你|喜欢你|最爱|爱死/ },
+        { key: "想你", re: /想你|好想|想见/ },
+        { key: "宝贝/老婆", re: /老婆|宝贝|宝宝|乖乖|亲爱的/ },
+        { key: "哈哈", re: /哈哈|嘻嘻|笑死/ },
+        { key: "吃什么", re: /吃什么|吃啥|奶茶|火锅|烤肉|宵夜/ }
+      ];
+
+      var STOP_WORDS = {
+        "我们":1,"你们":1,"他们":1,"这个":1,"那个":1,"什么":1,"怎么":1,"没有":1,"不是":1,"可以":1,
+        "一个":1,"现在":1,"今天":1,"明天":1,"昨天":1,"已经":1,"就是":1,"还是":1,"觉得":1,"时候":1,
+        "知道":1,"一下":1,"然后":1,"因为":1,"所以":1,"但是":1,"如果":1,"真的":1,"比较":1,"还有":1,
+        "图片":1,"表情":1,"语音":1,"视频":1,"通话":1,"撤回":1,"消息":1,"收到":1,"好的":1,"嗯嗯":1,
+        "哈哈":1,"哈哈哈":1,"啊啊":1,"啊啊啊":1,"这样":1,"那样":1,"自己":1,"东西":1,"地方":1,"有点":1,
+        "不会":1,"不要":1,"不能":1,"应该":1,"可能":1,"好像":1,"出来":1,"回来":1,"过去":1,"起来":1
+      };
+
+      function createStatsAccumulator(herName, myName, targetYear) {
+        return {
+          herName: herName || "李昊淼",
+          myName: myName || "胡佳乐",
+          targetYear: targetYear || "2026",
+          totalMsgs: 0,
+          totalChars: 0,
+          herMsgs: 0,
+          myMsgs: 0,
+          herChars: 0,
+          myChars: 0,
+          dayCounts: Object.create(null),
+          months: [0,0,0,0,0,0,0,0,0,0,0,0],
+          hours: new Array(24).fill(0),
+          nightMsgs: 0,
+          latestNightScore: -1,
+          latestNight: null,
+          fastReplies: 0,
+          replyDiffs: [],
+          lastMsgTs: 0,
+          lastMsgSide: "",
+          sweet: SWEET_DEFS.map(function (d) { return { key: d.key, her: 0, my: 0 }; }),
+          wordFreq: Object.create(null),
+          wordKeysCount: 0,
+          pets: { xueqiu: 0, roujuan: 0, mimi: 0 },
+          // 记录全部消息的简单备份计数，若选定年份为空则提示切换“全部年份”
+          seenAnyYear: 0
+        };
+      }
+
+      function cleanMessageText(raw) {
+        var s = String(raw || "").trim();
+        if (!s) return "";
+        // 过滤微信系统占位符与 XML 卡片噪声
+        if (/^<(msg|appmsg|voipmsg|sysmsg)/i.test(s)) return "";
+        if (/^\[(图片|动画表情|表情|语音|视频|文件|位置|通话|撤回)\]$/.test(s)) return "";
+        return s.replace(/\[[^\]]{1,8}\]/g, "").trim();
+      }
+
+      function feedMessage(acc, tsMs, side, rawText) {
+        if (!tsMs || isNaN(tsMs)) return;
+        acc.seenAnyYear++;
+        var d = new Date(tsMs);
+        var year = String(d.getFullYear());
+        if (acc.targetYear !== "all" && year !== acc.targetYear) return;
+
+        var text = cleanMessageText(rawText);
+        var len = text.length;
+        acc.totalMsgs++;
+        acc.totalChars += len;
+
+        var who = side === "my" ? "my" : "her";
+        if (who === "her") {
+          acc.herMsgs++;
+          acc.herChars += len;
+        } else {
+          acc.myMsgs++;
+          acc.myChars += len;
+        }
+
+        var mm = d.getMonth();
+        var dd = d.getDate();
+        var hh = d.getHours();
+        var mi = d.getMinutes();
+        var dayKey = year + "-" + String(mm + 1).padStart(2, "0") + "-" + String(dd).padStart(2, "0");
+
+        acc.dayCounts[dayKey] = (acc.dayCounts[dayKey] || 0) + 1;
+        acc.months[mm]++;
+        acc.hours[hh]++;
+
+        // 熬夜统计（00:00 ~ 05:00）
+        if (hh < 5) {
+          acc.nightMsgs++;
+          var score = hh * 60 + mi;
+          if (score > acc.latestNightScore) {
+            acc.latestNightScore = score;
+            acc.latestNight = {
+              time: String(hh).padStart(2, "0") + ":" + String(mi).padStart(2, "0"),
+              date: dayKey,
+              who: who === "her" ? acc.herName : acc.myName
+            };
+          }
+        }
+
+        // 双人回复间隔统计（双方切换且在 30 分钟以内）
+        if (acc.lastMsgTs > 0 && acc.lastMsgSide && acc.lastMsgSide !== who) {
+          var diffSec = Math.round((tsMs - acc.lastMsgTs) / 1000);
+          if (diffSec >= 0 && diffSec <= 1800) {
+            if (diffSec <= 60) acc.fastReplies++;
+            if (acc.replyDiffs.length < 4000) {
+              acc.replyDiffs.push(diffSec);
+            } else if (Math.random() < 0.05) {
+              acc.replyDiffs[Math.floor(Math.random() * 4000)] = diffSec;
+            }
+          }
+        }
+        acc.lastMsgTs = tsMs;
+        acc.lastMsgSide = who;
+
+        if (!text) return;
+
+        // 甜度关键词统计
+        for (var k = 0; k < SWEET_DEFS.length; k++) {
+          if (SWEET_DEFS[k].re.test(text)) {
+            if (who === "her") acc.sweet[k].her++;
+            else acc.sweet[k].my++;
+          }
+        }
+
+        // 五口之家萌宠统计
+        if (/雪球|布偶/.test(text)) acc.pets.xueqiu++;
+        if (/肉卷|泰迪|小狗/.test(text)) acc.pets.roujuan++;
+        if (/咪咪|狸花/.test(text)) acc.pets.mimi++;
+
+        // 轻量中文 2~3 字高频词采样（控表上限避免超大文件内存膨胀）
+        if (len >= 2 && len <= 120) {
+          var segs = text.match(/[\u4e00-\u9fa5]{2,8}/g);
+          if (segs) {
+            for (var si = 0; si < segs.length; si++) {
+              var seg = segs[si];
+              if (seg.length <= 4) {
+                addWord(acc, seg);
+              } else {
+                for (var p = 0; p < seg.length - 1 && p < 6; p += 2) {
+                  addWord(acc, seg.slice(p, p + 2));
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function addWord(acc, w) {
+        if (!w || w.length < 2 || STOP_WORDS[w]) return;
+        if (acc.wordFreq[w]) {
+          acc.wordFreq[w]++;
+        } else if (acc.wordKeysCount < 6000) {
+          acc.wordFreq[w] = 1;
+          acc.wordKeysCount++;
+        }
+      }
+
+      function finalizeReport(acc) {
+        var dayKeys = Object.keys(acc.dayCounts).sort();
+        var activeDays = dayKeys.length;
+        var maxStreak = 0, curStreak = 0, prevDayMs = 0;
+        var topDayArr = [];
+
+        for (var i = 0; i < dayKeys.length; i++) {
+          var dk = dayKeys[i];
+          var cnt = acc.dayCounts[dk];
+          topDayArr.push({ date: dk, count: cnt });
+          var dMs = Date.parse(dk + "T00:00:00");
+          if (prevDayMs && Math.round((dMs - prevDayMs) / 86400000) === 1) {
+            curStreak++;
+          } else {
+            curStreak = 1;
+          }
+          if (curStreak > maxStreak) maxStreak = curStreak;
+          prevDayMs = dMs;
+        }
+        topDayArr.sort(function (a, b) { return b.count - a.count; });
+
+        var medianReplySec = 0;
+        if (acc.replyDiffs.length > 0) {
+          acc.replyDiffs.sort(function (a, b) { return a - b; });
+          medianReplySec = acc.replyDiffs[Math.floor(acc.replyDiffs.length / 2)];
+        }
+
+        var wc = Object.keys(acc.wordFreq)
+          .map(function (w) { return { word: w, count: acc.wordFreq[w] }; })
+          .filter(function (x) { return x.count >= 2; })
+          .sort(function (a, b) { return b.count - a.count; })
+          .slice(0, 18);
+
+        return {
+          schema: "love-miao-le-report-v1",
+          isDemo: false,
+          yearLabel: acc.targetYear === "all" ? "全部年份存档" : (acc.targetYear + " 年度"),
+          herName: acc.herName,
+          myName: acc.myName,
+          totalMsgs: acc.totalMsgs,
+          totalChars: acc.totalChars,
+          activeDays: activeDays,
+          maxStreak: maxStreak,
+          herMsgs: acc.herMsgs,
+          myMsgs: acc.myMsgs,
+          herChars: acc.herChars,
+          myChars: acc.myChars,
+          fastReplies: acc.fastReplies,
+          medianReplySec: medianReplySec,
+          peakDay: topDayArr[0] || { date: "暂无", count: 0 },
+          topDays: topDayArr.slice(0, 3),
+          months: acc.months,
+          hours: acc.hours,
+          nightMsgs: acc.nightMsgs,
+          latestNight: acc.latestNight || { time: "未熬夜", date: "作息健康", who: acc.herName },
+          sweetKeywords: acc.sweet,
+          wordCloud: wc,
+          pets: acc.pets
+        };
+      }
+
+      /* ---------------- 3. 多格式解析器（CSV 流式 / TXT 流式 / JSON） ---------------- */
+      function parseDateToMs(val) {
+        if (typeof val === "number") return val < 1e12 ? val * 1000 : val;
+        var s = String(val || "").trim();
+        if (!s) return NaN;
+        if (/^\d{10}$/.test(s)) return Number(s) * 1000;
+        if (/^\d{13}$/.test(s)) return Number(s);
+        var norm = s.replace(/\//g, "-").replace(" ", "T");
+        var ms = Date.parse(norm);
+        if (!isNaN(ms)) return ms;
+        var m = s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})[\sT]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+        if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime();
+        return NaN;
+      }
+
+      function parseCsvLine(line) {
+        var out = [], cur = "", inQ = false;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line[i];
+          if (inQ) {
+            if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+            else if (ch === '"') inQ = false;
+            else cur += ch;
+          } else {
+            if (ch === '"') inQ = true;
+            else if (ch === ",") { out.push(cur); cur = ""; }
+            else cur += ch;
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function inferSide(isSenderVal, senderName, herName, myName) {
+        if (isSenderVal === 1 || isSenderVal === "1" || isSenderVal === true || isSenderVal === "true") return "my";
+        if (isSenderVal === 0 || isSenderVal === "0" || isSenderVal === false || isSenderVal === "false") return "her";
+        var sn = String(senderName || "").trim();
+        if (sn) {
+          if (myName && sn.indexOf(myName) !== -1) return "my";
+          if (herName && sn.indexOf(herName) !== -1) return "her";
+          if (/^(我|me|self|胡佳乐)$/i.test(sn)) return "my";
+        }
+        return "her";
+      }
+
+      function parseCsvHeaderCols(headers) {
+        var idx = { isSender: -1, sender: -1, content: -1, time: -1, type: -1 };
+        for (var i = 0; i < headers.length; i++) {
+          var h = headers[i].replace(/^\uFEFF/, "").trim().toLowerCase();
+          if (idx.isSender < 0 && /^(issender|is_sender|issend|is_self)$/.test(h)) idx.isSender = i;
+          if (idx.sender < 0 && /^(nickname|sender|sender_name|talker|remark|from|发送人|昵称)$/.test(h)) idx.sender = i;
+          if (idx.content < 0 && /^(strcontent|content|msg|message|text|内容|消息内容)$/.test(h)) idx.content = i;
+          if (idx.time < 0 && /^(strtime|createtime|create_time|time|timestamp|date|datetime|时间)$/.test(h)) idx.time = i;
+          if (idx.type < 0 && /^(type|type_name|msgtype|类型)$/.test(h)) idx.type = i;
+        }
+        return idx;
+      }
+
+      // 分块流式读取器：每块 2MB，支持百兆大文件零卡顿
+      async function parseFileStreaming(file, herName, myName, targetYear, onProgress) {
+        var ext = (file.name || "").toLowerCase();
+        var acc = createStatsAccumulator(herName, myName, targetYear);
+
+        // JSON 文件（含本页 15KB 分享统计包，或 WeFlow / PyWxDump / chatlog 导出 JSON）
+        if (ext.endsWith(".json")) {
+          onProgress(20, "正在读取 JSON 聊天存档...");
+          var text = await file.text();
+          onProgress(60, "正在解析记录...");
+          var parsed = JSON.parse(text);
+          if (parsed && parsed.schema === "love-miao-le-report-v1") {
+            onProgress(100, "已载入精简统计包！");
+            return parsed;
+          }
+          var arr = Array.isArray(parsed) ? parsed : (parsed.messages || parsed.data || parsed.list || []);
+          for (var i = 0; i < arr.length; i++) {
+            var m = arr[i];
+            if (!m || typeof m !== "object") continue;
+            var ts = parseDateToMs(m.createTime || m.CreateTime || m.StrTime || m.time || m.timestamp || m.date);
+            var side = inferSide(m.isSender !== undefined ? m.isSender : (m.IsSender !== undefined ? m.IsSender : m.isSend), m.senderName || m.sender || m.NickName || m.from, herName, myName);
+            var content = m.content || m.StrContent || m.msg || m.text || m.message || "";
+            feedMessage(acc, ts, side, content);
+          }
+          onProgress(100, "解析完成！");
+          return finalizeReport(acc);
+        }
+
+        // CSV / TXT 分块流式解析（2MB/块，适合 50MB ~ 500MB 超大纯文本）
+        var CHUNK_SIZE = 2 * 1024 * 1024;
+        var offset = 0;
+        var leftover = "";
+        var isCsv = ext.endsWith(".csv");
+        var csvCols = null;
+        var lineNum = 0;
+
+        while (offset < file.size) {
+          var end = Math.min(file.size, offset + CHUNK_SIZE);
+          var chunkText = await file.slice(offset, end).text();
+          var combined = leftover + chunkText;
+          var lines = combined.split(/\r?\n/);
+          leftover = end < file.size ? lines.pop() : "";
+
+          for (var li = 0; li < lines.length; li++) {
+            var line = lines[li];
+            if (!line) continue;
+            lineNum++;
+
+            if (lineNum === 1 && !isCsv && line.indexOf(",") !== -1 && /time|content|sender/i.test(line)) {
+              isCsv = true;
+            }
+
+            if (isCsv) {
+              var cols = parseCsvLine(line);
+              if (!csvCols) {
+                csvCols = parseCsvHeaderCols(cols);
+                if (csvCols.content >= 0 || csvCols.time >= 0) continue;
+                // 若无表头，按常见 [time, sender, content] 回退
+                csvCols = { time: 0, sender: 1, content: 2, isSender: -1, type: -1 };
+              }
+              if (csvCols.type >= 0) {
+                var tp = String(cols[csvCols.type] || "").trim();
+                if (tp && tp !== "1" && tp !== "文本" && tp.toLowerCase() !== "text") continue;
+              }
+              var tsCsv = parseDateToMs(csvCols.time >= 0 ? cols[csvCols.time] : "");
+              var sideCsv = inferSide(
+                csvCols.isSender >= 0 ? cols[csvCols.isSender] : undefined,
+                csvCols.sender >= 0 ? cols[csvCols.sender] : "",
+                herName, myName
+              );
+              var bodyCsv = csvCols.content >= 0 ? cols[csvCols.content] : "";
+              feedMessage(acc, tsCsv, sideCsv, bodyCsv);
+            } else {
+              // 通用 TXT 聊天格式：[2026-03-04 22:15:08] 李昊淼: 晚安 / 2026-03-04 22:15:08 胡佳乐：爱你
+              var tm = line.match(/^\[?(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}[\sT]+\d{1,2}:\d{1,2}(?::\d{1,2})?)\]?\s+([^:：\t]{1,24})\s*[:：\t]\s*(.*)$/);
+              if (tm) {
+                var tsTxt = parseDateToMs(tm[1]);
+                var sideTxt = inferSide(undefined, tm[2], herName, myName);
+                feedMessage(acc, tsTxt, sideTxt, tm[3]);
+              }
+            }
+          }
+
+          offset = end;
+          var pct = Math.min(99, Math.round((offset / Math.max(1, file.size)) * 100));
+          onProgress(pct, "本地流式解析中 · 已读 " + fmtNum(acc.seenAnyYear) + " 条...");
+          // 让出主线程渲染进度条
+          await new Promise(function (r) { setTimeout(r, 0); });
+        }
+
+        if (acc.totalMsgs === 0 && acc.seenAnyYear > 0 && targetYear !== "all") {
+          throw new Error("YEAR_EMPTY:" + acc.seenAnyYear);
+        }
+        onProgress(100, "解析完成！");
+        return finalizeReport(acc);
+      }
+
+      /* ---------------- 4. 渲染 8 页年度报告 ---------------- */
+      function renderReport(r) {
+        currentReport = r;
+        var her = r.herName || "李昊淼";
+        var my = r.myName || "胡佳乐";
+
+        // Slide 2
+        document.getElementById("s2-title").textContent = r.yearLabel + "，我们把思念写成了长诗";
+        document.getElementById("m-total-msgs").textContent = fmtNum(r.totalMsgs);
+        var avgDaily = r.activeDays > 0 ? Math.round(r.totalMsgs / r.activeDays) : 0;
+        document.getElementById("m-avg-daily").textContent = "聊天日均 " + fmtNum(avgDaily) + " 条消息";
+        document.getElementById("m-total-chars").textContent = fmtNum(r.totalChars);
+        var books = (r.totalChars / 32000).toFixed(1);
+        document.getElementById("m-books-eq").textContent = "约等于 " + books + " 本《小王子》";
+        document.getElementById("m-active-days").textContent = r.activeDays + " 天";
+        document.getElementById("m-max-streak").textContent = r.maxStreak + " 天";
+
+        // Slide 3
+        var tot = Math.max(1, r.herMsgs + r.myMsgs);
+        var herPct = Math.round((r.herMsgs / tot) * 100);
+        var myPct = 100 - herPct;
+        document.getElementById("s3-title").textContent = (herPct >= myPct ? her : my) + " 是今年的「首席话痨担当」";
+        document.getElementById("s3-her-lbl").textContent = her + " " + herPct + "%";
+        document.getElementById("s3-my-lbl").textContent = my + " " + myPct + "%";
+        document.getElementById("s3-bar-her").style.width = herPct + "%";
+        document.getElementById("s3-bar-my").style.width = myPct + "%";
+        document.getElementById("s3-her-stat-lbl").textContent = her + " 发言";
+        document.getElementById("s3-my-stat-lbl").textContent = my + " 发言";
+        document.getElementById("m-her-msgs").textContent = fmtNum(r.herMsgs);
+        document.getElementById("m-her-chars").textContent = "共 " + fmtNum(r.herChars) + " 字";
+        document.getElementById("m-my-msgs").textContent = fmtNum(r.myMsgs);
+        document.getElementById("m-my-chars").textContent = "共 " + fmtNum(r.myChars) + " 字";
+        document.getElementById("m-fast-replies").textContent = fmtNum(r.fastReplies) + " 次";
+        document.getElementById("m-reply-speed").textContent = "中位回复速度约 " + r.medianReplySec + " 秒 · 看到你的消息总是放不下手机";
+
+        // Slide 4
+        document.getElementById("m-peak-day").textContent = r.peakDay.date;
+        document.getElementById("m-peak-day-sub").textContent = "当天一共发了 " + fmtNum(r.peakDay.count) + " 条消息，字里行间全是舍不得停下来";
+        var monthChart = document.getElementById("month-chart");
+        var maxM = Math.max.apply(null, r.months.concat([1]));
+        monthChart.innerHTML = r.months.map(function (v, idx) {
+          var h = Math.max(6, Math.round((v / maxM) * 78));
+          var isPeak = v === maxM && v > 0;
+          return '<div class="bar-col" title="' + (idx + 1) + '月：' + fmtNum(v) + '条">'
+            + '<div class="bar-stick' + (isPeak ? ' is-peak' : '') + '" style="height:' + h + 'px"></div>'
+            + '<span class="bar-lbl">' + (idx + 1) + '</span></div>';
+        }).join("");
+        document.getElementById("top-days-list").innerHTML = (r.topDays || []).map(function (d, i) {
+          return '<div class="kw-row"><span class="kw-word">TOP ' + (i + 1) + '</span>'
+            + '<span class="kw-detail">' + escapeHtml(d.date) + '</span>'
+            + '<span class="kw-total">' + fmtNum(d.count) + ' 条</span></div>';
+        }).join("");
+
+        // Slide 5
+        document.getElementById("m-latest-time").textContent = r.latestNight.time;
+        document.getElementById("m-latest-date").textContent = r.latestNight.date + " · " + r.latestNight.who + " 还在陪你聊";
+        document.getElementById("m-night-msgs").textContent = fmtNum(r.nightMsgs) + " 条";
+        var maxH = Math.max.apply(null, r.hours.concat([1]));
+        var peakHIdx = r.hours.indexOf(maxH);
+        document.getElementById("m-peak-hour").textContent = "最爱聊时段：" + String(peakHIdx).padStart(2, "0") + ":00 ~ " + String((peakHIdx + 1) % 24).padStart(2, "0") + ":00";
+        document.getElementById("hour-chart").innerHTML = r.hours.map(function (v, idx) {
+          var h = Math.max(4, Math.round((v / maxH) * 78));
+          var isPeak = idx === peakHIdx && v > 0;
+          var showLbl = idx % 3 === 0 ? String(idx) : "";
+          return '<div class="bar-col" title="' + idx + '点：' + fmtNum(v) + '条">'
+            + '<div class="bar-stick' + (isPeak ? ' is-peak' : '') + '" style="height:' + h + 'px"></div>'
+            + '<span class="bar-lbl">' + showLbl + '</span></div>';
+        }).join("");
+
+        // Slide 6
+        document.getElementById("sweet-kw-list").innerHTML = (r.sweetKeywords || []).map(function (k) {
+          var totK = k.her + k.my;
+          var champ = k.her === k.my ? "平分秋色" : (k.her > k.my ? (her + " 更爱说") : (my + " 更爱说"));
+          return '<div class="kw-row"><span class="kw-word">「' + escapeHtml(k.key) + '」</span>'
+            + '<span class="kw-detail">' + escapeHtml(her) + ' ' + fmtNum(k.her) + ' · ' + escapeHtml(my) + ' ' + fmtNum(k.my) + '（' + escapeHtml(champ) + '）</span>'
+            + '<span class="kw-total">' + fmtNum(totK) + '</span></div>';
+        }).join("");
+
+        var wcMax = (r.wordCloud && r.wordCloud[0]) ? r.wordCloud[0].count : 1;
+        document.getElementById("word-cloud").innerHTML = (r.wordCloud || []).map(function (w) {
+          var sz = Math.round(12 + (w.count / Math.max(1, wcMax)) * 7);
+          return '<span class="wc-chip" style="font-size:' + sz + 'px">' + escapeHtml(w.word) + '<small>' + fmtNum(w.count) + '</small></span>';
+        }).join("") || '<span class="metric-sub">暂无足够中文词汇样本</span>';
+
+        // Slide 7
+        var petArr = [
+          { key: "xueqiu", name: "雪球", role: "布偶猫", emoji: "❄️", count: r.pets.xueqiu || 0 },
+          { key: "roujuan", name: "肉卷", role: "泰迪狗", emoji: "🐶", count: r.pets.roujuan || 0 },
+          { key: "mimi", name: "咪咪", role: "狸花猫", emoji: "🐱", count: r.pets.mimi || 0 }
+        ];
+        var mvpCount = Math.max(petArr[0].count, petArr[1].count, petArr[2].count);
+        var mvpPet = petArr.find(function (p) { return p.count === mvpCount; }) || petArr[0];
+        document.getElementById("pet-grid").innerHTML = petArr.map(function (p) {
+          var isMvp = p.count === mvpCount && p.count > 0;
+          return '<div class="pet-tile' + (isMvp ? ' is-mvp' : '') + '">'
+            + '<span class="pet-emoji">' + p.emoji + '</span>'
+            + '<span class="pet-name">' + p.name + (isMvp ? ' 👑' : '') + '</span>'
+            + '<strong class="pet-cnt">' + fmtNum(p.count) + '</strong>'
+            + '<span class="pet-tag">' + p.role + ' · 提及次</span></div>';
+        }).join("");
+        var petTotal = petArr[0].count + petArr[1].count + petArr[2].count;
+        document.getElementById("m-pet-total").textContent = fmtNum(petTotal) + " 次";
+        document.getElementById("m-pet-mvp").textContent = petTotal > 0
+          ? ("今年聊天室顶流毛孩子是「" + mvpPet.name + "」！有猫有狗有彼此，就是最幸福的五口之家")
+          : "明年在微信里多聊聊雪球、肉卷和咪咪吧 🐾";
+
+        // Slide 8
+        var rankTitle = r.nightMsgs > 500
+          ? "「深夜不打烊 · 双向奔赴秒回拍档」"
+          : (r.totalMsgs > 20000 ? "「万语千言 · 灵魂共振终身室友」" : "「细水长流 · 温柔日常收藏家」");
+        document.getElementById("award-year-lbl").textContent = r.yearLabel + " · 专属恋爱认证";
+        document.getElementById("award-rank").textContent = rankTitle;
+        document.getElementById("award-summary").textContent =
+          her + " ♥ " + my + " 在 " + r.yearLabel + " 里共留下 " + fmtNum(r.totalMsgs) + " 条消息、" + fmtNum(r.totalChars) + " 字心动存档，"
+          + "在 " + r.activeDays + " 天里互道思念，最长连续热聊 " + r.maxStreak + " 天。愿 2027 年，我们继续把每一天都聊成甜度满格的童话！";
+
+        dataSourceBadge.textContent = r.isDemo
+          ? "✨ 当前为演示样本 · 拖入你们导出的 CSV/JSON/TXT 即可替换成真实数据"
+          : ("✅ 已本地解析真实数据（" + r.yearLabel + " · 共 " + fmtNum(r.totalMsgs) + " 条，零上传）");
+      }
+
+      /* ---------------- 5. 翻页控制（按钮 / 键盘 / 触摸滑动 / 滚轮） ---------------- */
+      function buildDots() {
+        pageDotsEl.innerHTML = slides.map(function (_, idx) {
+          return '<button class="page-dot' + (idx === 0 ? ' is-active' : '') + '" type="button" aria-label="第 ' + (idx + 1) + ' 页" data-dot="' + idx + '"></button>';
+        }).join("");
+        var dots = pageDotsEl.querySelectorAll(".page-dot");
+        for (var i = 0; i < dots.length; i++) {
+          (function (idx) {
+            dots[idx].addEventListener("click", function () { goSlide(idx); });
+          })(i);
+        }
+      }
+
+      function goSlide(idx) {
+        var next = Math.max(0, Math.min(slides.length - 1, idx));
+        currentSlide = next;
+        for (var i = 0; i < slides.length; i++) {
+          slides[i].classList.toggle("is-active", i === next);
+          slides[i].classList.toggle("is-prev", i < next);
+        }
+        var dots = pageDotsEl.querySelectorAll(".page-dot");
+        for (var d = 0; d < dots.length; d++) {
+          dots[d].classList.toggle("is-active", d === next);
+        }
+        btnPrev.disabled = next === 0;
+        btnNext.disabled = next === slides.length - 1;
+      }
+
+      btnPrev.addEventListener("click", function () { goSlide(currentSlide - 1); });
+      btnNext.addEventListener("click", function () { goSlide(currentSlide + 1); });
+      btnStartReport.addEventListener("click", function () { goSlide(1); });
+      btnBackImport.addEventListener("click", function () { goSlide(0); });
+      btnLoadDemo.addEventListener("click", function () {
+        renderReport(buildDemoReport());
+        showToast("已恢复 2026 年度演示数据 ✨");
+      });
+
+      window.addEventListener("keydown", function (ev) {
+        if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+        if (ev.key === "ArrowRight" || ev.key === "ArrowDown" || ev.key === " ") goSlide(currentSlide + 1);
+        if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") goSlide(currentSlide - 1);
+      });
+
+      var touchStartY = 0, touchStartX = 0;
+      window.addEventListener("touchstart", function (ev) {
+        if (!ev.touches || !ev.touches[0]) return;
+        touchStartY = ev.touches[0].clientY;
+        touchStartX = ev.touches[0].clientX;
+      }, { passive: true });
+      window.addEventListener("touchend", function (ev) {
+        if (!ev.changedTouches || !ev.changedTouches[0]) return;
+        var dy = ev.changedTouches[0].clientY - touchStartY;
+        var dx = ev.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) goSlide(currentSlide + 1);
+          else goSlide(currentSlide - 1);
+        }
+      }, { passive: true });
+
+      /* ---------------- 6. 文件拖拽、导出高清海报图 & 导出 15KB 零隐私统计包 ---------------- */
+      async function handleFile(file) {
+        if (!file) return;
+        progressWrap.classList.add("is-visible");
+        var herName = (inpHerName.value || "李昊淼").trim();
+        var myName = (inpMyName.value || "胡佳乐").trim();
+        var targetYear = inpYear.value || "2026";
+        try {
+          var rep = await parseFileStreaming(file, herName, myName, targetYear, function (pct, msg) {
+            progressFill.style.width = pct + "%";
+            progressPct.textContent = pct + "%";
+            progressLabel.textContent = msg;
+          });
+          renderReport(rep);
+          showToast("✅ 本地解析完成！共统计 " + fmtNum(rep.totalMsgs) + " 条消息（零上传）", 3400);
+          goSlide(1);
+        } catch (err) {
+          var m = String(err && err.message || err);
+          if (m.indexOf("YEAR_EMPTY:") === 0) {
+            showToast("所选年份暂无消息（文件共含 " + m.split(":")[1] + " 条），已自动切到「全部年份」重试...", 3500);
+            inpYear.value = "all";
+            try {
+              var repAll = await parseFileStreaming(file, herName, myName, "all", function (pct, msg) {
+                progressFill.style.width = pct + "%";
+                progressPct.textContent = pct + "%";
+                progressLabel.textContent = msg;
+              });
+              renderReport(repAll);
+              goSlide(1);
+              return;
+            } catch (e2) {}
+          }
+          showToast("解析失败：请确认文件为 UTF-8 编码的 CSV / JSON / TXT 聊天导出", 4000);
+        }
+      }
+
+      fileInput.addEventListener("change", function (ev) {
+        if (ev.target.files && ev.target.files[0]) handleFile(ev.target.files[0]);
+      });
+      dropZone.addEventListener("dragover", function (ev) { ev.preventDefault(); dropZone.classList.add("is-dragover"); });
+      dropZone.addEventListener("dragleave", function () { dropZone.classList.remove("is-dragover"); });
+      dropZone.addEventListener("drop", function (ev) {
+        ev.preventDefault();
+        dropZone.classList.remove("is-dragover");
+        if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]) {
+          handleFile(ev.dataTransfer.files[0]);
+        }
+      });
+
+      btnExportSummary.addEventListener("click", function () {
+        if (!currentReport) return;
+        var blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "love-report-2026-summary.json";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast("📦 已导出零隐私统计包（仅含数字与词云，不含原聊天记录）！", 3400);
+      });
+
+      btnSavePoster.addEventListener("click", function () {
+        if (!currentReport) return;
+        var r = currentReport;
+        var c = document.createElement("canvas");
+        c.width = 1080;
+        c.height = 1480;
+        var ctx = c.getContext("2d");
+        var g = ctx.createLinearGradient(0, 0, 1080, 1480);
+        g.addColorStop(0, "#120916");
+        g.addColorStop(0.5, "#1d1024");
+        g.addColorStop(1, "#09070f");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 1080, 1480);
+
+        // 内嵌香槟金细线画框
+        ctx.strokeStyle = "rgba(244, 204, 132, 0.36)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(48, 48, 984, 1384);
+
+        ctx.fillStyle = "#ff8ab4";
+        ctx.font = "600 28px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText("2026 LOVE WRAPPED · 年度恋爱档案", 92, 130);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 58px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText(r.herName + " ♥ " + r.myName, 92, 214);
+
+        ctx.fillStyle = "rgba(235, 235, 245, 0.78)";
+        ctx.font = "400 30px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText(r.yearLabel + " · 五口之家（雪球 · 肉卷 · 咪咪）", 92, 268);
+
+        var rows = [
+          ["全年聊天总条数", fmtNum(r.totalMsgs) + " 条", "#ff8ab4"],
+          ["累计打字总字数", fmtNum(r.totalChars) + " 字", "#f4cc84"],
+          ["有对话天数 / 最长连聊", r.activeDays + " 天 / " + r.maxStreak + " 天", "#6ae2d2"],
+          ["全年热聊巅峰日", r.peakDay.date + "（" + fmtNum(r.peakDay.count) + " 条）", "#f4cc84"],
+          ["最晚熬夜聊天纪录", r.latestNight.time + "（" + r.latestNight.date + "）", "#ff8ab4"],
+          ["雪球 / 肉卷 / 咪咪提及", r.pets.xueqiu + " / " + r.pets.roujuan + " / " + r.pets.mimi + " 次", "#6ae2d2"]
+        ];
+        for (var i = 0; i < rows.length; i++) {
+          var y = 340 + i * 145;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+          ctx.fillRect(92, y, 896, 118);
+          ctx.fillStyle = "rgba(235, 235, 245, 0.76)";
+          ctx.font = "500 26px -apple-system, 'PingFang SC', sans-serif";
+          ctx.fillText(rows[i][0], 124, y + 44);
+          ctx.fillStyle = rows[i][2];
+          ctx.font = "700 42px -apple-system, 'PingFang SC', sans-serif";
+          ctx.fillText(rows[i][1], 124, y + 96);
+        }
+
+        ctx.fillStyle = "#f4cc84";
+        ctx.font = "700 34px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText(document.getElementById("award-rank").textContent, 92, 1278);
+
+        ctx.fillStyle = "rgba(235, 235, 245, 0.66)";
+        ctx.font = "400 24px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText("100% 纯本地浏览器生成 · 专属永久纪念站", 92, 1340);
+
+        var a = document.createElement("a");
+        a.download = "2026-love-report-miao-le.png";
+        a.href = c.toDataURL("image/png");
+        a.click();
+        showToast("📸 2026 年度恋爱总结高清图已保存！");
+      });
+
+      buildDots();
+      renderReport(buildDemoReport());
+      goSlide(0);
+
+      // 暴露自动化校验钩子
+      window.__LOVE_REPORT__ = {
+        parseFileStreaming: parseFileStreaming,
+        getReport: function () { return currentReport; },
+        goSlide: goSlide,
+        getSlideIndex: function () { return currentSlide; }
+      };
+    })();
+  </script>
+</body>
+</html>
