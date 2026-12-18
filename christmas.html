@@ -530,7 +530,10 @@
 
   <!-- 顶部极简栏 -->
   <header class="top-bar">
-    <a class="glass-pill" href="./index.html" title="返回五口之家像素小屋">← 返回像素小屋</a>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:auto;">
+      <a class="glass-pill" href="./index.html" title="返回五口之家像素小屋">← 像素小屋</a>
+      <a class="glass-pill" href="./newyear.html" title="前往 2027 跨年烟花倒计时专属页">🎆 2027 烟花</a>
+    </div>
     <button class="glass-pill" id="btn-music" type="button" title="播放或暂停主题音乐">🎵 主题音乐</button>
   </header>
 
@@ -548,6 +551,7 @@
     <button class="dock-btn" id="btn-mode-heart" data-view="heart" type="button">💖 碎钻大爱心</button>
     <button class="dock-btn" id="btn-mode-text" data-view="text" type="button">✨ 告白星语</button>
     <span class="dock-divider" aria-hidden="true"></span>
+    <button class="dock-btn" id="btn-sleigh" type="button" title="召唤发光驯鹿雪橇飞越圣诞夜空并撒下星雪">🦌 驯鹿雪橇</button>
     <button class="dock-btn" id="btn-wish" type="button" title="写下冬日愿望化作流星挂在树冠（双人云同步）">🌠 挂许愿星</button>
     <button class="dock-btn" id="btn-palette" type="button" title="切换星云色调：樱粉钻尘 / 原片冰晶蓝 / 幻梦紫粉">🌸 樱粉钻尘</button>
     <button class="dock-btn" id="btn-pure" type="button" title="隐藏按钮纯享电影画面">✨ 纯享</button>
@@ -585,6 +589,20 @@
         <button class="xmas-btn-primary" id="btn-wv-add" type="button">🌠 我也挂一颗</button>
         <button class="xmas-btn-ghost" id="btn-wv-del" type="button">删除这条</button>
         <button class="xmas-btn-ghost" id="btn-wv-close" type="button">关上星光 ♥</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 树下拆圣诞礼盒惊喜弹窗 -->
+  <div class="xmas-modal" id="gift-box-modal" hidden>
+    <div class="xmas-card">
+      <div class="xmas-badge" id="gb-tag">🎁 树下圣诞惊喜礼盒</div>
+      <h3 id="gb-title">拆开了一份冬日限定偏爱</h3>
+      <p id="gb-desc"></p>
+      <div class="xmas-meta" id="gb-note"></div>
+      <div class="xmas-actions">
+        <button class="xmas-btn-primary" id="btn-gb-next" type="button">🎁 再拆一个彩蛋</button>
+        <button class="xmas-btn-ghost" id="btn-gb-close" type="button">收进心底 ♥</button>
       </div>
     </div>
   </div>
@@ -630,6 +648,14 @@
       var btnWvAdd = document.getElementById("btn-wv-add");
       var btnWvDel = document.getElementById("btn-wv-del");
       var btnWvClose = document.getElementById("btn-wv-close");
+      var btnSleigh = document.getElementById("btn-sleigh");
+      var giftBoxModal = document.getElementById("gift-box-modal");
+      var gbTag = document.getElementById("gb-tag");
+      var gbTitle = document.getElementById("gb-title");
+      var gbDesc = document.getElementById("gb-desc");
+      var gbNote = document.getElementById("gb-note");
+      var btnGbNext = document.getElementById("btn-gb-next");
+      var btnGbClose = document.getElementById("btn-gb-close");
       var currentViewingWishId = "";
 
       // 默认 0 号为「樱粉钻尘」（原片级暗部低饱和+高光归纯白，绝不塑料荧光粉），另附原片冰晶蓝与幻梦紫粉
@@ -780,6 +806,29 @@
       var skyMeteors = [];
       var nextSkyMeteorAt = 5.5;
       var snowFlakes = [];
+
+      // 树下 4 枚可点击拆惊喜的发光圣诞礼盒 + 夜空发光驯鹿雪橇飞过彩蛋
+      var UNDER_GIFTS = [
+        { id: "ug-1", angle: -0.78, rad: 0.72, w: 18, h: 15, boxCol: "#ff9ed0", ribCol: "#ffe4a8", phase: 0.2 },
+        { id: "ug-2", angle: -0.22, rad: 0.86, w: 22, h: 17, boxCol: "#ffe09e", ribCol: "#ff72a6", phase: 1.5 },
+        { id: "ug-3", angle:  0.42, rad: 0.82, w: 19, h: 16, boxCol: "#a8dcff", ribCol: "#fff4fb", phase: 2.7 },
+        { id: "ug-4", angle:  1.10, rad: 0.70, w: 17, h: 14, boxCol: "#f2a6ff", ribCol: "#ffe2a6", phase: 4.1 }
+      ];
+      var GIFT_SURPRISES = [
+        { tag: "🎁 圣诞礼盒 · 暖冬投喂券", title: "热腾腾霸王餐 & 奶茶不限量券", desc: "凭本礼盒随时召唤胡佳乐请客：热奶茶、烤肉、火锅或你当下最馋的任何一样，立刻安排！", note: "有效期：2026 圣诞至永远 · 仅限李昊淼本人使用 ♥" },
+        { tag: "🐾 雪球的圣诞偷偷话", title: "布偶猫雪球送你一颗毛茸茸贴贴", desc: "“喵呜～雪球在粉钻圣诞树下踩奶许愿：愿妈妈李昊淼每天都被温柔包围，罐头和幸福都满出来！”", note: "来自五口之家颜值担当 · 雪球 ❄️" },
+        { tag: "🎁 圣诞礼盒 · 贴身放松券", title: "30 分钟专属肩颈 / 小腿放松按摩", desc: "不管逛街走累了还是忙碌了一天，随时亮出这张圣诞券，胡佳乐立刻开启专属轻柔按摩服务。", note: "支持无限次续杯 · 绝不推脱 ✨" },
+        { tag: "🐶 肉卷的圣诞小剧场", title: "小泰迪肉卷叼来一只超级大抱抱", desc: "“汪汪！肉卷把最喜欢的圣诞小骨头和爸爸的 60 秒超紧公主抱一起打包送给妈妈啦！”", note: "来自开心果小肉卷 🎀" },
+        { tag: "💌 圣诞隐藏情书签", title: "你是这个冬天最亮的礼物", desc: "世界很大、冬天很冷，但只要想到李昊淼在身边，连落雪都变得像樱花一样温暖。圣诞快乐，我的小朋友。", note: "落款：永远偏爱你的胡佳乐 🎄" },
+        { tag: "🐱 咪咪的圣诞守护符", title: "狸花猫咪咪派发「烦恼退散」护身符", desc: "“咪咪已替妈妈赶走所有小委屈和坏情绪！不开心的时候记得戳胡佳乐，无条件哄你笑回来。”", note: "来自高冷护妈担当 · 咪咪 🌙" },
+        { tag: "🎁 圣诞终极特权券", title: "「今天完全听李昊淼的」万能特权", desc: "看什么电影、去哪散步、吃什么宵夜、几点睡觉，今天全部由你一键决定，胡佳乐全程微笑听令！", note: "五口之家最高权限通行证 👑" },
+        { tag: "🎆 跨年浪漫预告券", title: "2027 零点烟花前排双人座", desc: "圣诞树点亮之后，别忘了点顶部「🎆 2027 烟花」去看看为你准备的零点海面烟花和新年第一封信！", note: "预约时间：2026.12.31 23:59 · 与你共赴 2027 ✨" }
+      ];
+      var underGiftScreenBoxes = [];
+      var giftSurpriseCursor = 0;
+
+      var sleighState = { active: false, u: 0, dir: 1, nextAt: 13.5, yBase: 0.19 };
+      var sleighTrail = [];
 
       // 确定性伪随机
       var seed = 20240304;
@@ -2079,6 +2128,248 @@
         fxCtx.restore();
       }
 
+      // 树下 4 枚发光微光圣诞礼盒（可点击拆出专属惊喜签文与兑换券，坚持精致透明微光线框美学）
+      function drawUnderTreeGifts(totalYaw, alpha) {
+        underGiftScreenBoxes = [];
+        if (alpha <= 0.02) return;
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = "lighter";
+        fxCtx.lineCap = "round";
+        fxCtx.lineJoin = "round";
+
+        for (var i = 0; i < UNDER_GIFTS.length; i++) {
+          var g = UNDER_GIFTS[i];
+          var gx = Math.sin(g.angle) * g.rad;
+          var gz = Math.cos(g.angle) * g.rad;
+          var gy = TREE_BOT_Y - 0.02 + Math.sin(storyTime * 2.1 + g.phase) * 0.012;
+          var pt = project3D(gx, gy, gz, totalYaw);
+          if (pt.z < -0.25) continue;
+
+          var zVis = clamp((pt.z + 0.35) / 0.95, 0.28, 1.0);
+          var bw = g.w * pt.p * (isMobile ? 0.86 : 1.0);
+          var bh = g.h * pt.p * (isMobile ? 0.86 : 1.0);
+          var pulse = 0.84 + 0.16 * Math.sin(storyTime * 2.5 + g.phase);
+
+          fxCtx.save();
+          fxCtx.translate(pt.sx, pt.sy);
+          fxCtx.globalAlpha = alpha * zVis * pulse;
+
+          // 礼盒底座柔光光晕
+          var hg = fxCtx.createRadialGradient(0, 0, 1, 0, 0, bw * 1.45);
+          hg.addColorStop(0, hexToRgba(g.boxCol, 0.34));
+          hg.addColorStop(1, "rgba(0,0,0,0)");
+          fxCtx.fillStyle = hg;
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, bw * 1.45, 0, Math.PI * 2);
+          fxCtx.fill();
+
+          // 半透明玻璃礼盒主体 + 盖子
+          fxCtx.lineWidth = 1.25;
+          fxCtx.fillStyle = hexToRgba(g.boxCol, 0.22);
+          fxCtx.strokeStyle = g.boxCol;
+          fxCtx.beginPath();
+          fxCtx.rect(-bw * 0.5, -bh * 0.45, bw, bh * 0.95);
+          fxCtx.fill();
+          fxCtx.stroke();
+
+          fxCtx.fillStyle = hexToRgba(g.ribCol, 0.20);
+          fxCtx.beginPath();
+          fxCtx.rect(-bw * 0.56, -bh * 0.62, bw * 1.12, bh * 0.24);
+          fxCtx.fill();
+          fxCtx.stroke();
+
+          // 十字丝带 + 顶蝴蝶结
+          fxCtx.strokeStyle = g.ribCol;
+          fxCtx.beginPath();
+          fxCtx.moveTo(0, -bh * 0.62);
+          fxCtx.lineTo(0, bh * 0.50);
+          fxCtx.moveTo(-bw * 0.5, bh * 0.04);
+          fxCtx.lineTo(bw * 0.5, bh * 0.04);
+          fxCtx.moveTo(0, -bh * 0.62);
+          fxCtx.quadraticCurveTo(-bw * 0.36, -bh * 1.08, -bw * 0.24, -bh * 0.62);
+          fxCtx.moveTo(0, -bh * 0.62);
+          fxCtx.quadraticCurveTo(bw * 0.36, -bh * 1.08, bw * 0.24, -bh * 0.62);
+          fxCtx.stroke();
+          fxCtx.restore();
+
+          if (pt.z > -0.18) {
+            underGiftScreenBoxes.push({ x: pt.sx, y: pt.sy, r: Math.max(22, bw * 1.15), gift: g });
+          }
+        }
+        fxCtx.restore();
+      }
+
+      // 召唤夜空发光驯鹿雪橇飞过彩蛋
+      function summonSleigh(silent) {
+        sleighState.active = true;
+        sleighState.u = 0;
+        sleighState.dir = Math.random() < 0.5 ? 1 : -1;
+        sleighState.yBase = 0.15 + Math.random() * 0.09;
+        sleighState.nextAt = storyTime + 24 + Math.random() * 10;
+        if (!silent) {
+          blizzardTimer = Math.max(blizzardTimer, 2.2);
+          showToast("🦌 圣诞驯鹿雪橇掠过夜空，为李昊淼撒下漫天星雪！", 3000);
+        }
+      }
+
+      // 绘制夜空精致发光线框驯鹿雪橇 + 洒落粉金星尘尾迹
+      function drawReindeerSleigh(dt, alpha) {
+        if (!sleighState.active && storyTime >= sleighState.nextAt && storyTime > 10 && alpha > 0.5) {
+          summonSleigh(true);
+        }
+
+        // 更新并绘制飘落的星尘雪花尾迹
+        if (sleighTrail.length > 0) {
+          fxCtx.save();
+          fxCtx.globalCompositeOperation = "lighter";
+          for (var ti = sleighTrail.length - 1; ti >= 0; ti--) {
+            var sp = sleighTrail[ti];
+            sp.life += dt;
+            if (sp.life >= sp.maxLife) { sleighTrail.splice(ti, 1); continue; }
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            sp.vy += 18 * dt;
+            var f = 1 - sp.life / sp.maxLife;
+            fxCtx.fillStyle = hexToRgba(sp.col, f * 0.85 * alpha);
+            fxCtx.beginPath();
+            fxCtx.arc(sp.x, sp.y, sp.r * f, 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+          fxCtx.restore();
+        }
+
+        if (!sleighState.active || alpha <= 0.05) return;
+        sleighState.u += dt * 0.145;
+        if (sleighState.u >= 1.12) {
+          sleighState.active = false;
+          return;
+        }
+
+        var u = sleighState.u;
+        var dir = sleighState.dir;
+        var sx = dir > 0 ? lerp(-140, W + 140, u) : lerp(W + 140, -140, u);
+        var arc = Math.sin(clamp(u, 0, 1) * Math.PI);
+        var sy = H * sleighState.yBase - arc * (isMobile ? 28 : 48) + Math.sin(storyTime * 4.2) * 3.5;
+        var sc = isMobile ? 0.72 : 0.96;
+
+        // 从雪橇尾端撒落粉金彩雪
+        if (Math.random() < 0.78) {
+          sleighTrail.push({
+            x: sx - dir * 32 * sc + (Math.random() - 0.5) * 14,
+            y: sy + (Math.random() - 0.5) * 10,
+            vx: -dir * (14 + Math.random() * 24),
+            vy: 8 + Math.random() * 26,
+            r: 1.4 + Math.random() * 2.1,
+            life: 0,
+            maxLife: 1.1 + Math.random() * 0.8,
+            col: Math.random() < 0.5 ? "#ffe2a6" : "#ff9ed0"
+          });
+        }
+
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = "lighter";
+        fxCtx.translate(sx, sy);
+        fxCtx.scale(dir * sc, sc);
+        fxCtx.globalAlpha = alpha * smoothstep(0.0, 0.10, u) * (1 - smoothstep(0.95, 1.10, u));
+        fxCtx.lineCap = "round";
+        fxCtx.lineJoin = "round";
+
+        // 柔和金粉背景光晕
+        var sg = fxCtx.createRadialGradient(0, 0, 4, 0, 0, 74);
+        sg.addColorStop(0, "rgba(255, 224, 166, 0.24)");
+        sg.addColorStop(1, "rgba(0,0,0,0)");
+        fxCtx.fillStyle = sg;
+        fxCtx.beginPath();
+        fxCtx.ellipse(6, 0, 76, 26, 0, 0, Math.PI * 2);
+        fxCtx.fill();
+
+        // 1. 圣诞雪橇主体（弯翘雪橇板 + 车斗 + 礼物堆）
+        fxCtx.strokeStyle = "#ffe2a6";
+        fxCtx.lineWidth = 1.6;
+        fxCtx.beginPath();
+        // 滑板
+        fxCtx.moveTo(-48, 12);
+        fxCtx.lineTo(-10, 12);
+        fxCtx.quadraticCurveTo(-2, 12, 2, 5);
+        // 支架
+        fxCtx.moveTo(-40, 12); fxCtx.lineTo(-38, 4);
+        fxCtx.moveTo(-18, 12); fxCtx.lineTo(-16, 4);
+        // 车斗
+        fxCtx.moveTo(-46, 4);
+        fxCtx.quadraticCurveTo(-50, -8, -42, -11);
+        fxCtx.lineTo(-28, -5);
+        fxCtx.quadraticCurveTo(-18, -3, -12, -8);
+        fxCtx.quadraticCurveTo(-8, 4, -14, 4);
+        fxCtx.closePath();
+        fxCtx.stroke();
+
+        // 雪橇里的小礼物袋与圣诞帽微光
+        fxCtx.fillStyle = "rgba(255, 158, 208, 0.45)";
+        fxCtx.beginPath();
+        fxCtx.arc(-34, -9, 5.5, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.fillStyle = "#fff6fb";
+        fxCtx.beginPath();
+        fxCtx.arc(-22, -10, 3.2, 0, Math.PI * 2);
+        fxCtx.fill();
+
+        // 2. 金色发光缰绳
+        fxCtx.strokeStyle = "rgba(255, 224, 166, 0.72)";
+        fxCtx.lineWidth = 1.0;
+        fxCtx.beginPath();
+        fxCtx.moveTo(-12, -6);
+        fxCtx.quadraticCurveTo(10, -1, 24, -4);
+        fxCtx.moveTo(28, -4);
+        fxCtx.quadraticCurveTo(40, -1, 52, -5);
+        fxCtx.stroke();
+
+        // 3. 两只飞奔发光驯鹿（带分支鹿角与律动四蹄）
+        var deerOffsets = [26, 54];
+        for (var d = 0; d < deerOffsets.length; d++) {
+          var dx = deerOffsets[d];
+          var gallop = Math.sin(storyTime * 11 + d * 1.4) * 3.5;
+          fxCtx.save();
+          fxCtx.translate(dx, -2 + gallop * 0.35);
+          fxCtx.strokeStyle = d === 1 ? "#fff4fa" : "#ffe4b2";
+          fxCtx.lineWidth = 1.4;
+          // 身体与脖颈
+          fxCtx.beginPath();
+          fxCtx.moveTo(-9, 2);
+          fxCtx.quadraticCurveTo(0, -1, 8, 0);
+          fxCtx.lineTo(12, -8);
+          // 头部
+          fxCtx.lineTo(16, -8);
+          // 四条奔跑腿
+          fxCtx.moveTo(-7, 2); fxCtx.lineTo(-11 - gallop * 0.4, 9);
+          fxCtx.moveTo(-4, 2); fxCtx.lineTo(-2 + gallop * 0.4, 9);
+          fxCtx.moveTo(5, 1);  fxCtx.lineTo(9 + gallop * 0.5, 8);
+          fxCtx.moveTo(7, 1);  fxCtx.lineTo(12 - gallop * 0.3, 6);
+          // 优雅分叉鹿角
+          fxCtx.moveTo(11, -9); fxCtx.lineTo(9, -15);
+          fxCtx.moveTo(10, -12); fxCtx.lineTo(13, -15);
+          fxCtx.stroke();
+
+          // 领头鲁道夫的小红鼻尖微光！
+          if (d === 1) {
+            fxCtx.fillStyle = "#ff6b98";
+            fxCtx.beginPath();
+            fxCtx.arc(17, -8, 2.2, 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+          fxCtx.restore();
+        }
+        fxCtx.restore();
+      }
+
+      function openGiftSurprise(idx) {
+        var item = GIFT_SURPRISES[(idx !== undefined ? idx : giftSurpriseCursor++) % GIFT_SURPRISES.length];
+        if (gbTag) gbTag.textContent = item.tag;
+        if (gbTitle) gbTitle.textContent = item.title;
+        if (gbDesc) gbDesc.textContent = item.desc;
+        if (gbNote) gbNote.textContent = item.note;
+        if (giftBoxModal) giftBoxModal.hidden = false;
+      }
+
       function hexToRgba(hex, a) {
         var n = parseInt(hex.slice(1), 16);
         return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
@@ -2157,6 +2448,11 @@
         // E. 树冠上的双人云端香槟金许愿小礼盒（7.5s 后轻柔可见，可点击查看或删除）
         var wishVis = smoothstep(7.50, 8.60, storyTime) * treeOnlyVis;
         drawWishStars(totalYaw, wishVis);
+
+        // E2. 树下 4 枚可点击拆惊喜的发光圣诞礼盒 + 夜空发光驯鹿雪橇飞过彩蛋
+        var underGiftVis = smoothstep(7.20, 8.50, storyTime) * treeOnlyVis;
+        drawUnderTreeGifts(totalYaw, underGiftVis);
+        drawReindeerSleigh(dt, treeOnlyVis);
 
         // F. 放飞许愿星流星轨迹
         if (wishMeteors.length > 0) {
@@ -2744,6 +3040,16 @@
             return;
           }
         }
+        // 优先检测是否点中树下 4 枚发光圣诞礼盒
+        for (var gi = 0; gi < underGiftScreenBoxes.length; gi++) {
+          var gb = underGiftScreenBoxes[gi];
+          var gdx = ev.clientX - gb.x, gdy = ev.clientY - gb.y;
+          if (gdx * gdx + gdy * gdy <= gb.r * gb.r) {
+            spawnClickSparks(gb.x, gb.y);
+            openGiftSurprise();
+            return;
+          }
+        }
         spawnClickSparks(ev.clientX, ev.clientY);
         showToast(CLICK_PHRASES[phraseCursor++ % CLICK_PHRASES.length], 2800);
       });
@@ -2754,6 +3060,10 @@
       btnModeText.addEventListener("click", function () { setViewMode("text"); });
       btnMusic.addEventListener("click", toggleMusic);
       btnSnap.addEventListener("click", exportSnapshot);
+      if (btnSleigh) btnSleigh.addEventListener("click", function () { summonSleigh(false); });
+      if (btnGbNext) btnGbNext.addEventListener("click", function () { openGiftSurprise(); });
+      if (btnGbClose) btnGbClose.addEventListener("click", function () { giftBoxModal.hidden = true; });
+      if (giftBoxModal) giftBoxModal.addEventListener("click", function (ev) { if (ev.target === giftBoxModal) giftBoxModal.hidden = true; });
 
       btnPalette.addEventListener("click", function () {
         paletteIdx = (paletteIdx + 1) % PALETTES.length;
@@ -2800,8 +3110,9 @@
         if (Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0) > 32 && Date.now() - lastShake > 3600) {
           lastShake = Date.now();
           blizzardTimer = 3.5;
+          summonSleigh(true);
           spawnClickSparks(W * 0.5, H * 0.35);
-          showToast("❄️ 摇出了一场漫天星雪！", 2600);
+          showToast("🦌 摇出了漫天星雪和圣诞驯鹿雪橇！", 2800);
         }
       });
 
@@ -2854,6 +3165,8 @@
             totalParticles: TOTAL_N,
             wireOrnaments: wireOrnaments.length,
             ornamentTypes: ["bow", "gift", "candycane", "bell", "stocking", "wreath", "snowflake"],
+            underGifts: UNDER_GIFTS.length,
+            sleighActive: sleighState.active,
             webglActive: !!gl,
             wishes: xmasWishes.length
           };
@@ -2866,6 +3179,8 @@
           for (var i = 0; i < n; i++) renderFrame(0.02);
         },
         setViewMode: setViewMode,
+        summonSleigh: summonSleigh,
+        openGiftSurprise: openGiftSurprise,
         replay: replayStory
       };
     })();

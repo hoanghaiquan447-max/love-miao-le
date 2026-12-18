@@ -240,6 +240,11 @@
           <span>🎄</span>
           <span>粉色圣诞树</span>
         </a>
+
+        <a id="btn-ny-fireworks" class="pixel-btn" style="text-decoration: none;" href="./newyear.html" title="前往 2027 跨年海面烟花倒计时专属页">
+          <span>🎆</span>
+          <span>2027 跨年烟花</span>
+        </a>
       </div>
     </section>
 
@@ -254,10 +259,16 @@
             <h2 class="storybook-title">李昊淼 ♥ 胡佳乐 · 五口之家的粉樱黄昏</h2>
             <p class="storybook-sub">雪球 · 肉卷 · 咪咪 永远陪在我们身旁</p>
           </div>
-          <a class="storybook-cta" href="./christmas.html">
-            <span>🎄</span>
-            <span>进入粉色圣诞树</span>
-          </a>
+          <div class="storybook-cta-group">
+            <a class="storybook-cta" href="./christmas.html">
+              <span>🎄</span>
+              <span>粉色圣诞树</span>
+            </a>
+            <a class="storybook-cta storybook-cta-gold" href="./newyear.html">
+              <span>🎆</span>
+              <span>2027 烟花</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -375,6 +386,20 @@
           <button class="mood-chip" data-mood-text="🐾 撸猫撸狗" type="button">🐾 撸猫撸狗</button>
         </div>
       </article>
+    </section>
+
+    <!-- 2.3 圣诞 7 天倒数盲盒日历（12.19 ~ 12.25 每日一扇惊喜小门，云端同步） -->
+    <section class="advent-section pixel-box glass-card" id="advent-calendar-section" data-sec-group="festival" aria-label="圣诞 7 天倒数盲盒日历">
+      <div class="card-head advent-head">
+        <div class="advent-head-left">
+          <span class="card-badge badge-quest">ADVENT CALENDAR · 12.19 ~ 12.25</span>
+          <span class="start-date-pill" id="advent-progress">已拆 0 / 7 格</span>
+        </div>
+        <button class="notes-export-btn advent-preview-btn" id="btn-advent-preview" type="button" title="开启后可提前体验拆开全部 7 天盲盒">✨ 提前预览全部</button>
+      </div>
+      <h2 class="card-title">🎁 圣诞 7 天倒数盲盒日历</h2>
+      <p class="festival-tip">12 月 19 日起至圣诞当天，每天自动解锁一格专属惊喜（情书、雪球/肉卷/咪咪小剧场与现实可兑现特权券），圣诞节当天揭晓终极神秘大奖~</p>
+      <div class="advent-grid" id="advent-grid"></div>
     </section>
 
     <!-- 2.5 家族默契值 & 今日心动盲盒 3D 翻牌组件 -->
@@ -1027,14 +1052,37 @@
     </div>
   </div>
 
+  <!-- 弹窗 8：圣诞 7 天倒数盲盒拆箱惊喜弹窗 -->
+  <div class="modal-overlay" id="modal-advent" hidden>
+    <div class="modal-dialog pixel-box advent-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="advent-modal-title">
+      <div class="modal-header">
+        <span class="modal-stage-tag" id="advent-modal-badge">DAY 1 · 圣诞盲盒</span>
+        <button class="pixel-btn btn-close" data-close-modal="modal-advent" type="button" aria-label="关闭盲盒弹窗">✕</button>
+      </div>
+      <div class="letter-paper advent-letter-paper">
+        <h3 class="letter-heading" id="advent-modal-title">冬日限定惊喜</h3>
+        <div class="letter-body" id="advent-modal-body" style="white-space: pre-line;"></div>
+        <div class="advent-voucher-card">
+          <span class="advent-voucher-tag" id="advent-voucher-tag">专属特权券</span>
+          <strong class="advent-voucher-text" id="advent-voucher-text"></strong>
+        </div>
+      </div>
+      <div class="modal-footer advent-modal-footer">
+        <a class="pixel-btn btn-pink" id="advent-modal-cta" href="./christmas.html" style="text-decoration:none;" hidden>🎄 前往彩蛋</a>
+        <button class="pixel-btn" data-close-modal="modal-advent" type="button">收进心里 ♥</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 悬浮回到顶部舞台按钮 -->
   <button class="back-top-fab" id="btn-back-top" type="button" title="回到顶部像素舞台" aria-label="回到顶部像素舞台">
     <span>↑</span>
     <span>回舞台</span>
   </button>
 
-  <!-- 先加载配置文件，再加载主程序（不使用 type="module"，确保离线双击直接运行） -->
+  <!-- 先加载配置文件，再加载主程序与圣诞倒数盲盒模块（不使用 type="module"，确保离线双击直接运行） -->
   <script src="./config.js"></script>
   <script src="./app.js"></script>
+  <script src="./advent.js"></script>
 </body>
 </html>
