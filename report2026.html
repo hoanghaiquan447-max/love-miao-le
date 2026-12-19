@@ -11,12 +11,17 @@
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
+  <canvas class="confetti-canvas" id="confetti-canvas" aria-hidden="true"></canvas>
 
   <header class="top-bar">
     <a class="brand" href="./index.html" aria-label="返回淼乐小屋"><span class="brand-mark"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 2h4v1h1v1h2V3h1V2h4v1h1v5h-1v2h-2v2h-2v2H6v-2H4v-2H2V8H1V3h1z"/></svg></span><span class="brand-name">淼乐小屋<small>OUR LITTLE WORLD</small></span></a>
     <nav class="top-group top-links" aria-label="小屋导航"><a class="top-link" href="./index.html">小屋</a><a class="top-link" href="./report2026.html" aria-current="page">年度纪念册</a><a class="top-link" href="./christmas.html">圣诞树</a><a class="top-link" href="./newyear.html">跨年烟花</a></nav>
-    <span class="mode-pill" id="mode-pill">真实存档</span>
+    <div class="top-right-tools">
+      <button class="bgm-pill" id="btn-report-bgm" type="button" aria-pressed="false" title="播放或暂停背景轻旋律">🎵 旋律</button>
+      <span class="mode-pill" id="mode-pill">真实存档</span>
+    </div>
   </header>
+  <audio id="report-bgm" src="./christmas-bgm.mp3" loop preload="none" playsinline webkit-playsinline></audio>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -40,7 +45,7 @@
         <div class="cover-art" aria-label="像素爱心信封与两只小猫的纪念册插画" role="img">
   <span class="art-corner" aria-hidden="true">+</span>
   <div class="art-sheet"><div class="art-tape"></div>
-    <div class="art-edition"><span>OUR LITTLE WORLD</span><span>VOL. 2026</span></div>
+    <div class="art-edition"><span>OUR LITTLE WORLD</span><span id="art-edition-vol">VOL. 2026</span></div>
     <svg class="pixel-scene" viewBox="0 0 320 230" fill="none" shape-rendering="crispEdges" aria-hidden="true">
       <path fill="#b83c6c" d="M130 21h24v8h12v-8h24v8h8v24h-8v12h-12v12h-12v10h-12V77h-12V65h-12V53h-8V29h8z"/>
       <path fill="#ea87ad" d="M138 29h16v8h-16z"/>
@@ -66,7 +71,7 @@
       <path fill="#dca3bb" d="M146 194h7v6h-7zm20-6h5v5h-5z"/>
     </svg>
     <div class="art-caption">把日常，存成喜欢。</div><div class="art-subcaption">TWO PLAYERS · ONE LITTLE WORLD</div>
-  </div><div class="art-sticker">PLAYER 01 + 02<br>LOVE, SAVED. ♡</div>
+  </div><div class="art-sticker" id="art-sticker">VOL. 2026<br>88,936 MSGS ♡</div>
 </div>
         <details class="import-panel" id="import-panel"><summary>用真实记录，收藏这一年 <small>本地处理 · CSV / JSON / TXT</small></summary>
           <div class="import-content">
@@ -152,28 +157,47 @@
             <span class="metric-sub" id="m-reply-speed">中位回复速度约 0 秒 · 看到你的消息总是放不下手机</span>
           </div>
         </div>
+        <div class="starter-strip" id="starter-strip">
+          <span class="starter-badge">☀️ 每日第一句破冰榜</span>
+          <span class="starter-text" id="m-first-of-day">正在统计每天是谁先说早安...</span>
+        </div>
       </article>
     </section>
 
-    <!-- Slide 4: 全年热聊月度节奏 & 巅峰日期 -->
-    <section class="slide" data-slide="3" aria-label="热聊峰值日期与月度曲线">
+    <!-- Slide 4: 全年热聊月度节奏 & 352 天粉樱热力日历 -->
+    <section class="slide" data-slide="3" aria-label="热聊峰值日期、月度曲线与全年热力图">
       <article class="report-card">
         <span class="eyebrow">03 / PEAK DAY · 全年最火热的一天</span>
         <h2 class="slide-title" id="s4-title">这一天，我们的聊天框彻底刷屏了</h2>
         <div class="big-metric-row">
           <div class="metric-tile is-wide">
             <span class="metric-label">最舍不得结束的那一天</span>
-            <strong class="metric-val is-gold" id="m-peak-day">2026-03-04</strong>
+            <strong class="metric-val is-gold" id="m-peak-day">2026-05-16</strong>
             <span class="metric-sub" id="m-peak-day-sub">当天一共发了 0 条消息，字里行间全是舍不得说晚安</span>
           </div>
         </div>
-        <div class="metric-label">一年里的聊天节奏 / 深玫红为巅峰月份</div>
+        <div class="chart-head-row">
+          <span class="metric-label">一年里的聊天节奏 / 点击柱子查看每月条数</span>
+          <span class="chart-readout" id="month-readout">巅峰月份高亮中</span>
+        </div>
         <div class="bar-chart" id="month-chart" aria-label="月度消息柱状图"></div>
+        <div class="heatmap-box">
+          <div class="chart-head-row">
+            <span class="metric-label" id="heatmap-title">🌸 全年每日粉樱热力图（点按任意小格查看当天）</span>
+            <span class="chart-readout" id="heatmap-readout">轻点小格查看日期</span>
+          </div>
+          <div class="year-heatmap" id="year-heatmap" role="grid" aria-label="全年每日聊天热度日历"></div>
+          <div class="heatmap-legend">
+            <span>安静</span>
+            <i class="hm-lv0"></i><i class="hm-lv1"></i><i class="hm-lv2"></i><i class="hm-lv3"></i><i class="hm-lv4"></i>
+            <span>刷屏热聊</span>
+          </div>
+        </div>
         <div class="kw-list" id="top-days-list"></div>
       </article>
     </section>
 
-    <!-- Slide 5: 24 小时节律 & 最晚熬夜纪录 -->
+    <!-- Slide 5: 24 小时节律、每周偏爱日与最晚熬夜纪录 -->
     <section class="slide" data-slide="4" aria-label="熬夜纪录与24小时节律">
       <article class="report-card">
         <span class="eyebrow">04 / MIDNIGHT · 深夜心动时刻</span>
@@ -181,17 +205,27 @@
         <div class="big-metric-row">
           <div class="metric-tile">
             <span class="metric-label">最后一句晚安，留在了</span>
-            <strong class="metric-val is-gold" id="m-latest-time">02:47</strong>
-            <span class="metric-sub" id="m-latest-date">发生于 2026-08-19</span>
+            <strong class="metric-val is-gold" id="m-latest-time">04:15</strong>
+            <span class="metric-sub" id="m-latest-date">发生于 2026-02-12</span>
           </div>
           <div class="metric-tile">
             <span class="metric-label">凌晨 0~5 点深夜条数</span>
             <strong class="metric-val is-rose" id="m-night-msgs">0 条</strong>
-            <span class="metric-sub" id="m-peak-hour">最爱聊时段：22:00 ~ 23:00</span>
+            <span class="metric-sub" id="m-peak-hour">最爱聊时段：23:00 ~ 24:00</span>
           </div>
         </div>
-        <div class="metric-label">24 小时的陪伴轨迹 / 00:00 — 23:00</div>
+        <div class="chart-head-row">
+          <span class="metric-label">24 小时的陪伴轨迹 / 点击柱子查看各时段</span>
+          <span class="chart-readout" id="hour-readout">每小时皆有回响</span>
+        </div>
         <div class="bar-chart" id="hour-chart" aria-label="24小时消息分布图"></div>
+        <div class="weekday-box">
+          <div class="chart-head-row">
+            <span class="metric-label">一周七天心跳节律</span>
+            <span class="chart-readout" id="weekday-peak-lbl">最爱聊的一天</span>
+          </div>
+          <div class="weekday-strip" id="weekday-strip"></div>
+        </div>
       </article>
     </section>
 
@@ -200,16 +234,32 @@
       <article class="report-card">
         <span class="eyebrow">05 / SWEET WORDS · 爱意高频词典</span>
         <h2 class="slide-title">谁更爱说「晚安」和「爱你」？</h2>
-<div class="words-layout">        <div class="kw-list" id="sweet-kw-list"></div>
-<div class="words-side">        <div class="metric-label">你们专属的年度高频词云</div>
-        <div class="word-cloud" id="word-cloud"></div></div></div>
+        <div class="words-layout">
+          <div class="kw-list" id="sweet-kw-list"></div>
+          <div class="words-side">
+            <div class="metric-label">你们专属的年度高频词云（点击词语看次数）</div>
+            <div class="word-cloud" id="word-cloud"></div>
+          </div>
+        </div>
       </article>
     </section>
 
-    <!-- Slide 7: 五口之家萌宠出镜榜 -->
-    <section class="slide" data-slide="6" aria-label="雪球肉卷咪咪聊天室人气榜">
+    <!-- Slide 7 (新增): 我们的表达方式 & 特别的日子 -->
+    <section class="slide" data-slide="6" aria-label="消息媒体画像与特别的日子">
       <article class="report-card">
-        <span class="eyebrow">06 / FAMILY PETS · 五口之家萌宠榜</span>
+        <span class="eyebrow">06 / MOMENTS · 表达方式与特别的日子</span>
+        <h2 class="slide-title" id="s6b-title">不止文字，还有表情包、照片与电话里的呼吸。</h2>
+        <p class="slide-desc">斗图、晒日常、发语音、打视频电话——每一种表达方式，都是把生活分享给对方的证明。</p>
+        <div class="media-grid" id="media-grid"></div>
+        <div class="metric-label" style="margin-top:4px;">📅 特别的日子 · 聊天室热聊档案</div>
+        <div class="special-dates-grid" id="special-dates-grid"></div>
+      </article>
+    </section>
+
+    <!-- Slide 8: 五口之家萌宠出镜榜 -->
+    <section class="slide" data-slide="7" aria-label="雪球肉卷咪咪聊天室人气榜">
+      <article class="report-card">
+        <span class="eyebrow">07 / FAMILY PETS · 五口之家萌宠榜</span>
         <h2 class="slide-title" id="s7-title">两个人，和三位毛孩子。</h2>
         <p class="slide-desc">有猫、有狗，还有彼此。那些关于雪球、肉卷和咪咪的日常，也值得好好收藏。</p>
         <div class="pet-grid" id="pet-grid"></div>
@@ -221,23 +271,25 @@
       </article>
     </section>
 
-    <!-- Slide 8: 年度称号 + 保存高清卡片 + 导出 15KB 分享统计包 -->
-    <section class="slide" data-slide="7" aria-label="年度恋爱称号与导出分享">
+    <!-- Slide 9: 终章称号 + 樱花撒花 + 升级版手账高清海报 + 导出分享 -->
+    <section class="slide" data-slide="8" aria-label="年度恋爱称号与导出分享">
       <article class="report-card">
-        <span class="eyebrow">07 / FINALE · 2026 专属恋爱认证</span>
+        <span class="eyebrow">08 / FINALE · 2026 专属恋爱认证</span>
         <div class="award-box"><div class="award-mark"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 2h4v1h1v1h2V3h1V2h4v1h1v5h-1v2h-2v2h-2v2H6v-2H4v-2H2V8H1V3h1z"/></svg></div>
           <span class="metric-label" id="award-year-lbl">这一年，我们的专属称号</span>
           <h2 class="award-rank" id="award-rank">「深夜话痨 · 双向奔赴秒回拍档」</h2>
           <p class="award-summary" id="award-summary"></p>
         </div>
-        <p class="share-note">保存一张年度总结，把这一年留在相册里。也可导出不含逐条聊天原文的统计包；包内仍包含姓名、日期和高频词，分享前请先确认。</p>
+        <p class="share-note">保存一张 1080×1620 粉樱手账风年度高清长图，把这一年留在相册里；所有数据均已剥离聊天原文。</p>
         <div class="action-row">
-          <button class="btn-primary" id="btn-save-poster" type="button">保存年度总结图 ↗</button>
-          <button class="btn-secondary" id="btn-export-summary" type="button">导出统计包 ↓</button>
+          <button class="btn-primary" id="btn-save-poster" type="button">📸 保存粉樱手账海报 ↗</button>
+          <button class="btn-secondary" id="btn-celebrate" type="button">🌸 再撒一场樱花</button>
+          <button class="btn-secondary" id="btn-export-summary" type="button">📦 导出统计包 ↓</button>
         </div>
         <div class="action-row">
           <button class="btn-secondary" id="btn-back-import" type="button">重新导入记录</button>
-          <a class="btn-secondary" href="./newyear.html" style="text-decoration:none;">下一站，2027 烟花 ↗</a>
+          <a class="btn-secondary" href="./christmas.html" style="text-decoration:none;">🎄 粉钻圣诞树 ↗</a>
+          <a class="btn-secondary" href="./newyear.html" style="text-decoration:none;">🎆 2027 跨年烟花 ↗</a>
         </div>
       </article>
     </section>
@@ -245,7 +297,7 @@
 
   <!-- 底部悬浮 Liquid Glass 翻页控台 -->
   <nav class="pager-dock" aria-label="报告翻页控制"><div class="pager-inner">
-    <div class="page-position"><span class="page-count" id="page-count" role="status" aria-live="polite" aria-atomic="true">01 / 08</span><span class="page-caption" id="page-caption">序章 · 我们的这一年</span></div>
+    <div class="page-position"><span class="page-count" id="page-count" role="status" aria-live="polite" aria-atomic="true">01 / 09</span><span class="page-caption" id="page-caption">序章 · 我们的这一年</span></div>
     <div class="page-dots" id="page-dots" role="group" aria-label="选择章节"></div>
     <div class="pager-arrows"><span class="pager-hint">← → 翻页</span><button class="pager-btn" id="btn-prev" type="button" aria-label="上一章">←</button><button class="pager-btn" id="btn-next" type="button" aria-label="下一章">→</button></div>
   </div></nav>
@@ -436,8 +488,13 @@
         }
       };
 
+      var EXTRA_STATS = {"2025":{"media":{"text":67524,"image":5063,"sticker":6387,"voice":3447,"video":721,"call":164,"other":4395},"weekdays":[13374,12580,12110,14460,11823,11869,11485],"firstOfDay":{"her":142,"my":221},"earliestMorning":{"time":"05:00","date":"2025-08-31","who":"李昊淼"},"specialDates":[{"label":"元旦跨年","date":"2025-01-01","count":1099},{"label":"情人节","date":"2025-02-14","count":216},{"label":"相爱一周年","date":"2025-03-04","count":354},{"label":"520 告白日","date":"2025-05-20","count":462},{"label":"七夕节","date":"2025-08-29","count":29},{"label":"圣诞节","date":"2025-12-25","count":297}],"dailyCounts":[1099,269,99,58,22,9,299,790,290,184,218,149,180,82,131,57,39,80,55,62,88,84,161,232,181,76,150,54,192,168,129,78,87,149,158,212,232,91,11,6,2,124,500,253,216,298,162,64,102,107,245,38,167,373,284,305,299,267,464,453,337,617,354,319,313,217,373,251,701,503,27,167,45,4,664,283,275,273,184,398,273,324,518,219,457,374,365,181,198,192,395,462,164,516,429,378,463,184,535,286,628,204,469,330,369,328,292,145,291,374,292,383,396,376,294,117,266,138,140,231,23,6,15,36,492,266,473,459,381,292,257,486,324,291,385,133,189,490,477,462,296,312,203,214,344,122,181,571,106,35,4,46,383,492,261,150,302,403,489,214,377,150,186,306,206,928,506,136,220,342,138,202,255,162,185,153,253,353,362,87,129,88,161,123,4,281,3,23,94,4,154,14,182,9,51,1,11,25,4,31,31,9,319,189,48,139,106,97,37,49,20,10,5,21,9,12,17,3,1,35,3,0,2,9,4,10,11,92,1,20,6,14,1,51,25,6,17,56,2,6,29,190,478,224,255,319,227,426,246,366,272,236,280,180,467,435,370,335,447,683,215,202,253,312,186,105,472,293,661,221,232,251,132,19,41,129,20,34,13,34,124,273,100,152,340,504,355,461,293,417,343,374,354,517,200,474,387,537,369,225,398,252,516,304,274,756,268,284,350,728,392,177,468,208,220,200,172,234,250,262,541,179,102,388,460,491,367,213,338,293,267,228,663,191,246,347,406,247,234,151,329,459,384,245,272,258,346,214,255,274,362,248,191,299,205,220,306,221,297,530,393,428,230,203,206]},"2026":{"media":{"text":68165,"image":4946,"sticker":5847,"voice":4538,"video":621,"call":242,"other":4577},"weekdays":[12816,12189,13541,11612,12865,12040,13873],"firstOfDay":{"her":117,"my":232},"earliestMorning":{"time":"05:09","date":"2026-03-14","who":"胡佳乐"},"specialDates":[{"label":"元旦跨年","date":"2026-01-01","count":217},{"label":"情人节","date":"2026-02-14","count":480},{"label":"相爱周年纪念日","date":"2026-03-04","count":649},{"label":"520 告白日","date":"2026-05-20","count":217},{"label":"七夕节","date":"2026-08-19","count":28},{"label":"国庆节","date":"2026-10-01","count":87}],"dailyCounts":[217,312,500,311,115,16,0,293,124,12,23,16,40,27,24,10,28,137,13,23,11,5,5,0,256,310,476,333,556,359,60,177,58,7,21,10,190,755,228,112,391,437,305,274,480,265,463,368,273,227,476,344,278,158,332,1,19,17,29,240,530,379,649,565,413,479,429,495,468,446,427,579,426,405,579,391,397,553,410,388,445,552,333,28,30,26,4,116,344,364,246,316,233,356,216,292,975,369,416,330,190,337,484,384,379,310,397,148,290,226,200,554,434,283,457,400,320,574,163,12,29,7,0,2,219,663,517,881,425,559,470,498,507,527,1010,1094,565,178,843,217,575,478,324,268,383,491,414,253,526,561,629,577,426,294,386,259,363,324,338,426,206,351,234,210,438,275,98,393,293,278,119,224,172,145,173,169,82,146,4,13,150,141,62,100,65,50,14,93,14,161,210,72,35,57,42,19,13,11,16,27,8,21,111,125,210,59,69,77,75,114,95,14,204,6,38,3,122,160,161,291,243,33,72,8,29,85,5,11,50,137,28,298,109,168,36,19,1,64,50,20,72,54,13,8,8,14,1,337,401,344,246,387,353,151,362,290,396,287,241,148,203,366,146,218,230,103,297,14,582,16,43,16,15,87,144,178,220,365,322,197,255,261,432,285,207,123,266,350,465,337,354,342,489,654,735,324,791,611,406,364,186,244,145,255,218,224,252,283,289,336,216,609,235,333,459,125,246,236,209,394,223,234,215,236,217,588,89,324,137,380,199,98,310,212,349,379,304,47,338,175,745,383,106,146,74,271,289,185,131,135,140,59]},"all":{"media":{"text":197129,"image":13230,"sticker":18995,"voice":11717,"video":1723,"call":516,"other":13431},"weekdays":[37490,36201,39695,37057,35836,34288,36174],"firstOfDay":{"her":340,"my":560},"earliestMorning":{"time":"05:00","date":"2025-08-31","who":"李昊淼"},"specialDates":[{"label":"加上微信第一天","date":"2024-06-26","count":294},{"label":"历史巅峰热聊日","date":"2024-09-03","count":1420},{"label":"2025 跨年元旦","date":"2025-01-01","count":1099},{"label":"相爱一周年","date":"2025-03-04","count":354},{"label":"相爱两周年","date":"2026-03-04","count":649},{"label":"2026 巅峰热聊日","date":"2026-05-16","count":1094}],"dailyCounts":[217,312,500,311,115,16,0,293,124,12,23,16,40,27,24,10,28,137,13,23,11,5,5,0,256,310,476,333,556,359,60,177,58,7,21,10,190,755,228,112,391,437,305,274,480,265,463,368,273,227,476,344,278,158,332,1,19,17,29,240,530,379,649,565,413,479,429,495,468,446,427,579,426,405,579,391,397,553,410,388,445,552,333,28,30,26,4,116,344,364,246,316,233,356,216,292,975,369,416,330,190,337,484,384,379,310,397,148,290,226,200,554,434,283,457,400,320,574,163,12,29,7,0,2,219,663,517,881,425,559,470,498,507,527,1010,1094,565,178,843,217,575,478,324,268,383,491,414,253,526,561,629,577,426,294,386,259,363,324,338,426,206,351,234,210,438,275,98,393,293,278,119,224,172,145,173,169,82,146,4,13,150,141,62,100,65,50,14,93,14,161,210,72,35,57,42,19,13,11,16,27,8,21,111,125,210,59,69,77,75,114,95,14,204,6,38,3,122,160,161,291,243,33,72,8,29,85,5,11,50,137,28,298,109,168,36,19,1,64,50,20,72,54,13,8,8,14,1,337,401,344,246,387,353,151,362,290,396,287,241,148,203,366,146,218,230,103,297,14,582,16,43,16,15,87,144,178,220,365,322,197,255,261,432,285,207,123,266,350,465,337,354,342,489,654,735,324,791,611,406,364,186,244,145,255,218,224,252,283,289,336,216,609,235,333,459,125,246,236,209,394,223,234,215,236,217,588,89,324,137,380,199,98,310,212,349,379,304,47,338,175,745,383,106,146,74,271,289,185,131,135,140,59]}};
+
       function buildDemoReport(periodKey) {
-        return EMBEDDED_REPORTS[periodKey || "2026"] || EMBEDDED_REPORTS["2026"];
+        var key = periodKey || "2026";
+        var base = EMBEDDED_REPORTS[key] || EMBEDDED_REPORTS["2026"];
+        var ext = EXTRA_STATS[key] || EXTRA_STATS["2026"] || {};
+        return Object.assign({}, base, ext, { periodKey: key });
       }
 
       /* ---------------- 2. 超大文件流式统计聚合器（O(1) 内存，支持几十万条） ---------------- */
@@ -817,29 +874,176 @@
         return finalizeReport(acc);
       }
 
-      /* ---------------- 4. 渲染 8 页年度报告 ---------------- */
+      /* ---------------- 4. 渲染 9 页年度报告（动效数字 / 粉樱热力图 / 媒体画像 / 纪念日 / 樱花撒花） ---------------- */
+      var prefersReducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      var confettiCanvas = document.getElementById("confetti-canvas");
+      var btnReportBgm = document.getElementById("btn-report-bgm");
+      var reportBgmEl = document.getElementById("report-bgm");
+      var btnCelebrate = document.getElementById("btn-celebrate");
+      var confettiRaf = 0;
+
+      function setCountEl(el, val, suffix) {
+        if (!el) return;
+        var num = Number(val || 0);
+        var suf = suffix || "";
+        el.dataset.countTarget = String(num);
+        el.dataset.countSuffix = suf;
+        el.textContent = fmtNum(num) + suf;
+      }
+
+      function animateSlideNumbers(slideEl) {
+        if (!slideEl || prefersReducedMotion || typeof requestAnimationFrame !== "function") return;
+        var els = slideEl.querySelectorAll("[data-count-target]");
+        if (!els || !els.length) return;
+        var startTs = performance.now ? performance.now() : Date.now();
+        var duration = 680;
+        function tick(now) {
+          var t = Math.min(1, ((now || Date.now()) - startTs) / duration);
+          var ease = 1 - Math.pow(1 - t, 3);
+          for (var i = 0; i < els.length; i++) {
+            var target = Number(els[i].dataset.countTarget || 0);
+            var suf = els[i].dataset.countSuffix || "";
+            var cur = Math.round(target * ease);
+            els[i].textContent = fmtNum(cur) + suf;
+          }
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function dayIndexToDate(yearNum, dayIdx) {
+        var dt = new Date(yearNum, 0, 1 + dayIdx);
+        return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+      }
+
+      function renderHeatmap(r) {
+        var box = document.getElementById("year-heatmap");
+        var readout = document.getElementById("heatmap-readout");
+        var titleEl = document.getElementById("heatmap-title");
+        if (!box) return;
+        var arr = Array.isArray(r.dailyCounts) && r.dailyCounts.length ? r.dailyCounts : [];
+        if (!arr.length) {
+          box.innerHTML = '<span class="metric-sub">使用内置年份存档可查看全年每日粉樱热力日历</span>';
+          if (readout) readout.textContent = "—";
+          return;
+        }
+        var yr = r.periodKey === "2025" ? 2025 : 2026;
+        if (titleEl) {
+          titleEl.textContent = "🌸 " + (r.periodKey === "all" ? "2026 年度" : (yr + " 全年")) + "每日粉樱热力图（点按小格查看当天）";
+        }
+        var maxV = Math.max.apply(null, arr.concat([1]));
+        var peakIdx = 0;
+        for (var k = 0; k < arr.length; k++) {
+          if (arr[k] > arr[peakIdx]) peakIdx = k;
+        }
+        box.innerHTML = arr.map(function (v, idx) {
+          var lv = 0;
+          if (v > 0) {
+            var ratio = v / maxV;
+            lv = ratio > 0.62 ? 4 : (ratio > 0.36 ? 3 : (ratio > 0.16 ? 2 : 1));
+          }
+          var dStr = dayIndexToDate(yr, idx);
+          var isPeak = idx === peakIdx && v > 0;
+          return '<button type="button" class="hm-cell hm-lv' + lv + (isPeak ? ' is-selected' : '') + '" data-date="' + dStr + '" data-count="' + v + '" title="' + dStr + '：' + fmtNum(v) + '条" aria-label="' + dStr + '，' + fmtNum(v) + '条消息"></button>';
+        }).join("");
+        if (readout) {
+          readout.textContent = dayIndexToDate(yr, peakIdx) + " · 峰值 " + fmtNum(arr[peakIdx]) + " 条";
+        }
+      }
+
+      function launchSakuraConfetti() {
+        if (!confettiCanvas || prefersReducedMotion || typeof confettiCanvas.getContext !== "function") return;
+        var ctx = confettiCanvas.getContext("2d");
+        if (!ctx) return;
+        if (confettiRaf) cancelAnimationFrame(confettiRaf);
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var w = window.innerWidth || 390;
+        var h = window.innerHeight || 844;
+        confettiCanvas.width = Math.round(w * dpr);
+        confettiCanvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var colors = ["#e97ca8", "#f6b5cb", "#b83c6c", "#f3c87d", "#d8b4e2", "#ff9ec4"];
+        var parts = [];
+        for (var i = 0; i < 64; i++) {
+          parts.push({
+            x: Math.random() * w,
+            y: -20 - Math.random() * h * 0.45,
+            vx: (Math.random() - 0.5) * 1.8,
+            vy: 2.1 + Math.random() * 2.8,
+            sz: 5 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.12,
+            color: colors[i % colors.length],
+            heart: i % 5 === 0
+          });
+        }
+        var t0 = performance.now ? performance.now() : Date.now();
+        function frame(now) {
+          var elapsed = (now || Date.now()) - t0;
+          ctx.clearRect(0, 0, w, h);
+          var alive = 0;
+          for (var j = 0; j < parts.length; j++) {
+            var p = parts[j];
+            p.x += p.vx + Math.sin(elapsed * 0.003 + j) * 0.65;
+            p.y += p.vy;
+            p.rot += p.vr;
+            if (p.y < h + 24) alive++;
+            var alpha = Math.max(0, 1 - Math.max(0, elapsed - 2200) / 1100);
+            ctx.save();
+            ctx.globalAlpha = alpha * 0.88;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            if (p.heart) {
+              var s = p.sz * 0.55;
+              ctx.fillRect(-s, -s, s, s);
+              ctx.fillRect(s * 0.2, -s, s, s);
+              ctx.fillRect(-s, 0, s * 2.2, s);
+              ctx.fillRect(-s * 0.4, s, s, s * 0.9);
+            } else {
+              ctx.beginPath();
+              ctx.ellipse(0, 0, p.sz, p.sz * 0.55, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+          if (alive > 0 && elapsed < 3400 && typeof requestAnimationFrame === "function") {
+            confettiRaf = requestAnimationFrame(frame);
+          } else {
+            ctx.clearRect(0, 0, w, h);
+            confettiRaf = 0;
+          }
+        }
+        if (typeof requestAnimationFrame === "function") confettiRaf = requestAnimationFrame(frame);
+      }
+
       function renderReport(r) {
         currentReport = r;
-        document.getElementById("cover-her-name").textContent = r.herName || "李昊淼";
-        document.getElementById("cover-my-name").textContent = r.myName || "胡佳乐";
-        document.getElementById("cover-year").textContent = r.yearLabel.indexOf("全部") !== -1 ? "2024–2026" : (String(r.yearLabel).match(/\d{4}/) || ["2026"])[0];
+        var her = r.herName || "李昊淼";
+        var my = r.myName || "胡佳乐";
+        var yearBadge = r.yearLabel.indexOf("全部") !== -1 ? "2024–2026" : (String(r.yearLabel).match(/\d{4}/) || ["2026"])[0];
+        document.getElementById("cover-her-name").textContent = her;
+        document.getElementById("cover-my-name").textContent = my;
+        document.getElementById("cover-year").textContent = yearBadge;
+        var artVol = document.getElementById("art-edition-vol");
+        var artSticker = document.getElementById("art-sticker");
+        if (artVol) artVol.textContent = "VOL. " + yearBadge;
+        if (artSticker) artSticker.innerHTML = "VOL. " + escapeHtml(yearBadge) + "<br>" + fmtNum(r.totalMsgs) + " MSGS ♡";
         document.getElementById("mode-pill").textContent = r.isDemo ? "演示预览" : "真实存档";
         document.getElementById("cover-state").textContent =
           (r.dateRange ? (r.dateRange + " · ") : (r.yearLabel + " · "))
           + fmtNum(r.totalMsgs) + " 条真实消息、" + (r.totalChars / 10000).toFixed(1) + " 万字（零原文上传）。";
-        var her = r.herName || "李昊淼";
-        var my = r.myName || "胡佳乐";
 
         // Slide 2
         document.getElementById("s2-title").textContent = "每一句日常，都是我们的长诗。";
-        document.getElementById("m-total-msgs").textContent = fmtNum(r.totalMsgs);
+        setCountEl(document.getElementById("m-total-msgs"), r.totalMsgs, "");
         var avgDaily = r.activeDays > 0 ? Math.round(r.totalMsgs / r.activeDays) : 0;
         document.getElementById("m-avg-daily").textContent = "聊天日均 " + fmtNum(avgDaily) + " 条消息";
-        document.getElementById("m-total-chars").textContent = fmtNum(r.totalChars);
+        setCountEl(document.getElementById("m-total-chars"), r.totalChars, "");
         var books = (r.totalChars / 32000).toFixed(1);
         document.getElementById("m-books-eq").textContent = "约等于 " + books + " 本《小王子》";
-        document.getElementById("m-active-days").textContent = r.activeDays + " 天";
-        document.getElementById("m-max-streak").textContent = r.maxStreak + " 天";
+        setCountEl(document.getElementById("m-active-days"), r.activeDays, " 天");
+        setCountEl(document.getElementById("m-max-streak"), r.maxStreak, " 天");
 
         // Slide 3
         var tot = Math.max(1, r.herMsgs + r.myMsgs);
@@ -852,63 +1056,143 @@
         document.getElementById("s3-bar-my").style.width = myPct + "%";
         document.getElementById("s3-her-stat-lbl").textContent = her + " 发言";
         document.getElementById("s3-my-stat-lbl").textContent = my + " 发言";
-        document.getElementById("m-her-msgs").textContent = fmtNum(r.herMsgs);
+        setCountEl(document.getElementById("m-her-msgs"), r.herMsgs, "");
         document.getElementById("m-her-chars").textContent = "共 " + fmtNum(r.herChars) + " 字";
-        document.getElementById("m-my-msgs").textContent = fmtNum(r.myMsgs);
+        setCountEl(document.getElementById("m-my-msgs"), r.myMsgs, "");
         document.getElementById("m-my-chars").textContent = "共 " + fmtNum(r.myChars) + " 字";
-        document.getElementById("m-fast-replies").textContent = fmtNum(r.fastReplies) + " 次";
+        setCountEl(document.getElementById("m-fast-replies"), r.fastReplies, " 次");
         document.getElementById("m-reply-speed").textContent = "中位回复速度约 " + r.medianReplySec + " 秒 · 看到你的消息总是放不下手机";
+        var fodEl = document.getElementById("m-first-of-day");
+        if (fodEl) {
+          if (r.firstOfDay && (r.firstOfDay.her + r.firstOfDay.my) > 0) {
+            var fHer = r.firstOfDay.her || 0;
+            var fMy = r.firstOfDay.my || 0;
+            var fTot = Math.max(1, fHer + fMy);
+            var leadName = fMy >= fHer ? my : her;
+            var leadPct = Math.round((Math.max(fMy, fHer) / fTot) * 100);
+            var earlyNote = r.earliestMorning ? (" · 最早早安 " + r.earliestMorning.time + "（" + r.earliestMorning.who + "）") : "";
+            fodEl.textContent = my + " 先发 " + fMy + " 天 · " + her + " 先发 " + fHer + " 天（" + leadName + " " + leadPct + "% 抢先破冰" + earlyNote + "）";
+          } else {
+            fodEl.textContent = "每天的第一句早安，都是奔向彼此的开始";
+          }
+        }
 
-        // Slide 4
+        // Slide 4: 月度柱图 + 352天粉樱热力图 + TOP 日期
         document.getElementById("m-peak-day").textContent = r.peakDay.date;
         document.getElementById("m-peak-day-sub").textContent = "当天一共发了 " + fmtNum(r.peakDay.count) + " 条消息，字里行间全是舍不得停下来";
         var monthChart = document.getElementById("month-chart");
         var maxM = Math.max.apply(null, r.months.concat([1]));
+        var peakMIdx = r.months.indexOf(maxM);
+        var monthReadout = document.getElementById("month-readout");
+        if (monthReadout) monthReadout.textContent = (peakMIdx + 1) + " 月巅峰 · " + fmtNum(maxM) + " 条";
         monthChart.innerHTML = r.months.map(function (v, idx) {
           var h = Math.max(6, Math.round((v / maxM) * 126));
-          var isPeak = v === maxM && v > 0;
-          return '<div class="bar-col" title="' + (idx + 1) + '月：' + fmtNum(v) + '条">'
+          var isPeak = idx === peakMIdx && v > 0;
+          return '<div class="bar-col' + (isPeak ? ' is-selected' : '') + '" data-month-idx="' + idx + '" data-count="' + v + '" title="' + (idx + 1) + '月：' + fmtNum(v) + '条">'
             + '<div class="bar-stick' + (isPeak ? ' is-peak' : '') + '" style="height:' + h + 'px"></div>'
             + '<span class="bar-lbl">' + (idx + 1) + '</span></div>';
         }).join("");
+        renderHeatmap(r);
         document.getElementById("top-days-list").innerHTML = (r.topDays || []).map(function (d, i) {
           return '<div class="kw-row"><span class="kw-word">TOP ' + (i + 1) + '</span>'
             + '<span class="kw-detail">' + escapeHtml(d.date) + '</span>'
             + '<span class="kw-total">' + fmtNum(d.count) + ' 条</span></div>';
         }).join("");
 
-        // Slide 5
+        // Slide 5: 深夜 + 24小时 + 一周七天心跳节律
         document.getElementById("m-latest-time").textContent = r.latestNight.time;
         document.getElementById("m-latest-date").textContent = r.latestNight.date + " · " + r.latestNight.who + " 还在陪你聊";
-        document.getElementById("m-night-msgs").textContent = fmtNum(r.nightMsgs) + " 条";
+        setCountEl(document.getElementById("m-night-msgs"), r.nightMsgs, " 条");
         var maxH = Math.max.apply(null, r.hours.concat([1]));
         var peakHIdx = r.hours.indexOf(maxH);
         document.getElementById("m-peak-hour").textContent = "最爱聊时段：" + String(peakHIdx).padStart(2, "0") + ":00 ~ " + String((peakHIdx + 1) % 24).padStart(2, "0") + ":00";
+        var hourReadout = document.getElementById("hour-readout");
+        if (hourReadout) hourReadout.textContent = String(peakHIdx).padStart(2, "0") + ":00 峰值 · " + fmtNum(maxH) + " 条";
         document.getElementById("hour-chart").innerHTML = r.hours.map(function (v, idx) {
           var h = Math.max(4, Math.round((v / maxH) * 126));
           var isPeak = idx === peakHIdx && v > 0;
           var showLbl = idx % 3 === 0 ? String(idx) : "";
-          return '<div class="bar-col" title="' + idx + '点：' + fmtNum(v) + '条">'
+          return '<div class="bar-col' + (isPeak ? ' is-selected' : '') + '" data-hour-idx="' + idx + '" data-count="' + v + '" title="' + idx + '点：' + fmtNum(v) + '条">'
             + '<div class="bar-stick' + (isPeak ? ' is-peak' : '') + '" style="height:' + h + 'px"></div>'
             + '<span class="bar-lbl">' + showLbl + '</span></div>';
         }).join("");
 
-        // Slide 6
+        var wdStrip = document.getElementById("weekday-strip");
+        var wdPeakLbl = document.getElementById("weekday-peak-lbl");
+        if (wdStrip) {
+          var wdSrc = Array.isArray(r.weekdays) && r.weekdays.length === 7 ? r.weekdays : [0, 0, 0, 0, 0, 0, 0];
+          var wdOrder = [1, 2, 3, 4, 5, 6, 0];
+          var wdNames = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+          var wdMax = Math.max.apply(null, wdSrc.concat([1]));
+          var wdPeakOrderIdx = 0;
+          for (var wi = 0; wi < 7; wi++) {
+            if (wdSrc[wdOrder[wi]] > wdSrc[wdOrder[wdPeakOrderIdx]]) wdPeakOrderIdx = wi;
+          }
+          wdStrip.innerHTML = wdOrder.map(function (srcIdx, oIdx) {
+            var v = wdSrc[srcIdx] || 0;
+            var isPeak = oIdx === wdPeakOrderIdx && v > 0;
+            return '<div class="wd-pill' + (isPeak ? ' is-peak' : '') + '">'
+              + '<span class="wd-name">' + wdNames[oIdx] + '</span>'
+              + '<span class="wd-val">' + (v >= 10000 ? (v / 10000).toFixed(1) + 'w' : fmtNum(v)) + '</span></div>';
+          }).join("");
+          if (wdPeakLbl) {
+            var pv = wdSrc[wdOrder[wdPeakOrderIdx]] || 0;
+            wdPeakLbl.textContent = pv > 0 ? (wdNames[wdPeakOrderIdx] + "最爱热聊 · " + fmtNum(pv) + " 条") : "一周七天各有惊喜";
+          }
+        }
+
+        // Slide 6: 甜度关键词 PK（含双色迷你占比条）& 交互词云
         document.getElementById("sweet-kw-list").innerHTML = (r.sweetKeywords || []).map(function (k) {
-          var totK = k.her + k.my;
+          var totK = Math.max(1, (k.her || 0) + (k.my || 0));
+          var hP = Math.round(((k.her || 0) / totK) * 100);
+          var mP = 100 - hP;
           var champ = k.her === k.my ? "平分秋色" : (k.her > k.my ? (her + " 更爱说") : (my + " 更爱说"));
           return '<div class="kw-row"><span class="kw-word">「' + escapeHtml(k.key) + '」</span>'
-            + '<span class="kw-detail">' + escapeHtml(her) + ' ' + fmtNum(k.her) + ' · ' + escapeHtml(my) + ' ' + fmtNum(k.my) + '（' + escapeHtml(champ) + '）</span>'
-            + '<span class="kw-total">' + fmtNum(totK) + '</span></div>';
+            + '<span class="kw-detail">' + escapeHtml(her) + ' ' + fmtNum(k.her) + ' · ' + escapeHtml(my) + ' ' + fmtNum(k.my) + '（' + escapeHtml(champ) + '）'
+            + '<div class="kw-pk-bar" aria-hidden="true"><div class="kw-pk-her" style="width:' + hP + '%"></div><div class="kw-pk-my" style="width:' + mP + '%"></div></div></span>'
+            + '<span class="kw-total">' + fmtNum(k.her + k.my) + '</span></div>';
         }).join("");
 
         var wcMax = (r.wordCloud && r.wordCloud[0]) ? r.wordCloud[0].count : 1;
         document.getElementById("word-cloud").innerHTML = (r.wordCloud || []).map(function (w) {
           var sz = Math.round(12 + (w.count / Math.max(1, wcMax)) * 7);
-          return '<span class="wc-chip" style="font-size:' + sz + 'px">' + escapeHtml(w.word) + '<small>' + fmtNum(w.count) + '</small></span>';
+          return '<span class="wc-chip" role="button" tabindex="0" data-word="' + escapeHtml(w.word) + '" data-count="' + w.count + '" style="font-size:' + sz + 'px">' + escapeHtml(w.word) + '<small>' + fmtNum(w.count) + '</small></span>';
         }).join("") || '<span class="metric-sub">暂无足够中文词汇样本</span>';
 
-        // Slide 7
+        // Slide 7 (新增): 媒体类型画像 & 特别的日子
+        var mediaGrid = document.getElementById("media-grid");
+        if (mediaGrid) {
+          var med = r.media || { sticker: 0, image: 0, voice: 0, video: 0, call: 0 };
+          var medCards = [
+            { icon: "😆", name: "斗图表情包", sub: "搞笑日常", val: med.sticker || 0 },
+            { icon: "📷", name: "分享照片", sub: "随手拍给你看", val: med.image || 0 },
+            { icon: "🎙️", name: "语音条数", sub: "想听见你声音", val: med.voice || 0 },
+            { icon: "🎬", name: "生活短视频", sub: "记录每一帧", val: med.video || 0 },
+            { icon: "📞", name: "音视频通话", sub: "跨屏陪伴", val: med.call || 0 }
+          ];
+          mediaGrid.innerHTML = medCards.map(function (m) {
+            return '<div class="media-tile"><span class="media-icon" aria-hidden="true">' + m.icon + '</span>'
+              + '<strong class="media-num" data-count-target="' + m.val + '" data-count-suffix="">' + fmtNum(m.val) + '</strong>'
+              + '<span class="media-name">' + m.name + '</span>'
+              + '<span class="media-sub">' + m.sub + '</span></div>';
+          }).join("");
+        }
+        var spGrid = document.getElementById("special-dates-grid");
+        if (spGrid) {
+          var spList = Array.isArray(r.specialDates) && r.specialDates.length ? r.specialDates : [
+            { label: "巅峰热聊日", date: r.peakDay.date, count: r.peakDay.count }
+          ];
+          var spMax = Math.max.apply(null, spList.map(function (x) { return x.count || 0; }).concat([1]));
+          spGrid.innerHTML = spList.map(function (sd) {
+            var hi = sd.count === spMax || (sd.label && sd.label.indexOf("周年") !== -1);
+            return '<div class="special-tile' + (hi ? ' is-highlight' : '') + '">'
+              + '<span class="special-lbl">' + escapeHtml(sd.label) + '</span>'
+              + '<span class="special-date">' + escapeHtml(sd.date) + '</span>'
+              + '<strong class="special-cnt">' + fmtNum(sd.count) + ' 条</strong></div>';
+          }).join("");
+        }
+
+        // Slide 8: 五口之家萌宠榜
         var petArr = [
           { key: "xueqiu", name: "雪球", role: "布偶猫", emoji: "❄️", count: r.pets.xueqiu || 0 },
           { key: "roujuan", name: "肉卷", role: "泰迪狗", emoji: "🐶", count: r.pets.roujuan || 0 },
@@ -921,16 +1205,16 @@
           return '<div class="pet-tile' + (isMvp ? ' is-mvp' : '') + '">'
             + '<span class="pet-emoji" aria-hidden="true">' + p.emoji + '</span>'
             + '<span class="pet-name">' + p.name + (isMvp ? ' 👑' : '') + '</span>'
-            + '<strong class="pet-cnt">' + fmtNum(p.count) + '</strong>'
+            + '<strong class="pet-cnt" data-count-target="' + p.count + '" data-count-suffix="">' + fmtNum(p.count) + '</strong>'
             + '<span class="pet-tag">' + p.role + ' · 提及次</span></div>';
         }).join("");
         var petTotal = petArr[0].count + petArr[1].count + petArr[2].count;
-        document.getElementById("m-pet-total").textContent = fmtNum(petTotal) + " 次";
+        setCountEl(document.getElementById("m-pet-total"), petTotal, " 次");
         document.getElementById("m-pet-mvp").textContent = petTotal > 0
           ? ("今年聊天室顶流毛孩子是「" + mvpPet.name + "」！有猫有狗有彼此，就是最幸福的五口之家")
           : "明年在微信里多聊聊雪球、肉卷和咪咪吧 🐾";
 
-        // Slide 8
+        // Slide 9: 终章认证
         var rankTitle = r.nightMsgs > 500
           ? "「深夜不打烊 · 双向奔赴秒回拍档」"
           : (r.totalMsgs > 20000 ? "「万语千言 · 灵魂共振终身室友」" : "「细水长流 · 温柔日常收藏家」");
@@ -942,10 +1226,10 @@
 
         dataSourceBadge.textContent = r.isDemo
           ? "演示样本 · 导入 CSV / JSON / TXT 后替换为你们的数据"
-          : ("已载入本地数据（" + r.yearLabel + " · 共 " + fmtNum(r.totalMsgs) + " 条，零上传）");
+          : ("已载入真实统计（" + r.yearLabel + " · 共 " + fmtNum(r.totalMsgs) + " 条，零原文上传）");
       }
 
-      /* ---------------- 5. 翻页控制（按钮 / 键盘 / 触摸滑动 / 滚轮） ---------------- */
+      /* ---------------- 5. 翻页控制（按钮 / 键盘 / 触摸滑动 / 互动图点按 / BGM） ---------------- */
       function buildDots() {
         pageDotsEl.innerHTML = slides.map(function (_, idx) {
           return '<button class="page-dot' + (idx === 0 ? ' is-active' : '') + '" type="button" aria-label="第 ' + (idx + 1) + ' 页" data-dot="' + idx + '"></button>';
@@ -958,7 +1242,17 @@
         }
       }
 
-      var chapterNames = ["序章 · 我们的这一年", "日常的分量", "双向的默契", "热聊的日子", "深夜的陪伴", "爱意词典", "我们的五口之家", "把这一年收藏"];
+      var chapterNames = [
+        "序章 · 我们的这一年",
+        "日常的分量",
+        "双向的默契",
+        "热聊与粉樱热力图",
+        "深夜与心跳节律",
+        "爱意高频词典",
+        "瞬间与特别的日子",
+        "我们的五口之家",
+        "把这一年收藏"
+      ];
 
       function goSlide(idx) {
         var next = Math.max(0, Math.min(slides.length - 1, idx));
@@ -977,15 +1271,22 @@
           if (d === next) dots[d].setAttribute("aria-current", "step");
           else dots[d].removeAttribute("aria-current");
         }
-        document.getElementById("page-count").textContent = String(next + 1).padStart(2, "0") + " / 08";
-        document.getElementById("page-caption").textContent = chapterNames[next];
+        document.getElementById("page-count").textContent =
+          String(next + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+        document.getElementById("page-caption").textContent = chapterNames[next] || "";
         btnPrev.disabled = next === 0;
         btnNext.disabled = next === slides.length - 1;
-        if (changed) slides[next].scrollTop = 0;
+        if (changed) {
+          slides[next].scrollTop = 0;
+          animateSlideNumbers(slides[next]);
+          if (next === slides.length - 1) launchSakuraConfetti();
+        }
         if (focusWasInPage) {
           var heading = slides[next].querySelector("h1, h2");
-          heading.setAttribute("tabindex", "-1");
-          heading.focus({ preventScroll: true });
+          if (heading) {
+            heading.setAttribute("tabindex", "-1");
+            heading.focus({ preventScroll: true });
+          }
         }
       }
 
@@ -993,13 +1294,99 @@
         goSlide(0);
         var panel = document.getElementById("import-panel");
         panel.open = true;
-        panel.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        panel.scrollIntoView({ block: "start", behavior: prefersReducedMotion ? "auto" : "smooth" });
         panel.querySelector("summary").focus({ preventScroll: true });
       }
       document.getElementById("btn-open-import").addEventListener("click", function (ev) {
         ev.preventDefault();
         openImport();
       });
+
+      // 交互式图表 & 词云点按反馈
+      var monthChartEl = document.getElementById("month-chart");
+      if (monthChartEl) {
+        monthChartEl.addEventListener("click", function (ev) {
+          var col = ev.target && ev.target.closest ? ev.target.closest(".bar-col") : null;
+          if (!col) return;
+          var cols = monthChartEl.querySelectorAll(".bar-col");
+          for (var i = 0; i < cols.length; i++) cols[i].classList.remove("is-selected");
+          col.classList.add("is-selected");
+          var mIdx = Number(col.getAttribute("data-month-idx") || 0);
+          var cnt = Number(col.getAttribute("data-count") || 0);
+          var ro = document.getElementById("month-readout");
+          if (ro) ro.textContent = (mIdx + 1) + " 月 · 共 " + fmtNum(cnt) + " 条消息";
+        });
+      }
+      var hourChartEl = document.getElementById("hour-chart");
+      if (hourChartEl) {
+        hourChartEl.addEventListener("click", function (ev) {
+          var col = ev.target && ev.target.closest ? ev.target.closest(".bar-col") : null;
+          if (!col) return;
+          var cols = hourChartEl.querySelectorAll(".bar-col");
+          for (var i = 0; i < cols.length; i++) cols[i].classList.remove("is-selected");
+          col.classList.add("is-selected");
+          var hIdx = Number(col.getAttribute("data-hour-idx") || 0);
+          var cnt = Number(col.getAttribute("data-count") || 0);
+          var ro = document.getElementById("hour-readout");
+          if (ro) ro.textContent = String(hIdx).padStart(2, "0") + ":00~" + String((hIdx + 1) % 24).padStart(2, "0") + ":00 · " + fmtNum(cnt) + " 条";
+        });
+      }
+      var heatmapEl = document.getElementById("year-heatmap");
+      if (heatmapEl) {
+        heatmapEl.addEventListener("click", function (ev) {
+          var cell = ev.target && ev.target.closest ? ev.target.closest(".hm-cell") : null;
+          if (!cell) return;
+          var prevSel = heatmapEl.querySelector(".hm-cell.is-selected");
+          if (prevSel) prevSel.classList.remove("is-selected");
+          cell.classList.add("is-selected");
+          var d = cell.getAttribute("data-date") || "";
+          var c = Number(cell.getAttribute("data-count") || 0);
+          var ro = document.getElementById("heatmap-readout");
+          if (ro) ro.textContent = d + " · 共 " + fmtNum(c) + " 条消息";
+        });
+      }
+      var wordCloudEl = document.getElementById("word-cloud");
+      if (wordCloudEl) {
+        wordCloudEl.addEventListener("click", function (ev) {
+          var chip = ev.target && ev.target.closest ? ev.target.closest(".wc-chip") : null;
+          if (!chip) return;
+          var w = chip.getAttribute("data-word") || "";
+          var c = Number(chip.getAttribute("data-count") || 0);
+          showToast("💬 你们一共聊了 " + fmtNum(c) + " 次「" + w + "」♡", 2200);
+        });
+      }
+
+      // 顶部 BGM 轻旋律开关
+      if (btnReportBgm && reportBgmEl) {
+        btnReportBgm.addEventListener("click", function () {
+          if (reportBgmEl.paused) {
+            reportBgmEl.volume = 0.45;
+            var p = reportBgmEl.play();
+            if (p && typeof p.then === "function") {
+              p.then(function () {
+                btnReportBgm.classList.add("is-playing");
+                btnReportBgm.setAttribute("aria-pressed", "true");
+                btnReportBgm.textContent = "🎶 播放中";
+                showToast("🎵 已开启专属纪念册轻旋律");
+              }).catch(function () {
+                showToast("请再次点击开启背景旋律");
+              });
+            }
+          } else {
+            reportBgmEl.pause();
+            btnReportBgm.classList.remove("is-playing");
+            btnReportBgm.setAttribute("aria-pressed", "false");
+            btnReportBgm.textContent = "🎵 旋律";
+          }
+        });
+      }
+
+      if (btnCelebrate) {
+        btnCelebrate.addEventListener("click", function () {
+          launchSakuraConfetti();
+          showToast("🌸 愿 2027 年继续把每一天都聊成童话！");
+        });
+      }
 
       btnPrev.addEventListener("click", function () { goSlide(currentSlide - 1); });
       btnNext.addEventListener("click", function () { goSlide(currentSlide + 1); });
@@ -1015,13 +1402,19 @@
               periodPills[k].classList.toggle("is-active", on);
               periodPills[k].setAttribute("aria-selected", on ? "true" : "false");
             }
-            renderReport(buildDemoReport(pKey));
-            showToast("已切换到「" + buildDemoReport(pKey).yearLabel + "」真实统计 ✨");
+            var rep = buildDemoReport(pKey);
+            renderReport(rep);
+            showToast("已切换到「" + rep.yearLabel + "」真实统计 ✨");
           });
         })(periodPills[pi]);
       }
 
       btnLoadDemo.addEventListener("click", function () {
+        for (var k = 0; k < periodPills.length; k++) {
+          var on = periodPills[k].getAttribute("data-period") === "2026";
+          periodPills[k].classList.toggle("is-active", on);
+          periodPills[k].setAttribute("aria-selected", on ? "true" : "false");
+        }
         renderReport(buildDemoReport("2026"));
         showToast("已恢复内置 2026 真实存档 ✨");
       });
@@ -1120,74 +1513,138 @@
         var r = currentReport;
         var c = document.createElement("canvas");
         c.width = 1080;
-        c.height = 1480;
+        c.height = 1620;
         var ctx = c.getContext("2d");
-        var g = ctx.createLinearGradient(0, 0, 1080, 1480);
-        g.addColorStop(0, "#fff8fb");
-        g.addColorStop(0.5, "#ffe7f1");
-        g.addColorStop(1, "#fff4f9");
+        var g = ctx.createLinearGradient(0, 0, 1080, 1620);
+        g.addColorStop(0, "#fff9fc");
+        g.addColorStop(0.48, "#ffeaf3");
+        g.addColorStop(1, "#fff6fa");
         ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 1080, 1480);
+        ctx.fillRect(0, 0, 1080, 1620);
+
+        // 粉樱点阵底纹
         ctx.fillStyle = "#f0c5d9";
         for (var gx = 48; gx < 1080; gx += 32) {
-          for (var gy = 48; gy < 1480; gy += 32) ctx.fillRect(gx, gy, 2, 2);
-        }
-        if (r.isDemo) {
-          ctx.fillStyle = "#b83c6c";
-          ctx.font = "600 24px sans-serif";
-          ctx.fillText("演示样本", 850, 130);
+          for (var gy = 48; gy < 1620; gy += 32) ctx.fillRect(gx, gy, 2, 2);
         }
 
-        // 内嵌香槟金细线画框
+        // 双层玫瑰金细线画框 + 胶带装饰
         ctx.strokeStyle = "#d99eb8";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(48, 48, 984, 1384);
+        ctx.lineWidth = 3;
+        ctx.strokeRect(42, 42, 996, 1536);
+        ctx.strokeStyle = "#f1cadb";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(54, 54, 972, 1512);
+        ctx.fillStyle = "rgba(246, 181, 203, 0.55)";
+        ctx.fillRect(460, 26, 160, 32);
+
+        // 右上角像素爱心印章
+        var pxHeart = [
+          "01100110",
+          "11111111",
+          "11111111",
+          "11111111",
+          "01111110",
+          "00111100",
+          "00011000"
+        ];
+        for (var hy = 0; hy < pxHeart.length; hy++) {
+          for (var hx = 0; hx < pxHeart[hy].length; hx++) {
+            if (pxHeart[hy][hx] === "1") {
+              ctx.fillStyle = hy === 1 && hx === 2 ? "#f6b5cb" : "#b83c6c";
+              ctx.fillRect(884 + hx * 11, 106 + hy * 11, 11, 11);
+            }
+          }
+        }
 
         ctx.fillStyle = "#b83c6c";
-        ctx.font = "600 28px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText("2026 LOVE WRAPPED · 年度恋爱档案", 92, 130);
+        ctx.font = "700 26px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText("THE " + (r.periodKey === "all" ? "2024–2026" : (r.periodKey || "2026")) + " LOVE YEARBOOK · 专属恋爱档案", 88, 128);
 
         ctx.fillStyle = "#432738";
-        ctx.font = "700 58px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText(r.herName + " ♥ " + r.myName, 92, 214, 896);
+        ctx.font = "700 60px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText(r.herName + " ♥ " + r.myName, 88, 214, 760);
 
         ctx.fillStyle = "#806572";
-        ctx.font = "400 30px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText(r.yearLabel + " · 五口之家（雪球 · 肉卷 · 咪咪）", 92, 268);
+        ctx.font = "500 27px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText((r.dateRange || r.yearLabel) + " · 五口之家（雪球 · 肉卷 · 咪咪）", 88, 266);
 
-        var rows = [
+        var med = r.media || {};
+        var fod = r.firstOfDay || { her: 0, my: 0 };
+        var cards = [
           ["全年聊天总条数", fmtNum(r.totalMsgs) + " 条", "#b83c6c"],
           ["累计打字总字数", fmtNum(r.totalChars) + " 字", "#936225"],
-          ["有对话天数 / 最长连聊", r.activeDays + " 天 / " + r.maxStreak + " 天", "#347765"],
-          ["全年热聊巅峰日", r.peakDay.date + "（" + fmtNum(r.peakDay.count) + " 条）", "#936225"],
-          ["最晚熬夜聊天纪录", r.latestNight.time + "（" + r.latestNight.date + "）", "#b83c6c"],
-          ["雪球 / 肉卷 / 咪咪提及", r.pets.xueqiu + " / " + r.pets.roujuan + " / " + r.pets.mimi + " 次", "#347765"]
+          ["有对话 / 最长连聊", r.activeDays + " 天 / " + r.maxStreak + " 天", "#347765"],
+          ["全年巅峰热聊日", r.peakDay.date + " · " + fmtNum(r.peakDay.count) + " 条", "#b83c6c"],
+          ["最晚熬夜聊天纪录", r.latestNight.time + "（" + r.latestNight.date + "）", "#7c4c93"],
+          ["每日主动开聊破冰", r.myName + " " + fod.my + "天 · " + r.herName + " " + fod.her + "天", "#936225"],
+          ["表情包 / 分享照片", fmtNum(med.sticker || 0) + " 张 / " + fmtNum(med.image || 0) + " 张", "#b83c6c"],
+          ["雪球 / 肉卷 / 咪咪", r.pets.xueqiu + " / " + r.pets.roujuan + " / " + r.pets.mimi + " 次", "#347765"]
         ];
-        for (var i = 0; i < rows.length; i++) {
-          var y = 340 + i * 145;
+        for (var i = 0; i < cards.length; i++) {
+          var col = i % 2;
+          var row = Math.floor(i / 2);
+          var cx = 88 + col * 462;
+          var cy = 314 + row * 172;
           ctx.fillStyle = "#ffffff";
-          ctx.fillRect(92, y, 896, 118);
+          ctx.fillRect(cx, cy, 442, 148);
+          ctx.strokeStyle = "#edd3e0";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(cx, cy, 442, 148);
           ctx.fillStyle = "#806572";
-          ctx.font = "500 26px -apple-system, 'PingFang SC', sans-serif";
-          ctx.fillText(rows[i][0], 124, y + 44);
-          ctx.fillStyle = rows[i][2];
-          ctx.font = "700 42px -apple-system, 'PingFang SC', sans-serif";
-          ctx.fillText(rows[i][1], 124, y + 96);
+          ctx.font = "500 24px -apple-system, 'PingFang SC', sans-serif";
+          ctx.fillText(cards[i][0], cx + 26, cy + 50);
+          ctx.fillStyle = cards[i][2];
+          ctx.font = "700 34px -apple-system, 'PingFang SC', sans-serif";
+          ctx.fillText(cards[i][1], cx + 26, cy + 108, 392);
         }
 
-        ctx.fillStyle = "#936225";
-        ctx.font = "700 34px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText(document.getElementById("award-rank").textContent, 92, 1278);
-
+        // 高频词云手账条
         ctx.fillStyle = "#806572";
-        ctx.font = "400 24px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText("本地生成 · 把日常，存成喜欢。", 92, 1340);
+        ctx.font = "600 24px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText("✨ 年度高频词云 TOP 8", 88, 1044);
+        var topWords = (r.wordCloud || []).slice(0, 8);
+        var wx = 88, wy = 1072;
+        for (var wi = 0; wi < topWords.length; wi++) {
+          var label = topWords[wi].word + " · " + fmtNum(topWords[wi].count);
+          ctx.font = "600 25px -apple-system, 'PingFang SC', sans-serif";
+          var tw = Math.min(260, ctx.measureText(label).width + 40);
+          if (wx + tw > 992) { wx = 88; wy += 66; }
+          ctx.fillStyle = wi < 3 ? "#fce0ec" : "#ffffff";
+          ctx.fillRect(wx, wy, tw, 50);
+          ctx.strokeStyle = "#e6b4ca";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(wx, wy, tw, 50);
+          ctx.fillStyle = wi < 3 ? "#b83c6c" : "#5e3d4f";
+          ctx.fillText(label, wx + 20, wy + 34, tw - 28);
+          wx += tw + 14;
+        }
+
+        // 底部年度认证卡片
+        ctx.fillStyle = "#fff1f6";
+        ctx.fillRect(88, 1246, 904, 198);
+        ctx.strokeStyle = "#e0a9c3";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(88, 1246, 904, 198);
+        ctx.fillStyle = "#936225";
+        ctx.font = "700 36px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText(document.getElementById("award-rank").textContent, 120, 1316, 840);
+        ctx.fillStyle = "#5f4352";
+        ctx.font = "500 25px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText("愿 2027 年，我们继续把每一天都聊成甜度满格的童话 ♥", 120, 1378, 840);
+        ctx.fillStyle = "#806572";
+        ctx.font = "400 22px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText("100% 本地生成 · 零聊天原文上传 · 把日常，存成喜欢。", 120, 1422);
+
+        ctx.fillStyle = "#a17d8e";
+        ctx.font = "500 22px -apple-system, 'PingFang SC', sans-serif";
+        ctx.fillText("OUR LITTLE WORLD · hoanghaiquan447-max.github.io/love-miao-le", 88, 1516);
 
         var a = document.createElement("a");
-        a.download = "2026-love-report-miao-le.png";
+        a.download = "love-yearbook-" + (r.periodKey || "2026") + "-miao-le.png";
         a.href = c.toDataURL("image/png");
         a.click();
-        showToast("📸 2026 年度恋爱总结高清图已保存！");
+        showToast("📸 1080×1620 粉樱手账高清长图已保存！");
       });
 
       buildDots();
@@ -1200,7 +1657,9 @@
         selectPeriod: function (k) { renderReport(buildDemoReport(k)); },
         getReport: function () { return currentReport; },
         goSlide: goSlide,
-        getSlideIndex: function () { return currentSlide; }
+        getSlideIndex: function () { return currentSlide; },
+        getSlideCount: function () { return slides.length; },
+        launchSakuraConfetti: launchSakuraConfetti
       };
     })();
   </script>

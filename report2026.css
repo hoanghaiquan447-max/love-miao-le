@@ -269,13 +269,53 @@ a { color: inherit; text-decoration: none; }
 }
 @media (prefers-contrast: more) { :root { --label-2: #5c3f4e; --separator: #af8397; } }
 
-/* V23: 封面期数分段切换器 (2026 / 2025 / 全部 25.6 万条) */
+/* V23-V24: 封面期数分段切换器 + Apple Liquid Glass 栏 + 352天热力图 + 媒体画像 + 撒花层 */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.top-bar,
+.pager-dock {
+  background: rgba(255, 248, 251, 0.78);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+
+.top-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bgm-pill {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--separator);
+  background: #ffffff;
+  color: var(--label);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.bgm-pill.is-playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
 .period-switch {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 4px;
-  margin: 12px 0 4px;
+  margin: 4px 0 0;
   border-radius: 999px;
   background: rgba(184, 60, 108, 0.08);
   border: 0.5px solid rgba(184, 60, 108, 0.18);
@@ -299,6 +339,215 @@ a { color: inherit; text-decoration: none; }
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(184, 41, 94, 0.24);
 }
+
+/* 破冰榜条 */
+.starter-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: #fff1f6;
+  border: 1px solid #f0cde0;
+}
+.starter-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.starter-text {
+  font-size: 12.5px;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 交互图表头部提示 */
+.chart-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.chart-readout {
+  font: 600 11.5px var(--mono);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.bar-col { cursor: pointer; }
+.bar-col:hover .bar-stick,
+.bar-col.is-selected .bar-stick {
+  background: var(--accent);
+  filter: brightness(0.92);
+}
+
+/* 352天粉樱热力日历 */
+.heatmap-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--separator);
+}
+.year-heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(7px, 1fr);
+  gap: 3px;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+.hm-cell {
+  aspect-ratio: 1;
+  min-width: 7px;
+  border-radius: 2px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+.hm-cell:hover,
+.hm-cell.is-selected {
+  transform: scale(1.32);
+  outline: 1.5px solid var(--label);
+  z-index: 2;
+}
+.hm-lv0 { background: #f7ecf1; }
+.hm-lv1 { background: #f6cadb; }
+.hm-lv2 { background: #e896b8; }
+.hm-lv3 { background: #cf5e8c; }
+.hm-lv4 { background: #9d2455; }
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--label-2);
+}
+.heatmap-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+/* 周一~周日节律栏 */
+.weekday-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--separator);
+}
+.weekday-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.wd-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 6px;
+  background: #fff7fa;
+  border: 1px solid var(--separator);
+  font-variant-numeric: tabular-nums;
+}
+.wd-pill.is-peak {
+  background: #fce0ec;
+  border-color: #df9ab6;
+}
+.wd-name { font-size: 11.5px; color: var(--label-2); font-weight: 600; }
+.wd-val { font: 700 13px var(--mono); color: var(--label); }
+.wd-pill.is-peak .wd-val,
+.wd-pill.is-peak .wd-name { color: var(--accent); }
+
+/* 甜度关键词 PK 迷你双色条 */
+.kw-pk-bar {
+  display: flex;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--fill-2);
+}
+.kw-pk-her { background: #c65782; height: 100%; }
+.kw-pk-my  { background: #9b83bd; height: 100%; }
+.wc-chip { cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease; }
+.wc-chip:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(184, 60, 108, 0.14); }
+
+/* Slide 7: 媒体画像与特别的日子 */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.media-tile {
+  padding: 18px 12px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--separator);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.media-icon { font-size: 24px; line-height: 1; }
+.media-num { font: 700 22px var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+.media-name { font-size: 12px; font-weight: 600; color: var(--label); }
+.media-sub { font-size: 10.5px; color: var(--label-2); }
+
+.special-dates-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.special-tile {
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--separator);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.special-tile.is-highlight {
+  background: #fff0f6;
+  border-color: #e6b4ca;
+}
+.special-lbl { font-size: 13px; font-weight: 700; color: var(--label); }
+.special-date { font: 11px var(--mono); color: var(--label-2); }
+.special-cnt { font: 700 22px var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+@media (max-width: 900px) {
+  .media-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .special-dates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 640px) {
+  .period-switch { order: 4; align-self: center; margin: 0 auto; justify-content: center; }
   .period-pill { min-height: 44px; padding: 0 12px; font-size: 12.5px; }
+  .bgm-pill { min-height: 36px; padding: 0 10px; font-size: 11px; }
+  .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .special-dates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weekday-strip { gap: 4px; }
+  .wd-val { font-size: 11px; }
+  .page-dot { width: 19px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .top-bar, .pager-dock {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
