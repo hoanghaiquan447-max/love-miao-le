@@ -3,304 +3,757 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>📖 我们的 2026 年度恋爱报告 · 李昊淼 ♥ 胡佳乐</title>
-  <meta name="description" content="李昊淼与胡佳乐的粉色像素恋爱纪念册。聊天记录在浏览器本地处理，可预览演示、导入记录并保存年度总结。" />
-  <meta name="theme-color" content="#fff8fb" />
+  <title>📖 我们的 2026 年度恋爱回忆册 · 李昊淼 ♥ 胡佳乐</title>
+  <meta name="description" content="李昊淼与胡佳乐的浪漫像素日系手账年度恋爱报告。支持年份切换、自动播放、本地隐私解析与 1080×1620 手账海报生成。" />
+  <meta name="theme-color" content="#fff9f7" />
   <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
   <link rel="stylesheet" href="./report2026.css" />
 </head>
 <body>
+  <!-- 背景点阵手账纸 + 像素星光漂浮层 + 结尾像素爱心汇聚层 -->
   <div class="ambient-bg" aria-hidden="true"></div>
+  <canvas class="starfield-canvas" id="starfield-canvas" aria-hidden="true"></canvas>
   <canvas class="confetti-canvas" id="confetti-canvas" aria-hidden="true"></canvas>
 
+  <!-- 开场像素爱心拼合微动画（首次进入 1.1s，点击可立即跳过，遵守减弱动态效果） -->
+  <div class="intro-splash" id="intro-splash" role="presentation">
+    <div class="intro-stage">
+      <div class="intro-heart-grid" id="intro-heart-grid" aria-hidden="true"></div>
+      <div class="intro-title">LOVE YEARBOOK · 2026</div>
+      <div class="intro-sub">李昊淼 ♥ 胡佳乐 · 正在打开我们的年度手账</div>
+    </div>
+  </div>
+
+  <!-- 统一顶部导航栏 -->
   <header class="top-bar">
-    <a class="brand" href="./index.html" aria-label="返回淼乐小屋"><span class="brand-mark"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 2h4v1h1v1h2V3h1V2h4v1h1v5h-1v2h-2v2h-2v2H6v-2H4v-2H2V8H1V3h1z"/></svg></span><span class="brand-name">淼乐小屋<small>OUR LITTLE WORLD</small></span></a>
-    <nav class="top-group top-links" aria-label="小屋导航"><a class="top-link" href="./index.html">小屋</a><a class="top-link" href="./report2026.html" aria-current="page">年度纪念册</a><a class="top-link" href="./christmas.html">圣诞树</a><a class="top-link" href="./newyear.html">跨年烟花</a></nav>
+    <div class="top-left">
+      <span class="chapter-code" id="top-chapter-code">CHAPTER 01</span>
+      <nav class="top-nav-mini" aria-label="小屋导航">
+        <a class="top-link" href="./index.html">小屋</a>
+        <a class="top-link" href="./christmas.html">圣诞树</a>
+        <a class="top-link" href="./newyear.html">跨年烟花</a>
+      </nav>
+    </div>
+    <a class="brand" href="./index.html" aria-label="返回淼乐小屋">
+      <span class="brand-mark">
+        <svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M2 2h4v1h1v1h2V3h1V2h4v1h1v5h-1v2h-2v2h-2v2H6v-2H4v-2H2V8H1V3h1z"/>
+          <path fill="#f7b3cc" d="M3 4h2v2H3z"/>
+        </svg>
+      </span>
+      <span class="brand-name">淼乐小屋<small>OUR LITTLE WORLD</small></span>
+    </a>
     <div class="top-right-tools">
-      <button class="bgm-pill" id="btn-report-bgm" type="button" aria-pressed="false" title="播放或暂停背景轻旋律">🎵 旋律</button>
-      <span class="mode-pill" id="mode-pill">真实存档</span>
+      <button class="tool-pill" id="btn-autoplay" type="button" aria-pressed="false" title="自动播放年度报告">
+        <svg class="ui-icon" aria-hidden="true"><use id="autoplay-icon-use" href="./assets/yearbook-icons.svg#play"></use></svg>
+        <span id="autoplay-label">自动播放</span>
+      </button>
+      <button class="bgm-pill" id="btn-report-bgm" type="button" aria-pressed="false" title="播放或暂停背景轻旋律">
+        <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#music"></use></svg>
+        <span id="report-bgm-label">旋律</span>
+      </button>
+      <span class="mode-pill" id="mode-pill">年度回忆</span>
     </div>
   </header>
   <audio id="report-bgm" src="./christmas-bgm.mp3" loop preload="none" playsinline webkit-playsinline></audio>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- 隐私确认弹窗（导出统计包 / 复制摘要前需用户主动确认） -->
+  <div class="modal-backdrop" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <div class="modal-card">
+      <h3 class="modal-title" id="privacy-modal-title">确认导出 / 分享年度统计摘要</h3>
+      <p class="modal-desc" id="privacy-modal-desc">所有统计均在本地生成，绝不含任何单条微信聊天原文。但导出内容仍包含以下聚合信息，请确认后再操作：</p>
+      <ul class="modal-checklist">
+        <li>• 双方昵称与年份区间（如 李昊淼 ♥ 胡佳乐）</li>
+        <li>• 聚合条数、字数、高频词云、专属昵称排行与节庆热聊日期</li>
+        <li>• 不含任何具体聊天句子、图片原图或语音内容</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btn-privacy-cancel" type="button">先不操作</button>
+        <button class="btn-primary" id="btn-privacy-confirm" type="button">我已知晓，继续</button>
+      </div>
+    </div>
+  </div>
+
   <main class="deck-viewport" id="deck-viewport">
-    <!-- Slide 1: 封面与本地大文件拖拽解析 -->
+    <!-- ==================== CHAPTER 01: 封面页 ==================== -->
     <section class="slide is-active" data-slide="0" aria-label="封面与导入聊天记录">
       <article class="report-card cover-card">
         <div class="cover-copy">
-          <div class="cover-kicker">THE <span id="cover-year">2026</span> LOVE YEARBOOK</div>
-          <h1 class="cover-title">把喜欢，<br>写进<span class="rose">每一天。</span></h1>
-          <p class="slide-desc">早安、晚安，还有说不完的碎碎念。<br>这一年，我们的小小世界又多了好多故事。</p>
-          <div class="couple-signature"><span class="signature-name" id="cover-her-name">李昊淼</span><span class="signature-heart">♥</span><span class="signature-name" id="cover-my-name">胡佳乐</span><span class="cover-hint">的年度恋爱报告</span></div>
+          <div class="eyebrow">01 / THE <span id="cover-year">2026</span> LOVE YEARBOOK</div>
+          <h1 class="cover-title">把日常，<br>写成<span class="rose">我们。</span></h1>
+          <p class="slide-desc">有早安，有晚安，也有说不完的碎碎念。<br>这一年的偏爱与惦记，原来都藏在每一天的对话框里。</p>
+          <div class="couple-signature">
+            <span class="signature-name" id="cover-her-name">李昊淼</span>
+            <span class="signature-heart" aria-hidden="true">♥</span>
+            <span class="signature-name" id="cover-my-name">胡佳乐</span>
+            <span class="cover-hint" style="margin:0;">的年度恋爱回忆册</span>
+          </div>
+          <div class="cover-trail" aria-hidden="true">
+            <svg viewBox="0 0 120 24" fill="none">
+              <path d="M2 16 C 28 2, 54 24, 92 10" stroke="#e4afc2" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"/>
+              <path fill="#c83e6b" d="M101 5h3v2h2V5h3v2h2v4h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h-2V7h2z"/>
+              <path fill="#f7b3cc" d="M102 7h2v2h-2z"/>
+            </svg>
+            <span>100% 真实本地统计 · 零原文上传</span>
+          </div>
           <div class="period-switch" role="tablist" aria-label="切换统计年份">
             <button class="period-pill is-active" type="button" data-period="2026" aria-selected="true">2026 年度</button>
             <button class="period-pill" type="button" data-period="2025" aria-selected="false">2025 年度</button>
             <button class="period-pill" type="button" data-period="all" aria-selected="false">全部 25.6 万条</button>
           </div>
-          <div class="cover-actions"><button class="btn-primary" id="btn-start-report" type="button">翻开我们的这一年 <span aria-hidden="true">↗</span></button><a class="btn-secondary" href="#import-panel" id="btn-open-import">更新聊天记录 <span aria-hidden="true">↓</span></a></div>
+          <div class="cover-actions">
+            <button class="btn-primary" id="btn-start-report" type="button">
+              翻开我们的年度回忆册
+              <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#arrow-right"></use></svg>
+            </button>
+            <a class="btn-secondary" href="#import-panel" id="btn-open-import">
+              <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#upload"></use></svg>
+              更新记录
+            </a>
+          </div>
           <p class="cover-hint" id="cover-state">已载入 2026 年度真实统计 · 88,936 条消息（零原文上传）。</p>
         </div>
-        <div class="cover-art" aria-label="像素爱心信封与两只小猫的纪念册插画" role="img">
-  <span class="art-corner" aria-hidden="true">+</span>
-  <div class="art-sheet"><div class="art-tape"></div>
-    <div class="art-edition"><span>OUR LITTLE WORLD</span><span id="art-edition-vol">VOL. 2026</span></div>
-    <svg class="pixel-scene" viewBox="0 0 320 230" fill="none" shape-rendering="crispEdges" aria-hidden="true">
-      <path fill="#b83c6c" d="M130 21h24v8h12v-8h24v8h8v24h-8v12h-12v12h-12v10h-12V77h-12V65h-12V53h-8V29h8z"/>
-      <path fill="#ea87ad" d="M138 29h16v8h-16z"/>
-      <path fill="#dba4be" d="M82 87h156v100H82z"/>
-      <path fill="#fff9fc" d="M72 77h156v100H72z"/>
-      <path fill="#b77997" d="M72 77h156v5H72zm0 5h5v90h151v5H72zm151 0h5v90h-5z"/>
-      <path fill="#f5cade" d="M80 85h20v8h16v8h16v8h16v8h16v-8h16v-8h16v-8h16v-8h8v80H80z"/>
-      <path fill="#fff3f8" d="M80 165v-12h16v-12h16v-12h16v-12h16v8h16v-8h16v12h16v12h16v12h12v12z"/>
-      <path fill="#b83c6c" d="M142 119h10v5h8v-5h10v5h5v10h-5v7h-7v7h-10v-7h-6v-7h-5z"/>
-      <path fill="#b98ec9" d="M252 50h8v-8h8v8h8v8h-8v8h-8v-8h-8zM39 49h6v-6h6v6h6v6h-6v6h-6v-6h-6z"/>
-      <path fill="#b83c6c" d="M275 108h6v-6h6v6h6v6h-6v6h-6v-6h-6z"/>
-      <path fill="#a7bda7" d="M44 123h8v24h-8zM36 131h8v8h-8zM52 139h8v8h-8z"/>
-      <path fill="#f6b5cb" d="M36 107h8v-8h8v8h8v8h-8v8h-8v-8h-8z"/>
-      <path fill="#dbc6df" d="M26 201h270v5H26z"/>
-      <path fill="#80536a" d="M57 155h12v10h21v-10h12v14h7v28H51v-28h6z"/>
-      <path fill="#fff9fc" d="M60 165h8v8h25v-8h8v12h-1v20H59v-20h1z"/>
-      <path fill="#80536a" d="M68 180h5v6h-5zm21 0h5v6h-5zm-12 9h8v5h-8z"/>
-      <path fill="#eea2bf" d="M62 187h7v4h-7zm30 0h7v4h-7z"/>
-      <path fill="#80536a" d="M220 155h12v10h21v-10h12v14h7v28h-58v-28h6z"/>
-      <path fill="#d4bedf" d="M223 165h8v8h25v-8h8v32h-42v-20h1z"/>
-      <path fill="#80536a" d="M231 180h5v6h-5zm21 0h5v6h-5zm-12 9h8v5h-8z"/>
-      <path fill="#eea2bf" d="M225 187h7v4h-7zm30 0h7v4h-7z"/>
-      <path fill="#dca3bb" d="M146 194h7v6h-7zm20-6h5v5h-5z"/>
-    </svg>
-    <div class="art-caption">把日常，存成喜欢。</div><div class="art-subcaption">TWO PLAYERS · ONE LITTLE WORLD</div>
-  </div><div class="art-sticker" id="art-sticker">VOL. 2026<br>88,936 MSGS ♡</div>
-</div>
-        <details class="import-panel" id="import-panel"><summary>用真实记录，收藏这一年 <small>本地处理 · CSV / JSON / TXT</small></summary>
+
+        <!-- 右侧微倾粉白活页手账本 + 展开像素信封 & 探头小猫 -->
+        <div class="cover-art" aria-label="装着像素爱心信封与两只小猫的粉白活页手账本" role="img">
+          <div class="binder-book">
+            <div class="binder-rings" aria-hidden="true">
+              <span class="binder-ring"></span><span class="binder-ring"></span>
+              <span class="binder-ring"></span><span class="binder-ring"></span>
+              <span class="binder-ring"></span>
+            </div>
+            <div class="art-edition">
+              <span>OUR LITTLE WORLD</span>
+              <span id="art-edition-vol">VOL. 2026</span>
+            </div>
+            <svg class="envelope-scene" viewBox="0 0 320 228" fill="none" shape-rendering="crispEdges" aria-hidden="true">
+              <!-- 四角星与闪烁微像素 -->
+              <path fill="#c83e6b" d="M262 32h6v-6h6v6h6v6h-6v6h-6v-6h-6z"/>
+              <path fill="#8d7ebc" d="M36 46h5v-5h5v5h5v5h-5v5h-5v-5h-5z"/>
+              <path fill="#f3c969" d="M276 96h4v-4h4v4h4v4h-4v4h-4v-4h-4z"/>
+              <path fill="#f4b6ca" d="M42 108h6v-6h6v6h6v6h-6v6h-6v-6h-6z"/>
+              <!-- 打开的信封上盖 -->
+              <g class="env-flap">
+                <path fill="#8a5a6b" d="M84 94h152v6H84zm10-8h132v8H94zm16-8h100v8H110zm18-8h64v8h-64zm18-8h28v8h-28z"/>
+                <path fill="#fce3ed" d="M94 94h132v4H94zm12-8h108v8H106zm16-8h76v8h-76zm18-8h40v8h-40z"/>
+              </g>
+              <!-- 跃出的像素大爱心 -->
+              <g class="env-heart">
+                <path fill="#8a5a6b" d="M126 18h24v6h10v6h0v-6h10v-6h24v6h6v24h-6v12h-10v12h-12v10h-24V72h-12V60h-10V48h-6V24h6z"/>
+                <path fill="#c83e6b" d="M130 22h20v6h6v6h8v-6h6v-6h20v6h6v20h-6v10h-10v10h-10v10h-20V68h-10V58h-10V48h-6V28h6z"/>
+                <path fill="#f8aac7" d="M136 28h12v6h-6v6h-6z"/>
+                <path fill="#ffffff" d="M136 28h6v6h-6z"/>
+              </g>
+              <!-- 信封主体（暖梅子棕描边） -->
+              <path fill="#e7cad6" d="M86 102h156v92H86z"/>
+              <path fill="#8a5a6b" d="M78 94h164v98H78z"/>
+              <path fill="#fffafd" d="M84 100h152v86H84z"/>
+              <path fill="#f8d8e5" d="M84 100h14v8h14v8h14v8h14v8h14v8h12v-8h14v-8h14v-8h14v-8h14v-8h14v86H84z"/>
+              <path fill="#fff3f7" d="M84 186v-12h16v-12h16v-12h16v-10h56v10h16v12h16v12h16v12z"/>
+              <!-- 信封封口小爱心 -->
+              <path fill="#c83e6b" d="M148 138h8v4h8v-4h8v4h4v8h-4v6h-6v6h-12v-6h-6v-6h-4v-8h4z"/>
+              <path fill="#ffffff" d="M150 142h4v4h-4z"/>
+              <!-- 地面柔和像素线 -->
+              <path fill="#e2cad5" d="M26 206h268v5H26z"/>
+              <!-- 左边布偶小猫（雪球） -->
+              <path fill="#8a5a6b" d="M46 154h12v10h22v-10h12v14h6v38H40v-38h6z"/>
+              <path fill="#fff9fc" d="M50 164h8v8h24v-8h8v12h2v26H46v-26h4z"/>
+              <path fill="#cbb7d8" d="M50 164h10v10H50zm30 0h10v10H80z"/>
+              <path fill="#5d3a49" d="M58 180h5v6h-5zm20 0h5v6h-5zm-11 9h7v4h-7z"/>
+              <path fill="#f3a6c2" d="M51 187h6v4h-6zm32 0h6v4h-6z"/>
+              <!-- 右边狸花小猫（咪咪） -->
+              <path fill="#8a5a6b" d="M228 154h12v10h22v-10h12v14h6v38h-58v-38h6z"/>
+              <path fill="#d8c6c9" d="M232 164h8v8h24v-8h8v12h2v26h-46v-26h4z"/>
+              <path fill="#8a5a6b" d="M246 164h4v8h-4zm8 0h4v8h-4z"/>
+              <path fill="#5d3a49" d="M240 180h5v6h-5zm20 0h5v6h-5zm-11 9h7v4h-7z"/>
+              <path fill="#f3a6c2" d="M233 187h6v4h-6zm32 0h6v4h-6z"/>
+            </svg>
+            <div style="text-align:center;">
+              <div class="art-caption">把日常，存成永远。</div>
+              <div class="art-subcaption">TWO PLAYERS · FIVE MEMBERS · ONE WORLD</div>
+            </div>
+          </div>
+          <div class="art-sticker" id="art-sticker">我们的 2026<br>88,936 MSGS ♡</div>
+        </div>
+
+        <!-- 本地流式解析导入面板（完全保留原有功能与数据源） -->
+        <details class="import-panel" id="import-panel">
+          <summary>用新的本地记录更新报告 <small>100% 浏览器本地流式处理 · CSV / JSON / TXT</small></summary>
           <div class="import-content">
-            <p class="drop-hint">文件只在当前浏览器中处理。支持常见微信导出字段；不同工具的版本和格式可能需要调整。</p>
+            <p class="drop-hint">文件只在当前浏览器内存中分块解析，绝不上传云端。支持 Moect / WeFlow / PyWxDump / 本页导出的 JSON 统计包。</p>
             <div class="drop-zone" id="drop-zone">
               <input type="file" id="file-input" accept=".csv,.json,.txt,.log" aria-label="选择聊天记录或年度统计包" />
-              <div class="drop-icon" aria-hidden="true">↑</div><div class="drop-title">选择文件，或把它拖到这里</div><div class="drop-hint">CSV · JSON · TXT · 本页导出的统计包</div>
+              <div class="drop-icon" aria-hidden="true">↑</div>
+              <div class="drop-title">选择文件，或直接拖到这里</div>
+              <div class="drop-hint">CSV · JSON · TXT · 年度统计包</div>
             </div>
             <div class="config-row">
               <div class="field-box"><label for="inp-her-name">她的微信备注 / 昵称</label><input id="inp-her-name" type="text" value="李昊淼" placeholder="如：李昊淼" /></div>
               <div class="field-box"><label for="inp-my-name">我的微信昵称</label><input id="inp-my-name" type="text" value="佳乐" placeholder="如：佳乐 / 胡佳乐" /></div>
               <div class="field-box"><label for="inp-year">统计年份</label><select id="inp-year"><option value="2026" selected>2026 年度</option><option value="2025">2025 年度</option><option value="all">全部年份</option></select></div>
             </div>
-            <div class="progress-wrap" id="progress-wrap" role="status" aria-live="polite"><div class="progress-head"><span id="progress-label">正在本地解析…</span><span id="progress-pct">0%</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div>
-            <div class="data-badge" id="data-source-badge">已内置 2024~2026 真实统计（零原文）</div>
+            <div class="progress-wrap" id="progress-wrap" role="status" aria-live="polite">
+              <div class="progress-head"><span id="progress-label">正在本地解析…</span><span id="progress-pct">0%</span></div>
+              <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            </div>
+            <div class="data-badge" id="data-source-badge">已内置 2024~2026 真实聚合统计（零原文）</div>
             <div><button class="btn-secondary" id="btn-load-demo" type="button">恢复内置真实存档</button></div>
           </div>
         </details>
       </article>
     </section>
 
-    <!-- Slide 2: 全年总字数与陪伴天数 -->
-    <section class="slide" data-slide="1" aria-label="全年总消息与总字数">
+    <!-- ==================== CHAPTER 02: 消息总量 + 四季回忆 ==================== -->
+    <section class="slide" data-slide="1" aria-label="全年总消息、总字数与四季回忆">
       <article class="report-card">
-        <span class="eyebrow">01 / ALL THE LITTLE THINGS · 日常的分量</span>
-        <h2 class="slide-title" id="s2-title">2026 年，我们把思念写成了长诗</h2>
-        <p class="slide-desc" id="s2-desc">每一条平平淡淡的早安、碎碎念和晚安，连起来都是最珍贵的恋爱存档。</p>
-        <div class="big-metric-row">
-          <div class="metric-tile">
-            <span class="metric-label">全年聊天总条数</span>
+        <header class="chapter-head">
+          <div class="chapter-head-copy">
+            <span class="eyebrow">02 / LITTLE TALKS · 消息的总量</span>
+            <h2 class="slide-title" id="s2-title">每一条消息，都是靠近。</h2>
+            <p class="slide-desc" id="s2-desc">平平淡淡的早安、碎碎念与晚安连在一起，原来不知不觉已经写成了属于我们的长诗。</p>
+          </div>
+          <!-- 像素粉色爱心聊天气泡插画 -->
+          <div class="head-doodle" aria-hidden="true">
+            <svg width="88" height="68" viewBox="0 0 44 34" fill="none" shape-rendering="crispEdges">
+              <path fill="#8a5a6b" d="M6 4h30v2h2v18h-2v2H16l-6 6v-6H6v-2H4V6h2z"/>
+              <path fill="#fce6ee" d="M6 6h30v18H15l-3 3v-3H6z"/>
+              <path fill="#ffffff" d="M8 8h26v2H8z"/>
+              <path fill="#c83e6b" d="M15 11h4v2h4v-2h4v2h2v4h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2v-4h2z"/>
+              <path fill="#ffffff" d="M16 13h2v2h-2z"/>
+              <path fill="#f3c969" d="M38 2h2V0h2v2h2v2h-2v2h-2V4h-2z"/>
+            </svg>
+          </div>
+        </header>
+
+        <div class="bento-s2">
+          <div class="metric-tile tile-hero">
+            <span class="metric-label">
+              <span class="metric-icon-chip"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#chat"></use></svg></span>
+              全年聊天消息数
+            </span>
             <strong class="metric-val is-rose" id="m-total-msgs">0</strong>
-            <span class="metric-sub" id="m-avg-daily">日均 0 条</span>
+            <span class="metric-sub" id="m-avg-daily">聊天日均 0 条消息</span>
           </div>
-          <div class="metric-tile">
-            <span class="metric-label">累计打字总字数</span>
-            <strong class="metric-val is-gold" id="m-total-chars">0</strong>
-            <span class="metric-sub" id="m-books-eq">相当于 0 本《小王子》</span>
+
+          <div class="metric-tile tile-chars">
+            <div class="metric-tile-head">
+              <span class="metric-label">累计打字总字数</span>
+              <span class="metric-icon-chip is-lavender"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#sparkle"></use></svg></span>
+            </div>
+            <strong class="metric-val is-lavender" id="m-total-chars">0</strong>
+            <span class="metric-sub" id="m-books-eq">约等于 0 本《小王子》</span>
           </div>
+
           <div class="metric-tile">
-            <span class="metric-label">有对话的天数</span>
+            <div class="metric-tile-head">
+              <span class="metric-label">有对话的天数</span>
+              <span class="metric-icon-chip is-mint"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#calendar"></use></svg></span>
+            </div>
             <strong class="metric-val is-mint" id="m-active-days">0 天</strong>
-            <span class="metric-sub">几乎每天都有彼此的回响</span>
+            <span class="metric-sub">陪伴着彼此、有回响的日子</span>
           </div>
-          <div class="metric-tile">
-            <span class="metric-label">最长连续热聊</span>
-            <strong class="metric-val" id="m-max-streak">0 天</strong>
-            <span class="metric-sub">一天不落的心动连击</span>
+
+          <div class="metric-tile tile-streak">
+            <div class="tile-streak-main">
+              <span class="metric-icon-chip"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#heart"></use></svg></span>
+              <div>
+                <span class="metric-label">最久连续热聊</span>
+                <div class="metric-sub" id="m-streak-range">一天不落的心动连击</div>
+              </div>
+            </div>
+            <div class="tile-streak-meta">
+              <strong class="metric-val" id="m-max-streak">0 天</strong>
+            </div>
           </div>
         </div>
+
+        <!-- 融合扩展：四季回忆 -->
+        <div class="seasons-strip" id="seasons-strip" aria-label="四季聊天回忆"></div>
       </article>
     </section>
 
-    <!-- Slide 3: 话痨担当与秒回速度 -->
-    <section class="slide" data-slide="2" aria-label="双人发言与秒回榜">
+    <!-- ==================== CHAPTER 03: 你来我往 ==================== -->
+    <section class="slide" data-slide="2" aria-label="双人发言占比、秒回榜与每日破冰">
       <article class="report-card">
-        <span class="eyebrow">02 / CHEMISTRY · 话痨与秒回榜</span>
-        <h2 class="slide-title" id="s3-title">谁更爱分享日常？</h2>
-        <p class="slide-desc" id="s3-desc">不用猜，数据早就记下了每次满怀期待的敲字与秒回。</p>
+        <header class="chapter-head">
+          <div class="chapter-head-copy">
+            <span class="eyebrow">03 / YOU &amp; ME · 你来我往</span>
+            <h2 class="slide-title" id="s3-title">你来我往，是最日常的默契。</h2>
+            <p class="slide-desc" id="s3-desc">你分享的小事，我都有认真听。那些满怀期待的敲字与秒回，慢慢成了我们的习惯。</p>
+          </div>
+          <!-- 双颗错落像素爱心 -->
+          <div class="head-doodle" aria-hidden="true">
+            <svg width="84" height="58" viewBox="0 0 42 29" fill="none" shape-rendering="crispEdges">
+              <path fill="#8a5a6b" d="M4 6h6v2h4V6h6v2h2v6h-2v3h-3v3h-3v3h-4v-3H7v-3H4v-3H2V8h2z"/>
+              <path fill="#c83e6b" d="M5 8h4v2h6V8h4v6h-3v3h-3v3h-2v-3H8v-3H5z"/>
+              <path fill="#ffffff" d="M6 9h2v2H6z"/>
+              <path fill="#8a5a6b" d="M24 12h5v2h2v-2h5v2h2v5h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2v-5h2z"/>
+              <path fill="#a697cc" d="M25 14h3v2h4v-2h3v5h-2v2h-2v2h-2v-2h-2v-2h-2z"/>
+              <path fill="#ffffff" d="M26 15h2v2h-2z"/>
+              <path fill="#f3c969" d="M26 2h2V0h2v2h2v2h-2v2h-2V4h-2z"/>
+            </svg>
+          </div>
+        </header>
+
         <div class="split-bar-box">
           <div class="split-names">
-            <span style="color:var(--accent-text);" id="s3-her-lbl">李昊淼 50%</span>
-            <span style="color:#8cb8ff;" id="s3-my-lbl">胡佳乐 50%</span>
+            <span class="is-her" id="s3-her-lbl">李昊淼 50%</span>
+            <span class="is-my" id="s3-my-lbl">胡佳乐 50%</span>
           </div>
           <div class="split-track">
             <div class="split-her" id="s3-bar-her" style="width:50%;"></div>
             <div class="split-my" id="s3-bar-my" style="width:50%;"></div>
           </div>
         </div>
-        <div class="big-metric-row">
+
+        <div class="grid-3">
           <div class="metric-tile">
-            <span class="metric-label" id="s3-her-stat-lbl">李昊淼 发言</span>
+            <div class="metric-tile-head">
+              <span class="metric-label" id="s3-her-stat-lbl">李昊淼 发送</span>
+              <span class="metric-icon-chip"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#chat"></use></svg></span>
+            </div>
             <strong class="metric-val is-rose" id="m-her-msgs">0</strong>
             <span class="metric-sub" id="m-her-chars">共 0 字</span>
           </div>
+
           <div class="metric-tile">
-            <span class="metric-label" id="s3-my-stat-lbl">胡佳乐 发言</span>
-            <strong class="metric-val" style="color:#8cb8ff;" id="m-my-msgs">0</strong>
+            <div class="metric-tile-head">
+              <span class="metric-label" id="s3-my-stat-lbl">胡佳乐 发送</span>
+              <span class="metric-icon-chip is-lavender"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#chat"></use></svg></span>
+            </div>
+            <strong class="metric-val is-lavender" id="m-my-msgs">0</strong>
             <span class="metric-sub" id="m-my-chars">共 0 字</span>
           </div>
-          <div class="metric-tile is-wide">
-            <span class="metric-label">一分钟内回复的次数</span>
-            <strong class="metric-val is-gold" id="m-fast-replies">0 次</strong>
-            <span class="metric-sub" id="m-reply-speed">中位回复速度约 0 秒 · 看到你的消息总是放不下手机</span>
+
+          <div class="metric-tile">
+            <div class="metric-tile-head">
+              <span class="metric-label">一分钟内秒回</span>
+              <span class="metric-icon-chip"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#repeat"></use></svg></span>
+            </div>
+            <strong class="metric-val is-rose" id="m-fast-replies">0 次</strong>
+            <span class="metric-sub" id="m-reply-speed">中位回复速度约 0 秒</span>
           </div>
         </div>
+
         <div class="starter-strip" id="starter-strip">
-          <span class="starter-badge">☀️ 每日第一句破冰榜</span>
-          <span class="starter-text" id="m-first-of-day">正在统计每天是谁先说早安...</span>
+          <span class="starter-badge">
+            <svg class="ui-icon" style="width:15px;height:15px;"><use href="./assets/yearbook-icons.svg#sparkle"></use></svg>
+            每天第一句破冰榜
+          </span>
+          <span class="starter-text" id="m-first-of-day">正在统计每天是谁先说早安…</span>
         </div>
       </article>
     </section>
 
-    <!-- Slide 4: 全年热聊月度节奏 & 352 天粉樱热力日历 -->
-    <section class="slide" data-slide="3" aria-label="热聊峰值日期、月度曲线与全年热力图">
+    <!-- ==================== CHAPTER 04: 格外珍贵的日子 + 热力图 + 聊天时间轴 ==================== -->
+    <section class="slide" data-slide="3" aria-label="热聊峰值日、年度最甜日、月度柱图、热力图与时间轴">
       <article class="report-card">
-        <span class="eyebrow">03 / PEAK DAY · 全年最火热的一天</span>
-        <h2 class="slide-title" id="s4-title">这一天，我们的聊天框彻底刷屏了</h2>
-        <div class="big-metric-row">
-          <div class="metric-tile is-wide">
-            <span class="metric-label">最舍不得结束的那一天</span>
-            <strong class="metric-val is-gold" id="m-peak-day">2026-05-16</strong>
-            <span class="metric-sub" id="m-peak-day-sub">当天一共发了 0 条消息，字里行间全是舍不得说晚安</span>
+        <header class="chapter-head">
+          <div class="chapter-head-copy">
+            <span class="eyebrow">04 / SOME DAYS · 格外珍贵的日子</span>
+            <h2 class="slide-title" id="s4-title">有些日子，格外舍不得结束。</h2>
+            <p class="slide-desc">日历上被点亮的每一枚粉樱方格，都是我们认真聊过天、分享过心情的印记。</p>
+          </div>
+          <!-- 像素星星与爱心 -->
+          <div class="head-doodle" aria-hidden="true">
+            <svg width="78" height="54" viewBox="0 0 39 27" fill="none" shape-rendering="crispEdges">
+              <path fill="#c83e6b" d="M6 10h4v2h4v-2h4v2h2v4h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-4h2z"/>
+              <path fill="#ffffff" d="M7 12h2v2H7z"/>
+              <path fill="#f3c969" d="M24 6h3V3h3v3h3v3h-3v3h-3V9h-3z"/>
+              <path fill="#a697cc" d="M20 18h2v-2h2v2h2v2h-2v2h-2v-2h-2z"/>
+            </svg>
+          </div>
+        </header>
+
+        <div class="s4-top-grid">
+          <div class="metric-tile peak-day-card">
+            <div class="metric-tile-head">
+              <span class="metric-label">全年热聊巅峰日</span>
+              <span class="metric-icon-chip"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#calendar"></use></svg></span>
+            </div>
+            <div>
+              <strong class="metric-val is-rose" id="m-peak-day">2026-05-16</strong>
+              <p class="metric-sub" id="m-peak-day-sub" style="margin-top:6px;">当天一共发了 0 条消息</p>
+            </div>
+            <div class="sweetest-pill" id="sweetest-day-pill">
+              💗 年度最甜日：<strong id="m-sweetest-day">—</strong>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head-row">
+              <span class="metric-label">❤ 每月聊天消息数（点击柱子看详情）</span>
+              <span class="chart-readout" id="month-readout">巅峰月份高亮中</span>
+            </div>
+            <div class="bar-chart" id="month-chart" aria-label="月度消息柱状图"></div>
           </div>
         </div>
-        <div class="chart-head-row">
-          <span class="metric-label">一年里的聊天节奏 / 点击柱子查看每月条数</span>
-          <span class="chart-readout" id="month-readout">巅峰月份高亮中</span>
-        </div>
-        <div class="bar-chart" id="month-chart" aria-label="月度消息柱状图"></div>
+
         <div class="heatmap-box">
           <div class="chart-head-row">
-            <span class="metric-label" id="heatmap-title">🌸 全年每日粉樱热力图（点按任意小格查看当天）</span>
-            <span class="chart-readout" id="heatmap-readout">轻点小格查看日期</span>
+            <span class="metric-label" id="heatmap-title">2026 年聊天密度日历（点按任意方格查看当天）</span>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <span class="chart-readout" id="heatmap-readout">轻点方格查看日期</span>
+              <div class="heatmap-legend" aria-hidden="true">
+                <span>更少</span>
+                <i class="hm-lv0"></i><i class="hm-lv1"></i><i class="hm-lv2"></i><i class="hm-lv3"></i><i class="hm-lv4"></i>
+                <span>更多</span>
+              </div>
+            </div>
           </div>
           <div class="year-heatmap" id="year-heatmap" role="grid" aria-label="全年每日聊天热度日历"></div>
-          <div class="heatmap-legend">
-            <span>安静</span>
-            <i class="hm-lv0"></i><i class="hm-lv1"></i><i class="hm-lv2"></i><i class="hm-lv3"></i><i class="hm-lv4"></i>
-            <span>刷屏热聊</span>
-          </div>
         </div>
-        <div class="kw-list" id="top-days-list"></div>
+
+        <!-- 融合扩展：可展开聊天时间轴 & TOP 热聊日 -->
+        <details class="extra-drawer" id="timeline-drawer">
+          <summary>
+            <span>📍 展开查看「年度聊天时间轴」与热聊 TOP 3 日期</span>
+            <small>真实里程碑节点 ⌄</small>
+          </summary>
+          <div class="extra-drawer-body">
+            <div class="timeline-grid" id="timeline-grid"></div>
+            <div class="kw-list" id="top-days-list" style="margin-top:10px;"></div>
+          </div>
+        </details>
       </article>
     </section>
 
-    <!-- Slide 5: 24 小时节律、每周偏爱日与最晚熬夜纪录 -->
-    <section class="slide" data-slide="4" aria-label="熬夜纪录与24小时节律">
+    <!-- ==================== CHAPTER 05: 早安与晚安（L型避让像素窗景） ==================== -->
+    <section class="slide" data-slide="4" aria-label="深夜纪录、24小时分布与每周节律">
       <article class="report-card">
-        <span class="eyebrow">04 / MIDNIGHT · 深夜心动时刻</span>
-        <h2 class="slide-title" id="s5-title">世界都睡了，只有我们还在发光</h2>
-        <div class="big-metric-row">
+        <header class="chapter-head">
+          <div class="chapter-head-copy">
+            <span class="eyebrow">05 / DAY &amp; NIGHT · 早安与晚安</span>
+            <h2 class="slide-title" id="s5-title">从早安，到舍不得说晚安。</h2>
+            <p class="slide-desc">世界安静下来之后，屏幕里依然亮着彼此的微光。</p>
+          </div>
+          <div class="head-doodle" aria-hidden="true">
+            <svg width="56" height="52" viewBox="0 0 28 26" fill="none" shape-rendering="crispEdges">
+              <path fill="#8a5a6b" d="M6 2h4v2H6zm12 0h4v2h-4zM8 6h12v2h2v2h2v10h-2v2h-2v2H8v-2H6v-2H4V10h2V8h2z"/>
+              <path fill="#fce6ee" d="M8 8h12v2h2v10h-2v2H8v-2H6V10h2z"/>
+              <path fill="#ffffff" d="M10 10h8v8h-8z"/>
+              <path fill="#c83e6b" d="M13 11h2v4h3v2h-5z"/>
+            </svg>
+          </div>
+        </header>
+
+        <div class="s5-top-grid">
           <div class="metric-tile">
-            <span class="metric-label">最后一句晚安，留在了</span>
-            <strong class="metric-val is-gold" id="m-latest-time">04:15</strong>
+            <div class="metric-tile-head">
+              <span class="metric-label">最晚一条消息，留在了</span>
+              <span class="metric-icon-chip"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#clock"></use></svg></span>
+            </div>
+            <strong class="metric-val is-rose" id="m-latest-time">04:15</strong>
             <span class="metric-sub" id="m-latest-date">发生于 2026-02-12</span>
           </div>
+
           <div class="metric-tile">
-            <span class="metric-label">凌晨 0~5 点深夜条数</span>
-            <strong class="metric-val is-rose" id="m-night-msgs">0 条</strong>
+            <div class="metric-tile-head">
+              <span class="metric-label">凌晨 0–5 点深夜消息</span>
+              <span class="metric-icon-chip is-lavender"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#moon"></use></svg></span>
+            </div>
+            <strong class="metric-val is-lavender" id="m-night-msgs">0 条</strong>
             <span class="metric-sub" id="m-peak-hour">最爱聊时段：23:00 ~ 24:00</span>
           </div>
-        </div>
-        <div class="chart-head-row">
-          <span class="metric-label">24 小时的陪伴轨迹 / 点击柱子查看各时段</span>
-          <span class="chart-readout" id="hour-readout">每小时皆有回响</span>
-        </div>
-        <div class="bar-chart" id="hour-chart" aria-label="24小时消息分布图"></div>
-        <div class="weekday-box">
-          <div class="chart-head-row">
-            <span class="metric-label">一周七天心跳节律</span>
-            <span class="chart-readout" id="weekday-peak-lbl">最爱聊的一天</span>
+
+          <!-- 原创像素夜空弯月拱窗 + 两只趴窗眨眼小猫 -->
+          <div class="window-doodle-card" aria-hidden="true">
+            <svg viewBox="0 0 112 96" fill="none" shape-rendering="crispEdges">
+              <!-- 淡粉拱窗外框 -->
+              <path fill="#8a5a6b" d="M16 14h80v6h4v62H12V20h4zm8-6h64v6H24zm12-4h40v4H36z"/>
+              <path fill="#f7d3e1" d="M18 16h76v60H18zm8-6h60v6H26zm12-4h36v4H38z"/>
+              <!-- 紫夜星空窗格 -->
+              <path fill="#4c3e6b" d="M24 20h30v48H24zm34 0h30v48H58z"/>
+              <path fill="#66548a" d="M24 50h30v18H24zm34 0h30v18H58z"/>
+              <!-- 像素弯月与星星 -->
+              <path fill="#f8d878" d="M36 26h8v2h-4v2h-2v6h2v2h4v2h-8v-2h-2v-2h-2v-6h2v-2h2z"/>
+              <path fill="#fff4c4" d="M68 28h2v-2h2v2h2v2h-2v2h-2v-2h-2zM78 40h2v2h-2zM30 44h2v2h-2zM64 42h2v2h-2z"/>
+              <!-- 窗台 -->
+              <path fill="#8a5a6b" d="M6 76h100v10H6z"/>
+              <path fill="#fff6f9" d="M10 78h92v6H10z"/>
+              <!-- 窗台白猫 -->
+              <path fill="#8a5a6b" d="M26 58h6v4h8v-4h6v18H26z"/>
+              <path fill="#ffffff" d="M28 62h16v14H28z"/>
+              <g class="pet-eyes"><path fill="#5d3a49" d="M31 67h2v2h-2zm8 0h2v2h-2z"/></g>
+              <path fill="#f3a6c2" d="M35 70h2v2h-2z"/>
+              <!-- 窗台灰猫 -->
+              <path fill="#8a5a6b" d="M66 58h6v4h8v-4h6v18H66z"/>
+              <path fill="#d8c8ce" d="M68 62h16v14H68z"/>
+              <g class="pet-eyes"><path fill="#5d3a49" d="M71 67h2v2h-2zm8 0h2v2h-2z"/></g>
+              <path fill="#f3a6c2" d="M75 70h2v2h-2z"/>
+            </svg>
           </div>
-          <div class="weekday-strip" id="weekday-strip"></div>
+        </div>
+
+        <div class="s5-bottom-grid">
+          <div class="chart-card">
+            <div class="chart-head-row">
+              <span class="metric-label">✦ 24 小时消息分布图</span>
+              <span class="chart-readout" id="hour-readout">每小时皆有回响</span>
+            </div>
+            <div class="bar-chart" id="hour-chart" aria-label="24小时消息分布图"></div>
+          </div>
+
+          <div class="weekday-box">
+            <div class="chart-head-row">
+              <span class="metric-label">✦ 一周七天心跳节律</span>
+              <span class="chart-readout" id="weekday-peak-lbl">最爱聊的一天</span>
+            </div>
+            <div class="weekday-strip" id="weekday-strip"></div>
+          </div>
         </div>
       </article>
     </section>
 
-    <!-- Slide 6: 甜度关键词 PK & 高频词云 -->
-    <section class="slide" data-slide="5" aria-label="甜度关键词与高频词云">
+    <!-- ==================== CHAPTER 06: 爱意的表达 + 年度关键词 + 专属昵称榜 ==================== -->
+    <section class="slide" data-slide="5" aria-label="甜度关键词、年度关键词、专属昵称排行与词云">
       <article class="report-card">
-        <span class="eyebrow">05 / SWEET WORDS · 爱意高频词典</span>
-        <h2 class="slide-title">谁更爱说「晚安」和「爱你」？</h2>
-        <div class="words-layout">
-          <div class="kw-list" id="sweet-kw-list"></div>
-          <div class="words-side">
-            <div class="metric-label">你们专属的年度高频词云（点击词语看次数）</div>
-            <div class="word-cloud" id="word-cloud"></div>
+        <header class="chapter-head">
+          <div class="chapter-head-copy">
+            <span class="eyebrow">06 / SWEET WORDS · 爱意的表达</span>
+            <h2 class="slide-title">爱意，有自己的表达方式。</h2>
+            <p class="slide-desc">有些词说了一百遍、一千遍，还是每次看到都会嘴角上扬。</p>
+          </div>
+          <!-- 微倾像素情书信封与星芒 -->
+          <div class="head-doodle" aria-hidden="true">
+            <svg width="82" height="58" viewBox="0 0 41 29" fill="none" shape-rendering="crispEdges">
+              <path fill="#8a5a6b" d="M4 6h28v18H4z"/>
+              <path fill="#fff9fb" d="M6 8h24v14H6z"/>
+              <path fill="#f8d8e5" d="M6 8h4v2h4v2h4v2h4v-2h4v-2h4V8h-2v2h-4v2h-4v2h-4v-2h-4v-2H6z"/>
+              <path fill="#c83e6b" d="M15 13h2v1h2v-1h2v3h-2v2h-2v-2h-2z"/>
+              <path fill="#f3c969" d="M33 4h2V2h2v2h2v2h-2v2h-2V6h-2z"/>
+              <path fill="#a697cc" d="M34 16h2v-2h2v2h2v2h-2v2h-2v-2h-2z"/>
+            </svg>
+          </div>
+        </header>
+
+        <div class="s6-grid">
+          <div class="card-panel sweet-card">
+            <div class="kw-list" id="sweet-kw-list"></div>
+          </div>
+
+          <div class="card-panel words-side-card">
+            <div class="annual-kw-banner">
+              <div>
+                <div class="metric-sub">年度高频代表词</div>
+                <div class="annual-kw-word" id="m-annual-keyword">「嘻嘻」</div>
+              </div>
+              <span class="chart-readout" id="m-annual-keyword-cnt">0 次</span>
+            </div>
+
+            <div class="sub-tabs" role="tablist" aria-label="切换高频词云或专属昵称榜">
+              <button class="sub-tab is-active" type="button" data-subtab="cloud" aria-selected="true">高频词云</button>
+              <button class="sub-tab" type="button" data-subtab="nicks" aria-selected="false">专属昵称排行</button>
+            </div>
+
+            <div class="word-cloud" id="word-cloud" aria-label="高频词云"></div>
+            <div class="nick-list" id="nick-list" aria-label="专属昵称排行"></div>
           </div>
         </div>
       </article>
     </section>
 
-    <!-- Slide 7 (新增): 我们的表达方式 & 特别的日子 -->
+    <!-- ==================== CHAPTER 07: 生活的分享（五卡+像素拍立得+特别的日子） ==================== -->
     <section class="slide" data-slide="6" aria-label="消息媒体画像与特别的日子">
       <article class="report-card">
-        <span class="eyebrow">06 / MOMENTS · 表达方式与特别的日子</span>
-        <h2 class="slide-title" id="s6b-title">不止文字，还有表情包、照片与电话里的呼吸。</h2>
-        <p class="slide-desc">斗图、晒日常、发语音、打视频电话——每一种表达方式，都是把生活分享给对方的证明。</p>
+        <header class="chapter-head">
+          <div class="chapter-head-copy">
+            <span class="eyebrow">07 / DAILY SHARE · 生活的分享</span>
+            <h2 class="slide-title" id="s6b-title">把生活的每一面，都分享给你。</h2>
+            <p class="slide-desc">斗图、晒日常、发语音、打视频电话——每一种表达，都是想把此刻的世界递到你面前。</p>
+          </div>
+          <!-- 像素相机与星芒 -->
+          <div class="head-doodle" aria-hidden="true">
+            <svg width="78" height="54" viewBox="0 0 39 27" fill="none" shape-rendering="crispEdges">
+              <path fill="#8a5a6b" d="M12 4h10v3h8v16H4V7h8z"/>
+              <path fill="#fce6ee" d="M6 9h22v12H6z"/>
+              <path fill="#8a5a6b" d="M13 11h8v8h-8z"/>
+              <path fill="#a697cc" d="M15 13h4v4h-4z"/>
+              <path fill="#ffffff" d="M15 13h2v2h-2z"/>
+              <path fill="#c83e6b" d="M8 11h2v2H8z"/>
+              <path fill="#f3c969" d="M32 5h2V3h2v2h2v2h-2v2h-2V7h-2z"/>
+            </svg>
+          </div>
+        </header>
+
         <div class="media-grid" id="media-grid"></div>
-        <div class="metric-label" style="margin-top:4px;">📅 特别的日子 · 聊天室热聊档案</div>
+
+        <div class="chart-head-row" style="margin-top:2px;">
+          <span class="metric-label">📅 特别的日子 · 那些值得圈起来的节庆热聊档案</span>
+        </div>
         <div class="special-dates-grid" id="special-dates-grid"></div>
       </article>
     </section>
 
-    <!-- Slide 8: 五口之家萌宠出镜榜 -->
-    <section class="slide" data-slide="7" aria-label="雪球肉卷咪咪聊天室人气榜">
+    <!-- ==================== CHAPTER 08: 我们的三位毛孩子 ==================== -->
+    <section class="slide" data-slide="7" aria-label="雪球、肉卷、咪咪聊天室人气榜">
       <article class="report-card">
-        <span class="eyebrow">07 / FAMILY PETS · 五口之家萌宠榜</span>
-        <h2 class="slide-title" id="s7-title">两个人，和三位毛孩子。</h2>
-        <p class="slide-desc">有猫、有狗，还有彼此。那些关于雪球、肉卷和咪咪的日常，也值得好好收藏。</p>
-        <div class="pet-grid" id="pet-grid"></div>
-        <div class="metric-tile">
-          <span class="metric-label">三位毛孩子，出现在了这些对话里</span>
-          <strong class="metric-val is-mint" id="m-pet-total">0 次</strong>
-          <span class="metric-sub" id="m-pet-mvp">有猫有狗有彼此，这就是五口之家最好的日常</span>
+        <header class="chapter-head">
+          <div class="chapter-head-copy">
+            <span class="eyebrow">08 / FAMILY PETS · 我们的三位毛孩子</span>
+            <h2 class="slide-title" id="s7-title">两个人，和三位毛孩子。</h2>
+            <p class="slide-desc">有猫、有狗，还有彼此。聊天室里关于雪球、肉卷和咪咪的每一次提起，都是家最暖的样子。</p>
+          </div>
+          <!-- 两枚斜排像素肉球爪印 -->
+          <div class="head-doodle" aria-hidden="true">
+            <svg width="74" height="52" viewBox="0 0 37 26" fill="none" shape-rendering="crispEdges">
+              <path fill="#e39bb5" d="M4 8h3v3H4zm5-3h3v3H9zm5 0h3v3h-3zm5 3h3v3h-3zM8 12h10v6H8z"/>
+              <path fill="#f1bccf" d="M22 14h2v2h-2zm4-2h2v2h-2zm4 0h2v2h-2zm4 2h2v2h-2zm-9 3h7v5h-7z"/>
+            </svg>
+          </div>
+        </header>
+
+        <div class="s8-layout">
+          <div class="pets-deck-wrap">
+            <div class="washi-tape-pets" aria-hidden="true">FAMILY PETS</div>
+            <div class="pet-grid" id="pet-grid"></div>
+          </div>
+
+          <div class="card-panel pet-summary-card">
+            <span class="metric-label">
+              <span class="metric-icon-chip is-mint"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#paw"></use></svg></span>
+              一起提起了三位毛孩子
+            </span>
+            <strong class="metric-val is-mint" id="m-pet-total" style="font-size:clamp(34px,4vw,44px);">0 次</strong>
+            <p class="metric-sub" id="m-pet-mvp" style="font-size:12.5px;line-height:1.75;color:var(--ink-2);">有猫有狗有彼此，这就是五口之家最好的日常。</p>
+            <!-- 右下角压边像素粉色宠物食盆贴纸 -->
+            <svg class="pet-bowl-sticker" viewBox="0 0 30 20" fill="none" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="#8a5a6b" d="M6 6h18v2h2v8H4V8h2z"/>
+              <path fill="#f4b6ca" d="M6 8h18v6H6z"/>
+              <path fill="#c83e6b" d="M8 10h14v2H8z"/>
+              <path fill="#ffffff" d="M13 10h4v2h-4z"/>
+              <path fill="#b98a6d" d="M9 4h4v2H9zm7 0h5v2h-5z"/>
+            </svg>
+          </div>
         </div>
       </article>
     </section>
 
-    <!-- Slide 9: 终章称号 + 樱花撒花 + 升级版手账高清海报 + 导出分享 -->
-    <section class="slide" data-slide="8" aria-label="年度恋爱称号与导出分享">
+    <!-- ==================== CHAPTER 09: 下一年，继续（纪念信笺 + 成就 + 写给2027的信 + 5操作列） ==================== -->
+    <section class="slide" data-slide="8" aria-label="年度情感总结、记忆成就、写给下一年的信与海报导出">
       <article class="report-card">
-        <span class="eyebrow">08 / FINALE · 2026 专属恋爱认证</span>
-        <div class="award-box"><div class="award-mark"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 2h4v1h1v1h2V3h1V2h4v1h1v5h-1v2h-2v2h-2v2H6v-2H4v-2H2V8H1V3h1z"/></svg></div>
-          <span class="metric-label" id="award-year-lbl">这一年，我们的专属称号</span>
-          <h2 class="award-rank" id="award-rank">「深夜话痨 · 双向奔赴秒回拍档」</h2>
-          <p class="award-summary" id="award-summary"></p>
-        </div>
-        <p class="share-note">保存一张 1080×1620 粉樱手账风年度高清长图，把这一年留在相册里；所有数据均已剥离聊天原文。</p>
-        <div class="action-row">
-          <button class="btn-primary" id="btn-save-poster" type="button">📸 保存粉樱手账海报 ↗</button>
-          <button class="btn-secondary" id="btn-celebrate" type="button">🌸 再撒一场樱花</button>
-          <button class="btn-secondary" id="btn-export-summary" type="button">📦 导出统计包 ↓</button>
-        </div>
-        <div class="action-row">
-          <button class="btn-secondary" id="btn-back-import" type="button">重新导入记录</button>
-          <a class="btn-secondary" href="./christmas.html" style="text-decoration:none;">🎄 粉钻圣诞树 ↗</a>
-          <a class="btn-secondary" href="./newyear.html" style="text-decoration:none;">🎆 2027 跨年烟花 ↗</a>
+        <header class="chapter-head">
+          <div class="chapter-head-copy">
+            <span class="eyebrow">09 / TO BE CONTINUED · 下一年，继续</span>
+            <h2 class="slide-title">下一年，也想和你一起写。</h2>
+          </div>
+          <div class="head-doodle" aria-hidden="true">
+            <svg width="74" height="44" viewBox="0 0 37 22" fill="none" shape-rendering="crispEdges">
+              <path fill="#c83e6b" d="M10 8h3V5h3v3h3v3h-3v3h-3v-3h-3z"/>
+              <path fill="#f3c969" d="M24 4h2V2h2v2h2v2h-2v2h-2V6h-2z"/>
+              <path fill="#a697cc" d="M26 14h2v-2h2v2h2v2h-2v2h-2v-2h-2z"/>
+            </svg>
+          </div>
+        </header>
+
+        <div class="s9-layout">
+          <div>
+            <div class="award-box">
+              <div class="award-seal" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">
+                  <path d="M2 2h4v1h1v1h2V3h1V2h4v1h1v5h-1v2h-2v2h-2v2H6v-2H4v-2H2V8H1V3h1z"/>
+                  <path fill="#f7b3cc" d="M3 4h2v2H3z"/>
+                </svg>
+              </div>
+              <span class="metric-label" id="award-year-lbl">2026 年度 · 我们这一年的纪念</span>
+              <h3 class="award-rank" id="award-rank">「把夜色，聊成了温柔」</h3>
+              <p class="award-summary" id="award-summary"></p>
+
+              <!-- 年度情感总结真实指标胶囊 -->
+              <div class="emotion-pills" id="emotion-pills" aria-label="年度情感总结"></div>
+
+              <!-- 年度记忆成就（全部由真实数据门槛解锁） -->
+              <div class="achievements-row" id="achievements-row" aria-label="年度记忆成就"></div>
+
+              <!-- 底部淡粉像素云海波浪 -->
+              <svg class="award-clouds-svg" viewBox="0 0 400 46" preserveAspectRatio="none" fill="none" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill="#f8d8e6" d="M0 30h36v-8h28v-6h48v6h24v8h36v-10h44v-6h36v6h26v10h42v-8h34v-6h46v30H0z"/>
+                <path fill="#fcebf2" d="M0 36h56v-6h44v6h56v-8h62v8h58v-6h56v6h68v10H0z"/>
+              </svg>
+            </div>
+
+            <!-- 写给 2027 的一封信（本地私密手账信纸，存入 localStorage，绝不上传） -->
+            <div class="letter-sheet" id="letter-sheet">
+              <div class="letter-sheet-head">
+                <span>✉ 写给 2027 年的我们（仅存本机浏览器）</span>
+                <span class="metric-sub" id="letter-saved-hint">可随时写下并封存</span>
+              </div>
+              <textarea class="letter-textarea" id="letter-textarea" placeholder="写一句给明年的李昊淼和胡佳乐的话吧…"></textarea>
+              <div class="letter-foot">
+                <span class="share-note">内容仅保存在当前设备 localStorage，不会上传至任何服务器。</span>
+                <button class="btn-primary" id="btn-save-letter" type="button" style="min-height:38px;padding:8px 16px;">封存这封信 ♥</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="s9-actions-col">
+            <button class="btn-primary" id="btn-save-poster" type="button">
+              <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#download"></use></svg>
+              保存 1080×1620 年度纪念海报
+            </button>
+            <button class="btn-secondary" id="btn-toggle-letter" type="button">
+              <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#mail"></use></svg>
+              写给下一年的信
+            </button>
+            <button class="btn-secondary" id="btn-export-summary" type="button">
+              <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#share"></use></svg>
+              导出年度统计包（含隐私确认）
+            </button>
+            <button class="btn-secondary" id="btn-back-import" type="button">
+              <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#upload"></use></svg>
+              重新导入聊天记录
+            </button>
+            <button class="btn-secondary btn-mint-accent" id="btn-celebrate" type="button">
+              <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#sprout"></use></svg>
+              点亮结尾像素爱心汇聚
+            </button>
+            <div class="s9-mini-links">
+              <a href="./christmas.html">🎄 粉钻圣诞树 ↗</a>
+              <a href="./newyear.html">🎆 2027 跨年烟花 ↗</a>
+            </div>
+            <p class="share-note">所有图表与海报均在本地实时渲染，零聊天原文上传，放心珍藏。</p>
+          </div>
         </div>
       </article>
     </section>
   </main>
 
-  <!-- 底部悬浮 Liquid Glass 翻页控台 -->
-  <nav class="pager-dock" aria-label="报告翻页控制"><div class="pager-inner">
-    <div class="page-position"><span class="page-count" id="page-count" role="status" aria-live="polite" aria-atomic="true">01 / 09</span><span class="page-caption" id="page-caption">序章 · 我们的这一年</span></div>
-    <div class="page-dots" id="page-dots" role="group" aria-label="选择章节"></div>
-    <div class="pager-arrows"><span class="pager-hint">← → 翻页</span><button class="pager-btn" id="btn-prev" type="button" aria-label="上一章">←</button><button class="pager-btn" id="btn-next" type="button" aria-label="下一章">→</button></div>
-  </div></nav>
+  <!-- 统一底部导航栏 -->
+  <nav class="pager-dock" aria-label="报告翻页控制">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <div class="pager-inner">
+      <div class="page-position">
+        <span class="page-count" id="page-count" role="status" aria-live="polite" aria-atomic="true">01 <small>/ 09</small></span>
+        <button class="chapter-menu-btn" id="btn-chapter-menu" type="button" aria-expanded="false" aria-controls="chapter-popover">
+          <span id="page-caption">序章 · 我们的这一年</span>
+          <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#chevron-down"></use></svg>
+        </button>
+      </div>
+
+      <!-- 章节快捷跳转浮层 -->
+      <div class="chapter-popover" id="chapter-popover" role="menu" aria-label="章节快速跳转"></div>
+
+      <!-- 桌面累积式圆点进度条 -->
+      <div class="page-dots" id="page-dots" role="group" aria-label="选择章节"></div>
+
+      <!-- 移动端原生章节选择器 -->
+      <label class="chapter-select-wrap">
+        <span class="sr-only">跳转章节</span>
+        <select class="chapter-select" id="chapter-select" aria-label="跳转章节"></select>
+      </label>
+
+      <div class="pager-arrows">
+        <button class="pager-btn" id="btn-prev" type="button" aria-label="上一章">
+          <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#arrow-left"></use></svg>
+        </button>
+        <button class="pager-btn is-next" id="btn-next" type="button" aria-label="下一章">
+          <svg class="ui-icon" aria-hidden="true"><use href="./assets/yearbook-icons.svg#arrow-right"></use></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
 
   <script>
     (function () {
@@ -315,6 +768,10 @@
       var btnSavePoster = document.getElementById("btn-save-poster");
       var btnExportSummary = document.getElementById("btn-export-summary");
       var btnBackImport = document.getElementById("btn-back-import");
+      var btnAutoplay = document.getElementById("btn-autoplay");
+      var btnChapterMenu = document.getElementById("btn-chapter-menu");
+      var chapterPopover = document.getElementById("chapter-popover");
+      var chapterSelect = document.getElementById("chapter-select");
       var dropZone = document.getElementById("drop-zone");
       var fileInput = document.getElementById("file-input");
       var inpHerName = document.getElementById("inp-her-name");
@@ -330,6 +787,16 @@
       var currentSlide = 0;
       var currentReport = null;
       var toastTimer = null;
+      var autoplayTimer = null;
+      var isAutoplaying = false;
+      var pendingPrivacyAction = null;
+
+      var prefersReducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (window.matchMedia) {
+        var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var onMq = function (e) { prefersReducedMotion = !!e.matches; };
+        if (mq.addEventListener) mq.addEventListener("change", onMq);
+      }
 
       function showToast(msg, ms) {
         if (!toastEl) return;
@@ -347,7 +814,7 @@
         return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
 
-      /* ---------------- 1. 内置真实聚合统计数据（基于 256,741 条真实聊天本地计算，绝不含任何原文！） ---------------- */
+      /* ---------------- 1. 内置真实聚合统计数据（基于 256,741 条真实聊天本地计算，绝不含任何原文） ---------------- */
       var EMBEDDED_REPORTS = {
         "2026": {
           schema: "love-miao-le-report-v1",
@@ -488,7 +955,7 @@
         }
       };
 
-      var EXTRA_STATS = {"2025":{"media":{"text":67524,"image":5063,"sticker":6387,"voice":3447,"video":721,"call":164,"other":4395},"weekdays":[13374,12580,12110,14460,11823,11869,11485],"firstOfDay":{"her":142,"my":221},"earliestMorning":{"time":"05:00","date":"2025-08-31","who":"李昊淼"},"specialDates":[{"label":"元旦跨年","date":"2025-01-01","count":1099},{"label":"情人节","date":"2025-02-14","count":216},{"label":"相爱一周年","date":"2025-03-04","count":354},{"label":"520 告白日","date":"2025-05-20","count":462},{"label":"七夕节","date":"2025-08-29","count":29},{"label":"圣诞节","date":"2025-12-25","count":297}],"dailyCounts":[1099,269,99,58,22,9,299,790,290,184,218,149,180,82,131,57,39,80,55,62,88,84,161,232,181,76,150,54,192,168,129,78,87,149,158,212,232,91,11,6,2,124,500,253,216,298,162,64,102,107,245,38,167,373,284,305,299,267,464,453,337,617,354,319,313,217,373,251,701,503,27,167,45,4,664,283,275,273,184,398,273,324,518,219,457,374,365,181,198,192,395,462,164,516,429,378,463,184,535,286,628,204,469,330,369,328,292,145,291,374,292,383,396,376,294,117,266,138,140,231,23,6,15,36,492,266,473,459,381,292,257,486,324,291,385,133,189,490,477,462,296,312,203,214,344,122,181,571,106,35,4,46,383,492,261,150,302,403,489,214,377,150,186,306,206,928,506,136,220,342,138,202,255,162,185,153,253,353,362,87,129,88,161,123,4,281,3,23,94,4,154,14,182,9,51,1,11,25,4,31,31,9,319,189,48,139,106,97,37,49,20,10,5,21,9,12,17,3,1,35,3,0,2,9,4,10,11,92,1,20,6,14,1,51,25,6,17,56,2,6,29,190,478,224,255,319,227,426,246,366,272,236,280,180,467,435,370,335,447,683,215,202,253,312,186,105,472,293,661,221,232,251,132,19,41,129,20,34,13,34,124,273,100,152,340,504,355,461,293,417,343,374,354,517,200,474,387,537,369,225,398,252,516,304,274,756,268,284,350,728,392,177,468,208,220,200,172,234,250,262,541,179,102,388,460,491,367,213,338,293,267,228,663,191,246,347,406,247,234,151,329,459,384,245,272,258,346,214,255,274,362,248,191,299,205,220,306,221,297,530,393,428,230,203,206]},"2026":{"media":{"text":68165,"image":4946,"sticker":5847,"voice":4538,"video":621,"call":242,"other":4577},"weekdays":[12816,12189,13541,11612,12865,12040,13873],"firstOfDay":{"her":117,"my":232},"earliestMorning":{"time":"05:09","date":"2026-03-14","who":"胡佳乐"},"specialDates":[{"label":"元旦跨年","date":"2026-01-01","count":217},{"label":"情人节","date":"2026-02-14","count":480},{"label":"相爱周年纪念日","date":"2026-03-04","count":649},{"label":"520 告白日","date":"2026-05-20","count":217},{"label":"七夕节","date":"2026-08-19","count":28},{"label":"国庆节","date":"2026-10-01","count":87}],"dailyCounts":[217,312,500,311,115,16,0,293,124,12,23,16,40,27,24,10,28,137,13,23,11,5,5,0,256,310,476,333,556,359,60,177,58,7,21,10,190,755,228,112,391,437,305,274,480,265,463,368,273,227,476,344,278,158,332,1,19,17,29,240,530,379,649,565,413,479,429,495,468,446,427,579,426,405,579,391,397,553,410,388,445,552,333,28,30,26,4,116,344,364,246,316,233,356,216,292,975,369,416,330,190,337,484,384,379,310,397,148,290,226,200,554,434,283,457,400,320,574,163,12,29,7,0,2,219,663,517,881,425,559,470,498,507,527,1010,1094,565,178,843,217,575,478,324,268,383,491,414,253,526,561,629,577,426,294,386,259,363,324,338,426,206,351,234,210,438,275,98,393,293,278,119,224,172,145,173,169,82,146,4,13,150,141,62,100,65,50,14,93,14,161,210,72,35,57,42,19,13,11,16,27,8,21,111,125,210,59,69,77,75,114,95,14,204,6,38,3,122,160,161,291,243,33,72,8,29,85,5,11,50,137,28,298,109,168,36,19,1,64,50,20,72,54,13,8,8,14,1,337,401,344,246,387,353,151,362,290,396,287,241,148,203,366,146,218,230,103,297,14,582,16,43,16,15,87,144,178,220,365,322,197,255,261,432,285,207,123,266,350,465,337,354,342,489,654,735,324,791,611,406,364,186,244,145,255,218,224,252,283,289,336,216,609,235,333,459,125,246,236,209,394,223,234,215,236,217,588,89,324,137,380,199,98,310,212,349,379,304,47,338,175,745,383,106,146,74,271,289,185,131,135,140,59]},"all":{"media":{"text":197129,"image":13230,"sticker":18995,"voice":11717,"video":1723,"call":516,"other":13431},"weekdays":[37490,36201,39695,37057,35836,34288,36174],"firstOfDay":{"her":340,"my":560},"earliestMorning":{"time":"05:00","date":"2025-08-31","who":"李昊淼"},"specialDates":[{"label":"加上微信第一天","date":"2024-06-26","count":294},{"label":"历史巅峰热聊日","date":"2024-09-03","count":1420},{"label":"2025 跨年元旦","date":"2025-01-01","count":1099},{"label":"相爱一周年","date":"2025-03-04","count":354},{"label":"相爱两周年","date":"2026-03-04","count":649},{"label":"2026 巅峰热聊日","date":"2026-05-16","count":1094}],"dailyCounts":[217,312,500,311,115,16,0,293,124,12,23,16,40,27,24,10,28,137,13,23,11,5,5,0,256,310,476,333,556,359,60,177,58,7,21,10,190,755,228,112,391,437,305,274,480,265,463,368,273,227,476,344,278,158,332,1,19,17,29,240,530,379,649,565,413,479,429,495,468,446,427,579,426,405,579,391,397,553,410,388,445,552,333,28,30,26,4,116,344,364,246,316,233,356,216,292,975,369,416,330,190,337,484,384,379,310,397,148,290,226,200,554,434,283,457,400,320,574,163,12,29,7,0,2,219,663,517,881,425,559,470,498,507,527,1010,1094,565,178,843,217,575,478,324,268,383,491,414,253,526,561,629,577,426,294,386,259,363,324,338,426,206,351,234,210,438,275,98,393,293,278,119,224,172,145,173,169,82,146,4,13,150,141,62,100,65,50,14,93,14,161,210,72,35,57,42,19,13,11,16,27,8,21,111,125,210,59,69,77,75,114,95,14,204,6,38,3,122,160,161,291,243,33,72,8,29,85,5,11,50,137,28,298,109,168,36,19,1,64,50,20,72,54,13,8,8,14,1,337,401,344,246,387,353,151,362,290,396,287,241,148,203,366,146,218,230,103,297,14,582,16,43,16,15,87,144,178,220,365,322,197,255,261,432,285,207,123,266,350,465,337,354,342,489,654,735,324,791,611,406,364,186,244,145,255,218,224,252,283,289,336,216,609,235,333,459,125,246,236,209,394,223,234,215,236,217,588,89,324,137,380,199,98,310,212,349,379,304,47,338,175,745,383,106,146,74,271,289,185,131,135,140,59]}};
+      var EXTRA_STATS = {"2025":{"media":{"text":67524,"image":5063,"sticker":6425,"voice":3447,"video":721,"call":164,"other":4357},"weekdays":[13374,12580,12110,14460,11823,11869,11485],"firstOfDay":{"her":142,"my":221},"earliestMorning":{"time":"05:00","date":"2025-08-31","who":"李昊淼"},"specialDates":[{"label":"元旦跨年","date":"2025-01-01","count":1099},{"label":"情人节","date":"2025-02-14","count":216},{"label":"相爱一周年","date":"2025-03-04","count":354},{"label":"520 告白日","date":"2025-05-20","count":462},{"label":"七夕节","date":"2025-08-29","count":29},{"label":"圣诞节","date":"2025-12-25","count":297}],"dailyCounts":[1099,269,99,58,22,9,299,790,290,184,218,149,180,82,131,57,39,80,55,62,88,84,161,232,181,76,150,54,192,168,129,78,87,149,158,212,232,91,11,6,2,124,500,253,216,298,162,64,102,107,245,38,167,373,284,305,299,267,464,453,337,617,354,319,313,217,373,251,701,503,27,167,45,4,664,283,275,273,184,398,273,324,518,219,457,374,365,181,198,192,395,462,164,516,429,378,463,184,535,286,628,204,469,330,369,328,292,145,291,374,292,383,396,376,294,117,266,138,140,231,23,6,15,36,492,266,473,459,381,292,257,486,324,291,385,133,189,490,477,462,296,312,203,214,344,122,181,571,106,35,4,46,383,492,261,150,302,403,489,214,377,150,186,306,206,928,506,136,220,342,138,202,255,162,185,153,253,353,362,87,129,88,161,123,4,281,3,23,94,4,154,14,182,9,51,1,11,25,4,31,31,9,319,189,48,139,106,97,37,49,20,10,5,21,9,12,17,3,1,35,3,0,2,9,4,10,11,92,1,20,6,14,1,51,25,6,17,56,2,6,29,190,478,224,255,319,227,426,246,366,272,236,280,180,467,435,370,335,447,683,215,202,253,312,186,105,472,293,661,221,232,251,132,19,41,129,20,34,13,34,124,273,100,152,340,504,355,461,293,417,343,374,354,517,200,474,387,537,369,225,398,252,516,304,274,756,268,284,350,728,392,177,468,208,220,200,172,234,250,262,541,179,102,388,460,491,367,213,338,293,267,228,663,191,246,347,406,247,234,151,329,459,384,245,272,258,346,214,255,274,362,248,191,299,205,220,306,221,297,530,393,428,230,203,206],"sweetestDay":{"date":"2025-01-01","sweetCount":118,"totalCount":1099},"streakRange":{"days":221,"start":"2025-01-01","end":"2025-08-09"},"nicknames":[{"name":"宝宝","total":1697,"her":46,"my":1651},{"name":"老婆","total":1644,"her":51,"my":1593},{"name":"哥哥","total":978,"her":969,"my":9},{"name":"老公","total":275,"her":152,"my":123},{"name":"宝贝","total":48,"her":3,"my":45},{"name":"猪猪/小猪","total":21,"her":2,"my":19}],"seasons":[{"key":"spring","label":"春","monthsLabel":"3–5 月","msgs":28059,"chars":110726,"activeDays":92,"peakDate":"2025-03-10","peakCount":701},{"key":"summer","label":"夏","monthsLabel":"6–8 月","msgs":11829,"chars":45064,"activeDays":91,"peakDate":"2025-06-15","peakCount":928},{"key":"autumn","label":"秋","monthsLabel":"9–11 月","msgs":27826,"chars":119332,"activeDays":91,"peakDate":"2025-11-02","peakCount":756},{"key":"winter","label":"冬","monthsLabel":"12–2 月","msgs":19987,"chars":87925,"activeDays":90,"peakDate":"2025-01-01","peakCount":1099}],"timeline":[{"date":"2025-01-01","tag":"新年第一聊","title":"2025 年的第一句问候","metric":"1099 条消息"},{"date":"2025-01-01","tag":"年度巅峰日","title":"全年最舍不得停下来的一天","metric":"1099 条刷屏"},{"date":"2025-03-04","tag":"周年纪念","title":"相爱一周年纪念日","metric":"354 条热聊"},{"date":"2025-08-09","tag":"心动连击","title":"连续聊天 221 天达成","metric":"01-01 → 08-09"},{"date":"2025-12-31","tag":"最新存档","title":"故事仍在继续写下去","metric":"206 条消息"}],"emotion":{"laugh":4060,"love":2261,"goodnight":201,"totalText":62924}},"2026":{"media":{"text":68165,"image":4946,"sticker":5875,"voice":4538,"video":621,"call":242,"other":4549},"weekdays":[12816,12189,13541,11612,12865,12040,13873],"firstOfDay":{"her":117,"my":232},"earliestMorning":{"time":"05:09","date":"2026-03-14","who":"胡佳乐"},"specialDates":[{"label":"元旦跨年","date":"2026-01-01","count":217},{"label":"情人节","date":"2026-02-14","count":480},{"label":"相爱周年纪念日","date":"2026-03-04","count":649},{"label":"520 告白日","date":"2026-05-20","count":217},{"label":"七夕节","date":"2026-08-19","count":28},{"label":"国庆节","date":"2026-10-01","count":87}],"dailyCounts":[217,312,500,311,115,16,0,293,124,12,23,16,40,27,24,10,28,137,13,23,11,5,5,0,256,310,476,333,556,359,60,177,58,7,21,10,190,755,228,112,391,437,305,274,480,265,463,368,273,227,476,344,278,158,332,1,19,17,29,240,530,379,649,565,413,479,429,495,468,446,427,579,426,405,579,391,397,553,410,388,445,552,333,28,30,26,4,116,344,364,246,316,233,356,216,292,975,369,416,330,190,337,484,384,379,310,397,148,290,226,200,554,434,283,457,400,320,574,163,12,29,7,0,2,219,663,517,881,425,559,470,498,507,527,1010,1094,565,178,843,217,575,478,324,268,383,491,414,253,526,561,629,577,426,294,386,259,363,324,338,426,206,351,234,210,438,275,98,393,293,278,119,224,172,145,173,169,82,146,4,13,150,141,62,100,65,50,14,93,14,161,210,72,35,57,42,19,13,11,16,27,8,21,111,125,210,59,69,77,75,114,95,14,204,6,38,3,122,160,161,291,243,33,72,8,29,85,5,11,50,137,28,298,109,168,36,19,1,64,50,20,72,54,13,8,8,14,1,337,401,344,246,387,353,151,362,290,396,287,241,148,203,366,146,218,230,103,297,14,582,16,43,16,15,87,144,178,220,365,322,197,255,261,432,285,207,123,266,350,465,337,354,342,489,654,735,324,791,611,406,364,186,244,145,255,218,224,252,283,289,336,216,609,235,333,459,125,246,236,209,394,223,234,215,236,217,588,89,324,137,380,199,98,310,212,349,379,304,47,338,175,745,383,106,146,74,271,289,185,131,135,140,59],"sweetestDay":{"date":"2026-06-01","sweetCount":63,"totalCount":577},"streakRange":{"days":229,"start":"2026-05-04","end":"2026-12-18"},"nicknames":[{"name":"哥哥","total":780,"her":767,"my":13},{"name":"老婆","total":533,"her":30,"my":503},{"name":"老公","total":367,"her":153,"my":214},{"name":"宝宝","total":212,"her":7,"my":205},{"name":"宝贝","total":36,"her":0,"my":36},{"name":"姐姐","total":12,"her":9,"my":3}],"seasons":[{"key":"spring","label":"春","monthsLabel":"3–5 月","msgs":36294,"chars":165452,"activeDays":91,"peakDate":"2026-05-16","peakCount":1094},{"key":"summer","label":"夏","monthsLabel":"6–8 月","msgs":12336,"chars":51501,"activeDays":92,"peakDate":"2026-06-01","peakCount":577},{"key":"autumn","label":"秋","monthsLabel":"9–11 月","msgs":24743,"chars":111336,"activeDays":91,"peakDate":"2026-10-24","peakCount":791},{"key":"winter","label":"冬","monthsLabel":"12–2 月","msgs":15563,"chars":72695,"activeDays":75,"peakDate":"2026-02-07","peakCount":755}],"timeline":[{"date":"2026-01-01","tag":"新年第一聊","title":"2026 年的第一句问候","metric":"217 条消息"},{"date":"2026-03-04","tag":"周年纪念","title":"相爱两周年纪念日","metric":"649 条热聊"},{"date":"2026-05-16","tag":"年度巅峰日","title":"全年最舍不得停下来的一天","metric":"1094 条刷屏"},{"date":"2026-06-01","tag":"最甜的一天","title":"甜度词汇爆表的心动日","metric":"63 次爱意表达"},{"date":"2026-12-18","tag":"心动连击","title":"连续聊天 229 天达成","metric":"05-04 → 12-18"},{"date":"2026-12-18","tag":"最新存档","title":"故事仍在继续写下去","metric":"59 条消息"}],"emotion":{"laugh":2919,"love":1009,"goodnight":239,"totalText":64106}},"all":{"media":{"text":197129,"image":13230,"sticker":19069,"voice":11717,"video":1723,"call":516,"other":13357},"weekdays":[37490,36201,39695,37057,35836,34288,36174],"firstOfDay":{"her":340,"my":560},"earliestMorning":{"time":"05:00","date":"2025-08-31","who":"李昊淼"},"specialDates":[{"label":"加上微信第一天","date":"2024-06-26","count":294},{"label":"历史巅峰热聊日","date":"2024-09-03","count":1420},{"label":"2025 跨年元旦","date":"2025-01-01","count":1099},{"label":"相爱一周年","date":"2025-03-04","count":354},{"label":"相爱两周年","date":"2026-03-04","count":649},{"label":"2026 巅峰热聊日","date":"2026-05-16","count":1094}],"dailyCounts":[217,312,500,311,115,16,0,293,124,12,23,16,40,27,24,10,28,137,13,23,11,5,5,0,256,310,476,333,556,359,60,177,58,7,21,10,190,755,228,112,391,437,305,274,480,265,463,368,273,227,476,344,278,158,332,1,19,17,29,240,530,379,649,565,413,479,429,495,468,446,427,579,426,405,579,391,397,553,410,388,445,552,333,28,30,26,4,116,344,364,246,316,233,356,216,292,975,369,416,330,190,337,484,384,379,310,397,148,290,226,200,554,434,283,457,400,320,574,163,12,29,7,0,2,219,663,517,881,425,559,470,498,507,527,1010,1094,565,178,843,217,575,478,324,268,383,491,414,253,526,561,629,577,426,294,386,259,363,324,338,426,206,351,234,210,438,275,98,393,293,278,119,224,172,145,173,169,82,146,4,13,150,141,62,100,65,50,14,93,14,161,210,72,35,57,42,19,13,11,16,27,8,21,111,125,210,59,69,77,75,114,95,14,204,6,38,3,122,160,161,291,243,33,72,8,29,85,5,11,50,137,28,298,109,168,36,19,1,64,50,20,72,54,13,8,8,14,1,337,401,344,246,387,353,151,362,290,396,287,241,148,203,366,146,218,230,103,297,14,582,16,43,16,15,87,144,178,220,365,322,197,255,261,432,285,207,123,266,350,465,337,354,342,489,654,735,324,791,611,406,364,186,244,145,255,218,224,252,283,289,336,216,609,235,333,459,125,246,236,209,394,223,234,215,236,217,588,89,324,137,380,199,98,310,212,349,379,304,47,338,175,745,383,106,146,74,271,289,185,131,135,140,59],"sweetestDay":{"date":"2024-09-03","sweetCount":152,"totalCount":1420},"streakRange":{"days":410,"start":"2024-06-26","end":"2025-08-09"},"nicknames":[{"name":"宝宝","total":5783,"her":137,"my":5646},{"name":"老婆","total":3993,"her":125,"my":3868},{"name":"哥哥","total":3306,"her":3250,"my":56},{"name":"老公","total":1345,"her":966,"my":379},{"name":"宝贝","total":251,"her":3,"my":248},{"name":"姐姐","total":50,"her":28,"my":22}],"seasons":[{"key":"spring","label":"春","monthsLabel":"3–5 月","msgs":64353,"chars":276178,"activeDays":183,"peakDate":"2026-05-16","peakCount":1094},{"key":"summer","label":"夏","monthsLabel":"6–8 月","msgs":50276,"chars":205062,"activeDays":250,"peakDate":"2024-08-23","peakCount":943},{"key":"autumn","label":"秋","monthsLabel":"9–11 月","msgs":93692,"chars":370703,"activeDays":273,"peakDate":"2024-09-03","peakCount":1420},{"key":"winter","label":"冬","monthsLabel":"12–2 月","msgs":48420,"chars":207808,"activeDays":196,"peakDate":"2024-12-17","peakCount":1114}],"timeline":[{"date":"2024-06-26","tag":"故事起点","title":"加上微信的第一天","metric":"294 条消息"},{"date":"2024-09-03","tag":"年度巅峰日","title":"全年最舍不得停下来的一天","metric":"1420 条刷屏"},{"date":"2025-08-09","tag":"心动连击","title":"连续聊天 410 天达成","metric":"06-26 → 08-09"},{"date":"2026-03-04","tag":"周年纪念","title":"相爱两周年纪念日","metric":"649 条热聊"},{"date":"2026-12-18","tag":"最新存档","title":"故事仍在继续写下去","metric":"59 条消息"}],"emotion":{"laugh":12357,"love":5862,"goodnight":684,"totalText":181991}}};
 
       function buildDemoReport(periodKey) {
         var key = periodKey || "2026";
@@ -497,7 +964,7 @@
         return Object.assign({}, base, ext, { periodKey: key });
       }
 
-      /* ---------------- 2. 超大文件流式统计聚合器（O(1) 内存，支持几十万条） ---------------- */
+      /* ---------------- 2. 超大文件流式统计聚合器（保留并增强：同步计算四季/最甜日/昵称/时间轴） ---------------- */
       var SWEET_DEFS = [
         { key: "晚安", re: /晚安|安安|好梦/ },
         { key: "爱你", re: /爱你|喜欢你|最爱|爱死/ },
@@ -506,6 +973,15 @@
         { key: "哈哈", re: /哈哈|嘻嘻|笑死/ },
         { key: "吃什么", re: /吃什么|吃啥|奶茶|火锅|烤肉|宵夜/ }
       ];
+      var NICK_DEFS = [
+        { name: "宝宝", re: /宝宝/g },
+        { name: "老婆", re: /老婆/g },
+        { name: "哥哥", re: /哥哥/g },
+        { name: "老公", re: /老公/g },
+        { name: "宝贝", re: /宝贝/g },
+        { name: "乖乖", re: /乖乖/g }
+      ];
+      var SWEET_DAY_RE = /爱你|我爱你|喜欢你|最爱|想你|宝宝|宝贝|老婆|老公|晚安|抱抱|亲亲|开心/g;
 
       var STOP_WORDS = {
         "我们":1,"你们":1,"他们":1,"这个":1,"那个":1,"什么":1,"怎么":1,"没有":1,"不是":1,"可以":1,
@@ -528,7 +1004,10 @@
           herChars: 0,
           myChars: 0,
           dayCounts: Object.create(null),
+          daySweet: Object.create(null),
+          firstSeen: Object.create(null),
           months: [0,0,0,0,0,0,0,0,0,0,0,0],
+          weekdays: [0,0,0,0,0,0,0],
           hours: new Array(24).fill(0),
           nightMsgs: 0,
           latestNightScore: -1,
@@ -538,10 +1017,11 @@
           lastMsgTs: 0,
           lastMsgSide: "",
           sweet: SWEET_DEFS.map(function (d) { return { key: d.key, her: 0, my: 0 }; }),
+          nicknames: NICK_DEFS.map(function (d) { return { name: d.name, total: 0, her: 0, my: 0 }; }),
           wordFreq: Object.create(null),
           wordKeysCount: 0,
           pets: { xueqiu: 0, roujuan: 0, mimi: 0 },
-          // 记录全部消息的简单备份计数，若选定年份为空则提示切换“全部年份”
+          emotion: { laugh: 0, love: 0, goodnight: 0, totalText: 0 },
           seenAnyYear: 0
         };
       }
@@ -549,7 +1029,6 @@
       function cleanMessageText(raw) {
         var s = String(raw || "").trim();
         if (!s) return "";
-        // 过滤微信系统占位符与 XML 卡片噪声
         if (/^<(msg|appmsg|voipmsg|sysmsg)/i.test(s)) return "";
         if (/^\[(图片|动画表情|表情|语音|视频|文件|位置|通话|撤回)\]$/.test(s)) return "";
         return s.replace(/\[[^\]]{1,8}\]/g, "").trim();
@@ -568,13 +1047,8 @@
         acc.totalChars += len;
 
         var who = side === "my" ? "my" : "her";
-        if (who === "her") {
-          acc.herMsgs++;
-          acc.herChars += len;
-        } else {
-          acc.myMsgs++;
-          acc.myChars += len;
-        }
+        if (who === "her") { acc.herMsgs++; acc.herChars += len; }
+        else { acc.myMsgs++; acc.myChars += len; }
 
         var mm = d.getMonth();
         var dd = d.getDate();
@@ -584,10 +1058,15 @@
 
         acc.dayCounts[dayKey] = (acc.dayCounts[dayKey] || 0) + 1;
         acc.months[mm]++;
+        acc.weekdays[d.getDay()]++;
         acc.hours[hh]++;
 
-        // 熬夜统计（00:00 ~ 05:00）
-        if (hh < 5) {
+        if (hh >= 5) {
+          var fsScore = hh * 60 + mi;
+          if (!acc.firstSeen[dayKey] || fsScore < acc.firstSeen[dayKey].score) {
+            acc.firstSeen[dayKey] = { score: fsScore, side: who };
+          }
+        } else {
           acc.nightMsgs++;
           var score = hh * 60 + mi;
           if (score > acc.latestNightScore) {
@@ -600,48 +1079,53 @@
           }
         }
 
-        // 双人回复间隔统计（双方切换且在 30 分钟以内）
         if (acc.lastMsgTs > 0 && acc.lastMsgSide && acc.lastMsgSide !== who) {
           var diffSec = Math.round((tsMs - acc.lastMsgTs) / 1000);
           if (diffSec >= 0 && diffSec <= 1800) {
             if (diffSec <= 60) acc.fastReplies++;
-            if (acc.replyDiffs.length < 4000) {
-              acc.replyDiffs.push(diffSec);
-            } else if (Math.random() < 0.05) {
-              acc.replyDiffs[Math.floor(Math.random() * 4000)] = diffSec;
-            }
+            if (acc.replyDiffs.length < 4000) acc.replyDiffs.push(diffSec);
+            else if (Math.random() < 0.05) acc.replyDiffs[Math.floor(Math.random() * 4000)] = diffSec;
           }
         }
         acc.lastMsgTs = tsMs;
         acc.lastMsgSide = who;
 
         if (!text) return;
+        acc.emotion.totalText++;
+        if (/哈哈|嘻嘻|嘿嘿|笑死|搞笑/.test(text)) acc.emotion.laugh++;
+        if (/爱你|喜欢你|最爱|想你|好想|抱抱|亲亲/.test(text)) acc.emotion.love++;
+        if (/晚安|安安|好梦|早点睡/.test(text)) acc.emotion.goodnight++;
 
-        // 甜度关键词统计
+        var sm = text.match(SWEET_DAY_RE);
+        if (sm && sm.length) acc.daySweet[dayKey] = (acc.daySweet[dayKey] || 0) + sm.length;
+
         for (var k = 0; k < SWEET_DEFS.length; k++) {
           if (SWEET_DEFS[k].re.test(text)) {
             if (who === "her") acc.sweet[k].her++;
             else acc.sweet[k].my++;
           }
         }
+        for (var ni = 0; ni < NICK_DEFS.length; ni++) {
+          var nm = text.match(NICK_DEFS[ni].re);
+          if (nm && nm.length) {
+            acc.nicknames[ni].total += nm.length;
+            if (who === "her") acc.nicknames[ni].her += nm.length;
+            else acc.nicknames[ni].my += nm.length;
+          }
+        }
 
-        // 五口之家萌宠统计
         if (/雪球|布偶/.test(text)) acc.pets.xueqiu++;
         if (/肉卷|泰迪|小狗/.test(text)) acc.pets.roujuan++;
         if (/咪咪|狸花/.test(text)) acc.pets.mimi++;
 
-        // 轻量中文 2~3 字高频词采样（控表上限避免超大文件内存膨胀）
         if (len >= 2 && len <= 120) {
           var segs = text.match(/[\u4e00-\u9fa5]{2,8}/g);
           if (segs) {
             for (var si = 0; si < segs.length; si++) {
               var seg = segs[si];
-              if (seg.length <= 4) {
-                addWord(acc, seg);
-              } else {
-                for (var p = 0; p < seg.length - 1 && p < 6; p += 2) {
-                  addWord(acc, seg.slice(p, p + 2));
-                }
+              if (seg.length <= 4) addWord(acc, seg);
+              else {
+                for (var p = 0; p < seg.length - 1 && p < 6; p += 2) addWord(acc, seg.slice(p, p + 2));
               }
             }
           }
@@ -650,18 +1134,15 @@
 
       function addWord(acc, w) {
         if (!w || w.length < 2 || STOP_WORDS[w]) return;
-        if (acc.wordFreq[w]) {
-          acc.wordFreq[w]++;
-        } else if (acc.wordKeysCount < 6000) {
-          acc.wordFreq[w] = 1;
-          acc.wordKeysCount++;
-        }
+        if (acc.wordFreq[w]) acc.wordFreq[w]++;
+        else if (acc.wordKeysCount < 6000) { acc.wordFreq[w] = 1; acc.wordKeysCount++; }
       }
 
       function finalizeReport(acc) {
         var dayKeys = Object.keys(acc.dayCounts).sort();
         var activeDays = dayKeys.length;
         var maxStreak = 0, curStreak = 0, prevDayMs = 0;
+        var bestStart = dayKeys[0] || "", bestEnd = dayKeys[0] || "", curStart = dayKeys[0] || "";
         var topDayArr = [];
 
         for (var i = 0; i < dayKeys.length; i++) {
@@ -673,11 +1154,29 @@
             curStreak++;
           } else {
             curStreak = 1;
+            curStart = dk;
           }
-          if (curStreak > maxStreak) maxStreak = curStreak;
+          if (curStreak > maxStreak) {
+            maxStreak = curStreak;
+            bestStart = curStart;
+            bestEnd = dk;
+          }
           prevDayMs = dMs;
         }
         topDayArr.sort(function (a, b) { return b.count - a.count; });
+
+        var sweetestDay = { date: dayKeys[0] || "暂无", sweetCount: 0, totalCount: 0 };
+        Object.keys(acc.daySweet).forEach(function (dk) {
+          if (acc.daySweet[dk] > sweetestDay.sweetCount) {
+            sweetestDay = { date: dk, sweetCount: acc.daySweet[dk], totalCount: acc.dayCounts[dk] || 0 };
+          }
+        });
+
+        var fHer = 0, fMy = 0;
+        Object.keys(acc.firstSeen).forEach(function (dk) {
+          if (acc.firstSeen[dk].side === "her") fHer++;
+          else fMy++;
+        });
 
         var medianReplySec = 0;
         if (acc.replyDiffs.length > 0) {
@@ -691,35 +1190,60 @@
           .sort(function (a, b) { return b.count - a.count; })
           .slice(0, 18);
 
+        var seasons = [
+          { key: "spring", label: "春", monthsLabel: "3–5 月", msgs: acc.months[2] + acc.months[3] + acc.months[4] },
+          { key: "summer", label: "夏", monthsLabel: "6–8 月", msgs: acc.months[5] + acc.months[6] + acc.months[7] },
+          { key: "autumn", label: "秋", monthsLabel: "9–11 月", msgs: acc.months[8] + acc.months[9] + acc.months[10] },
+          { key: "winter", label: "冬", monthsLabel: "12–2 月", msgs: acc.months[11] + acc.months[0] + acc.months[1] }
+        ];
+
+        var timeline = [];
+        if (dayKeys.length) {
+          timeline.push({ date: dayKeys[0], tag: "故事起点", title: "记录里的第一天", metric: (acc.dayCounts[dayKeys[0]] || 0) + " 条消息" });
+          if (topDayArr[0]) timeline.push({ date: topDayArr[0].date, tag: "热聊巅峰", title: "最舍不得停下的一天", metric: topDayArr[0].count + " 条消息" });
+          if (sweetestDay.sweetCount > 0) timeline.push({ date: sweetestDay.date, tag: "最甜一天", title: "爱意表达最多的一天", metric: sweetestDay.sweetCount + " 次爱意" });
+          timeline.push({ date: dayKeys[dayKeys.length - 1], tag: "最新存档", title: "故事仍在继续写下去", metric: (acc.dayCounts[dayKeys[dayKeys.length - 1]] || 0) + " 条消息" });
+        }
+
         return {
           schema: "love-miao-le-report-v1",
           isDemo: false,
+          periodKey: acc.targetYear,
           yearLabel: acc.targetYear === "all" ? "全部年份存档" : (acc.targetYear + " 年度"),
+          dateRange: dayKeys.length ? (dayKeys[0] + " ~ " + dayKeys[dayKeys.length - 1]) : "",
           herName: acc.herName,
           myName: acc.myName,
           totalMsgs: acc.totalMsgs,
           totalChars: acc.totalChars,
           activeDays: activeDays,
           maxStreak: maxStreak,
+          streakRange: { days: maxStreak, start: bestStart, end: bestEnd },
           herMsgs: acc.herMsgs,
           myMsgs: acc.myMsgs,
           herChars: acc.herChars,
           myChars: acc.myChars,
           fastReplies: acc.fastReplies,
           medianReplySec: medianReplySec,
+          firstOfDay: { her: fHer, my: fMy },
           peakDay: topDayArr[0] || { date: "暂无", count: 0 },
+          sweetestDay: sweetestDay,
           topDays: topDayArr.slice(0, 3),
           months: acc.months,
+          weekdays: acc.weekdays,
           hours: acc.hours,
           nightMsgs: acc.nightMsgs,
           latestNight: acc.latestNight || { time: "未熬夜", date: "作息健康", who: acc.herName },
           sweetKeywords: acc.sweet,
+          nicknames: acc.nicknames.filter(function (n) { return n.total > 0; }).sort(function (a, b) { return b.total - a.total; }),
           wordCloud: wc,
+          seasons: seasons,
+          timeline: timeline,
+          emotion: acc.emotion,
           pets: acc.pets
         };
       }
 
-      /* ---------------- 3. 多格式解析器（CSV 流式 / TXT 流式 / JSON） ---------------- */
+      /* ---------------- 3. 多格式流式解析器 ---------------- */
       function parseDateToMs(val) {
         if (typeof val === "number") return val < 1e12 ? val * 1000 : val;
         var s = String(val || "").trim();
@@ -777,16 +1301,14 @@
         return idx;
       }
 
-      // 分块流式读取器：每块 2MB，支持百兆大文件零卡顿
       async function parseFileStreaming(file, herName, myName, targetYear, onProgress) {
         var ext = (file.name || "").toLowerCase();
         var acc = createStatsAccumulator(herName, myName, targetYear);
 
-        // JSON 文件（含本页 15KB 分享统计包，或 WeFlow / PyWxDump / chatlog 导出 JSON）
         if (ext.endsWith(".json")) {
-          onProgress(20, "正在读取 JSON 聊天存档...");
+          onProgress(20, "正在读取 JSON 聊天存档…");
           var text = await file.text();
-          onProgress(60, "正在解析记录...");
+          onProgress(60, "正在解析记录…");
           var parsed = JSON.parse(text);
           if (parsed && parsed.schema === "love-miao-le-report-v1") {
             onProgress(100, "已载入精简统计包！");
@@ -805,82 +1327,242 @@
           return finalizeReport(acc);
         }
 
-        // CSV / TXT 分块流式解析（2MB/块，适合 50MB ~ 500MB 超大纯文本）
         var CHUNK_SIZE = 2 * 1024 * 1024;
-        var offset = 0;
-        var leftover = "";
-        var isCsv = ext.endsWith(".csv");
-        var csvCols = null;
-        var lineNum = 0;
-
+        var offset = 0, leftover = "", isCsv = ext.endsWith(".csv"), csvCols = null, lineNum = 0;
         while (offset < file.size) {
           var end = Math.min(file.size, offset + CHUNK_SIZE);
           var chunkText = await file.slice(offset, end).text();
           var combined = leftover + chunkText;
           var lines = combined.split(/\r?\n/);
           leftover = end < file.size ? lines.pop() : "";
-
           for (var li = 0; li < lines.length; li++) {
             var line = lines[li];
             if (!line) continue;
             lineNum++;
-
-            if (lineNum === 1 && !isCsv && line.indexOf(",") !== -1 && /time|content|sender/i.test(line)) {
-              isCsv = true;
-            }
-
+            if (lineNum === 1 && !isCsv && line.indexOf(",") !== -1 && /time|content|sender/i.test(line)) isCsv = true;
             if (isCsv) {
               var cols = parseCsvLine(line);
               if (!csvCols) {
                 csvCols = parseCsvHeaderCols(cols);
                 if (csvCols.content >= 0 || csvCols.time >= 0) continue;
-                // 若无表头，按常见 [time, sender, content] 回退
                 csvCols = { time: 0, sender: 1, content: 2, isSender: -1, type: -1 };
               }
               if (csvCols.type >= 0) {
                 var tp = String(cols[csvCols.type] || "").trim();
                 if (tp && tp !== "1" && tp !== "文本" && tp.toLowerCase() !== "text") continue;
               }
-              var tsCsv = parseDateToMs(csvCols.time >= 0 ? cols[csvCols.time] : "");
-              var sideCsv = inferSide(
-                csvCols.isSender >= 0 ? cols[csvCols.isSender] : undefined,
-                csvCols.sender >= 0 ? cols[csvCols.sender] : "",
-                herName, myName
+              feedMessage(
+                acc,
+                parseDateToMs(csvCols.time >= 0 ? cols[csvCols.time] : ""),
+                inferSide(csvCols.isSender >= 0 ? cols[csvCols.isSender] : undefined, csvCols.sender >= 0 ? cols[csvCols.sender] : "", herName, myName),
+                csvCols.content >= 0 ? cols[csvCols.content] : ""
               );
-              var bodyCsv = csvCols.content >= 0 ? cols[csvCols.content] : "";
-              feedMessage(acc, tsCsv, sideCsv, bodyCsv);
             } else {
-              // 通用 TXT 聊天格式：[2026-03-04 22:15:08] 李昊淼: 晚安 / 2026-03-04 22:15:08 胡佳乐：爱你
               var tm = line.match(/^\[?(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}[\sT]+\d{1,2}:\d{1,2}(?::\d{1,2})?)\]?\s+([^:：\t]{1,24})\s*[:：\t]\s*(.*)$/);
-              if (tm) {
-                var tsTxt = parseDateToMs(tm[1]);
-                var sideTxt = inferSide(undefined, tm[2], herName, myName);
-                feedMessage(acc, tsTxt, sideTxt, tm[3]);
-              }
+              if (tm) feedMessage(acc, parseDateToMs(tm[1]), inferSide(undefined, tm[2], herName, myName), tm[3]);
             }
           }
-
           offset = end;
-          var pct = Math.min(99, Math.round((offset / Math.max(1, file.size)) * 100));
-          onProgress(pct, "本地流式解析中 · 已读 " + fmtNum(acc.seenAnyYear) + " 条...");
-          // 让出主线程渲染进度条
+          onProgress(Math.min(99, Math.round((offset / Math.max(1, file.size)) * 100)), "本地流式解析中 · 已读 " + fmtNum(acc.seenAnyYear) + " 条…");
           await new Promise(function (r) { setTimeout(r, 0); });
         }
-
-        if (acc.totalMsgs === 0 && acc.seenAnyYear > 0 && targetYear !== "all") {
-          throw new Error("YEAR_EMPTY:" + acc.seenAnyYear);
-        }
+        if (acc.totalMsgs === 0 && acc.seenAnyYear > 0 && targetYear !== "all") throw new Error("YEAR_EMPTY:" + acc.seenAnyYear);
         onProgress(100, "解析完成！");
         return finalizeReport(acc);
       }
 
-      /* ---------------- 4. 渲染 9 页年度报告（动效数字 / 粉樱热力图 / 媒体画像 / 纪念日 / 樱花撒花） ---------------- */
-      var prefersReducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      /* ---------------- 4. 开场像素爱心拼合 + 极轻背景星光 + 结尾像素爱心粒子汇聚 ---------------- */
+      function initIntroSplash() {
+        var splash = document.getElementById("intro-splash");
+        var grid = document.getElementById("intro-heart-grid");
+        if (!splash || !grid) return;
+        if (prefersReducedMotion) {
+          splash.classList.add("is-done");
+          return;
+        }
+        var pat = [
+          "011000110",
+          "111101111",
+          "112111111",
+          "111111111",
+          "011111110",
+          "001111100",
+          "000111000",
+          "000010000"
+        ];
+        var html = "";
+        for (var r = 0; r < pat.length; r++) {
+          for (var c = 0; c < pat[r].length; c++) {
+            var ch = pat[r][c];
+            if (ch === "0") {
+              html += '<span class="intro-px is-empty"></span>';
+            } else {
+              var dx = Math.round((c - 4) * 14 + (Math.random() - 0.5) * 32);
+              var dy = Math.round((r - 3.5) * 14 + (Math.random() - 0.5) * 32);
+              var dl = (r * 28 + c * 18);
+              html += '<span class="intro-px ' + (ch === "2" ? "is-hi" : "is-fill") + '" style="--dx:' + dx + 'px;--dy:' + dy + 'px;--delay:' + dl + 'ms"></span>';
+            }
+          }
+        }
+        grid.innerHTML = html;
+        var dismiss = function () { splash.classList.add("is-done"); };
+        splash.addEventListener("click", dismiss);
+        setTimeout(dismiss, 1080);
+      }
+
+      function initStarfield() {
+        var canvas = document.getElementById("starfield-canvas");
+        if (!canvas || prefersReducedMotion || typeof canvas.getContext !== "function") return;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        var stars = [];
+        var colors = ["rgba(200,62,107,0.22)", "rgba(141,126,188,0.22)", "rgba(232,184,92,0.25)", "rgba(244,182,202,0.34)"];
+        var w = 0, h = 0;
+        function resize() {
+          var dpr = Math.min(2, window.devicePixelRatio || 1);
+          w = window.innerWidth || 1280;
+          h = window.innerHeight || 800;
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        window.addEventListener("resize", resize);
+        for (var i = 0; i < 18; i++) {
+          stars.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vy: 0.14 + Math.random() * 0.22,
+            sz: i % 3 === 0 ? 4 : 3,
+            phase: Math.random() * Math.PI * 2,
+            color: colors[i % colors.length]
+          });
+        }
+        var lastT = 0;
+        function draw(now) {
+          if (prefersReducedMotion) { ctx.clearRect(0, 0, w, h); return; }
+          if (now - lastT > 42) {
+            lastT = now;
+            ctx.clearRect(0, 0, w, h);
+            for (var i = 0; i < stars.length; i++) {
+              var s = stars[i];
+              s.y -= s.vy;
+              if (s.y < -12) { s.y = h + 12; s.x = Math.random() * w; }
+              var twinkle = 0.55 + 0.45 * Math.sin(now * 0.0018 + s.phase);
+              ctx.globalAlpha = twinkle;
+              ctx.fillStyle = s.color;
+              // 精致像素十字星
+              var x = Math.round(s.x), y = Math.round(s.y), k = s.sz;
+              ctx.fillRect(x, y - k, k, k * 3);
+              ctx.fillRect(x - k, y, k * 3, k);
+            }
+          }
+          if (typeof requestAnimationFrame === "function") requestAnimationFrame(draw);
+        }
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(draw);
+      }
+
       var confettiCanvas = document.getElementById("confetti-canvas");
-      var btnReportBgm = document.getElementById("btn-report-bgm");
-      var reportBgmEl = document.getElementById("report-bgm");
-      var btnCelebrate = document.getElementById("btn-celebrate");
       var confettiRaf = 0;
+
+      // 结尾像素爱心粒子汇聚 + 柔散仪式感动画
+      function launchSakuraConfetti() {
+        if (!confettiCanvas || prefersReducedMotion || typeof confettiCanvas.getContext !== "function") return;
+        var ctx = confettiCanvas.getContext("2d");
+        if (!ctx) return;
+        if (confettiRaf) cancelAnimationFrame(confettiRaf);
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var w = window.innerWidth || 390;
+        var h = window.innerHeight || 844;
+        confettiCanvas.width = Math.round(w * dpr);
+        confettiCanvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 生成居中像素大爱心目标点集
+        var heartPts = [];
+        var pat = [
+          "011000110",
+          "111101111",
+          "111111111",
+          "111111111",
+          "011111110",
+          "001111100",
+          "000111000",
+          "000010000"
+        ];
+        var cell = Math.min(w, h) < 500 ? 14 : 18;
+        var ox = w / 2 - (9 * cell) / 2;
+        var oy = h * 0.42 - (8 * cell) / 2;
+        var colors = ["#c83e6b", "#e87099", "#f4b6ca", "#a697cc", "#f3c969"];
+        for (var r = 0; r < pat.length; r++) {
+          for (var c = 0; c < pat[r].length; c++) {
+            if (pat[r][c] === "1") {
+              var ang = Math.random() * Math.PI * 2;
+              var dist = Math.max(w, h) * (0.35 + Math.random() * 0.3);
+              heartPts.push({
+                sx: w / 2 + Math.cos(ang) * dist,
+                sy: h * 0.45 + Math.sin(ang) * dist,
+                tx: ox + c * cell,
+                ty: oy + r * cell,
+                vx: (Math.random() - 0.5) * 2.2,
+                vy: -1.2 - Math.random() * 2.4,
+                sz: cell - 4,
+                color: colors[(r + c) % colors.length]
+              });
+            }
+          }
+        }
+        var t0 = performance.now ? performance.now() : Date.now();
+        function frame(now) {
+          var elapsed = (now || Date.now()) - t0;
+          ctx.clearRect(0, 0, w, h);
+          for (var i = 0; i < heartPts.length; i++) {
+            var p = heartPts[i];
+            var x, y, alpha = 0.9;
+            if (elapsed < 1050) {
+              var t = Math.min(1, elapsed / 1050);
+              var ease = 1 - Math.pow(1 - t, 3);
+              x = p.sx + (p.tx - p.sx) * ease;
+              y = p.sy + (p.ty - p.sy) * ease;
+              alpha = 0.25 + 0.72 * ease;
+            } else if (elapsed < 1850) {
+              var beat = 1 + Math.sin((elapsed - 1050) * 0.012) * 0.035;
+              x = w / 2 + (p.tx - w / 2) * beat;
+              y = h * 0.42 + (p.ty - h * 0.42) * beat;
+            } else {
+              var dt = (elapsed - 1850) / 16;
+              x = p.tx + p.vx * dt;
+              y = p.ty + p.vy * dt + 0.045 * dt * dt;
+              alpha = Math.max(0, 1 - (elapsed - 1850) / 1350);
+            }
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(Math.round(x), Math.round(y), p.sz, p.sz);
+          }
+          if (elapsed < 3250 && typeof requestAnimationFrame === "function") {
+            confettiRaf = requestAnimationFrame(frame);
+          } else {
+            ctx.clearRect(0, 0, w, h);
+            confettiRaf = 0;
+          }
+        }
+        if (typeof requestAnimationFrame === "function") confettiRaf = requestAnimationFrame(frame);
+      }
+
+      /* ---------------- 5. 动态计数 + 渲染 9 大章节 ---------------- */
+      var numberRaf = 0;
+      var numberSlide = null;
+
+      function settleNumberAnimation() {
+        if (numberRaf) cancelAnimationFrame(numberRaf);
+        numberRaf = 0;
+        if (!numberSlide) return;
+        var els = numberSlide.querySelectorAll("[data-count-target]");
+        for (var i = 0; i < els.length; i++) {
+          els[i].textContent = fmtNum(Number(els[i].dataset.countTarget || 0)) + (els[i].dataset.countSuffix || "");
+        }
+        numberSlide = null;
+      }
 
       function setCountEl(el, val, suffix) {
         if (!el) return;
@@ -892,23 +1574,25 @@
       }
 
       function animateSlideNumbers(slideEl) {
+        settleNumberAnimation();
         if (!slideEl || prefersReducedMotion || typeof requestAnimationFrame !== "function") return;
         var els = slideEl.querySelectorAll("[data-count-target]");
         if (!els || !els.length) return;
+        numberSlide = slideEl;
         var startTs = performance.now ? performance.now() : Date.now();
-        var duration = 680;
+        var duration = 560;
         function tick(now) {
           var t = Math.min(1, ((now || Date.now()) - startTs) / duration);
           var ease = 1 - Math.pow(1 - t, 3);
           for (var i = 0; i < els.length; i++) {
             var target = Number(els[i].dataset.countTarget || 0);
             var suf = els[i].dataset.countSuffix || "";
-            var cur = Math.round(target * ease);
-            els[i].textContent = fmtNum(cur) + suf;
+            els[i].textContent = fmtNum(Math.round(target * ease)) + suf;
           }
-          if (t < 1) requestAnimationFrame(tick);
+          if (t < 1) numberRaf = requestAnimationFrame(tick);
+          else { numberRaf = 0; numberSlide = null; }
         }
-        requestAnimationFrame(tick);
+        numberRaf = requestAnimationFrame(tick);
       }
 
       function dayIndexToDate(yearNum, dayIdx) {
@@ -929,13 +1613,11 @@
         }
         var yr = r.periodKey === "2025" ? 2025 : 2026;
         if (titleEl) {
-          titleEl.textContent = "🌸 " + (r.periodKey === "all" ? "2026 年度" : (yr + " 全年")) + "每日粉樱热力图（点按小格查看当天）";
+          titleEl.textContent = (r.periodKey === "all" ? "2026 年" : (yr + " 年")) + "聊天密度日历（点按任意方格查看当天）";
         }
         var maxV = Math.max.apply(null, arr.concat([1]));
         var peakIdx = 0;
-        for (var k = 0; k < arr.length; k++) {
-          if (arr[k] > arr[peakIdx]) peakIdx = k;
-        }
+        for (var k = 0; k < arr.length; k++) if (arr[k] > arr[peakIdx]) peakIdx = k;
         box.innerHTML = arr.map(function (v, idx) {
           var lv = 0;
           if (v > 0) {
@@ -944,204 +1626,209 @@
           }
           var dStr = dayIndexToDate(yr, idx);
           var isPeak = idx === peakIdx && v > 0;
-          return '<button type="button" class="hm-cell hm-lv' + lv + (isPeak ? ' is-selected' : '') + '" data-date="' + dStr + '" data-count="' + v + '" title="' + dStr + '：' + fmtNum(v) + '条" aria-label="' + dStr + '，' + fmtNum(v) + '条消息"></button>';
+          var colDelay = Math.min(480, Math.floor(idx / 7) * 9);
+          return '<button type="button" class="hm-cell hm-lv' + lv + (isPeak ? ' is-selected' : '') + '" style="--hm-delay:' + colDelay + 'ms" data-date="' + dStr + '" data-count="' + v + '" title="' + dStr + '：' + fmtNum(v) + '条" aria-label="' + dStr + '，' + fmtNum(v) + '条消息"></button>';
         }).join("");
-        if (readout) {
-          readout.textContent = dayIndexToDate(yr, peakIdx) + " · 峰值 " + fmtNum(arr[peakIdx]) + " 条";
-        }
+        if (readout) readout.textContent = dayIndexToDate(yr, peakIdx) + " · 峰值 " + fmtNum(arr[peakIdx]) + " 条";
       }
 
-      function launchSakuraConfetti() {
-        if (!confettiCanvas || prefersReducedMotion || typeof confettiCanvas.getContext !== "function") return;
-        var ctx = confettiCanvas.getContext("2d");
-        if (!ctx) return;
-        if (confettiRaf) cancelAnimationFrame(confettiRaf);
-        var dpr = Math.min(2, window.devicePixelRatio || 1);
-        var w = window.innerWidth || 390;
-        var h = window.innerHeight || 844;
-        confettiCanvas.width = Math.round(w * dpr);
-        confettiCanvas.height = Math.round(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var colors = ["#e97ca8", "#f6b5cb", "#b83c6c", "#f3c87d", "#d8b4e2", "#ff9ec4"];
-        var parts = [];
-        for (var i = 0; i < 64; i++) {
-          parts.push({
-            x: Math.random() * w,
-            y: -20 - Math.random() * h * 0.45,
-            vx: (Math.random() - 0.5) * 1.8,
-            vy: 2.1 + Math.random() * 2.8,
-            sz: 5 + Math.random() * 6,
-            rot: Math.random() * Math.PI * 2,
-            vr: (Math.random() - 0.5) * 0.12,
-            color: colors[i % colors.length],
-            heart: i % 5 === 0
-          });
+      // 3 只原创内联像素宠物（带独立眨眼 + 尾巴轻摆图层，暖梅子棕描边）
+      function petPixelSvg(key) {
+        if (key === "xueqiu") {
+          return '<svg class="pet-svg" viewBox="0 0 28 28" fill="none" shape-rendering="crispEdges" aria-hidden="true">'
+            + '<g class="pet-tail"><path fill="#8a5a6b" d="M21 18h4v-5h2v7h-6z"/><path fill="#cbb7d8" d="M22 18h3v-4h1v5h-4z"/></g>'
+            + '<path fill="#8a5a6b" d="M5 5h4v3h10V5h4v6h1v12H4V11h1z"/>'
+            + '<path fill="#fff9fc" d="M6 8h3v2h10V8h3v14H6z"/>'
+            + '<path fill="#cbb7d8" d="M6 8h4v5H6zm12 0h4v5h-4z"/>'
+            + '<g class="pet-eyes"><path fill="#5a3847" d="M9 14h2v2H9zm8 0h2v2h-2z"/><path fill="#ffffff" d="M9 14h1v1H9zm8 0h1v1h-1z"/></g>'
+            + '<path fill="#8a5a6b" d="M13 17h2v2h-2z"/>'
+            + '<path fill="#f3a6c2" d="M7 17h2v1H7zm12 0h2v1h-2z"/></svg>';
         }
-        var t0 = performance.now ? performance.now() : Date.now();
-        function frame(now) {
-          var elapsed = (now || Date.now()) - t0;
-          ctx.clearRect(0, 0, w, h);
-          var alive = 0;
-          for (var j = 0; j < parts.length; j++) {
-            var p = parts[j];
-            p.x += p.vx + Math.sin(elapsed * 0.003 + j) * 0.65;
-            p.y += p.vy;
-            p.rot += p.vr;
-            if (p.y < h + 24) alive++;
-            var alpha = Math.max(0, 1 - Math.max(0, elapsed - 2200) / 1100);
-            ctx.save();
-            ctx.globalAlpha = alpha * 0.88;
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rot);
-            ctx.fillStyle = p.color;
-            if (p.heart) {
-              var s = p.sz * 0.55;
-              ctx.fillRect(-s, -s, s, s);
-              ctx.fillRect(s * 0.2, -s, s, s);
-              ctx.fillRect(-s, 0, s * 2.2, s);
-              ctx.fillRect(-s * 0.4, s, s, s * 0.9);
-            } else {
-              ctx.beginPath();
-              ctx.ellipse(0, 0, p.sz, p.sz * 0.55, 0, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            ctx.restore();
-          }
-          if (alive > 0 && elapsed < 3400 && typeof requestAnimationFrame === "function") {
-            confettiRaf = requestAnimationFrame(frame);
-          } else {
-            ctx.clearRect(0, 0, w, h);
-            confettiRaf = 0;
-          }
+        if (key === "roujuan") {
+          return '<svg class="pet-svg" viewBox="0 0 28 28" fill="none" shape-rendering="crispEdges" aria-hidden="true">'
+            + '<g class="pet-tail"><path fill="#8a5a6b" d="M22 17h4v-3h1v5h-5z"/><path fill="#d8a98a" d="M22 17h3v-2h1v3h-4z"/></g>'
+            + '<path fill="#8a5a6b" d="M7 5h14v2h4v10h-2v6H5v-6H3V7h4z"/>'
+            + '<path fill="#d8a98a" d="M8 7h12v14H8z"/>'
+            + '<path fill="#c28e6d" d="M5 9h3v7H5zm15 0h3v7h-3z"/>'
+            + '<g class="pet-eyes"><path fill="#4f332c" d="M10 13h2v2h-2zm6 0h2v2h-2z"/><path fill="#ffffff" d="M10 13h1v1h-1zm6 0h1v1h-1z"/></g>'
+            + '<path fill="#5e3a32" d="M13 16h2v2h-2z"/>'
+            + '<path fill="#f29db5" d="M13 18h2v2h-2z"/></svg>';
         }
-        if (typeof requestAnimationFrame === "function") confettiRaf = requestAnimationFrame(frame);
+        return '<svg class="pet-svg" viewBox="0 0 28 28" fill="none" shape-rendering="crispEdges" aria-hidden="true">'
+          + '<g class="pet-tail"><path fill="#8a5a6b" d="M21 18h4v-6h2v8h-6z"/><path fill="#c9b8b8" d="M22 18h3v-5h1v6h-4z"/></g>'
+          + '<path fill="#8a5a6b" d="M5 5h4v3h10V5h4v6h1v12H4V11h1z"/>'
+          + '<path fill="#d3c2c0" d="M6 8h3v2h10V8h3v14H6z"/>'
+          + '<path fill="#8a5a6b" d="M11 8h2v4h-2zm4 0h2v4h-2zM6 12h3v1H6zm13 0h3v1h-3z"/>'
+          + '<g class="pet-eyes"><path fill="#5a3847" d="M9 14h2v2H9zm8 0h2v2h-2z"/><path fill="#ffffff" d="M9 14h1v1H9zm8 0h1v1h-1z"/></g>'
+          + '<path fill="#8a5a6b" d="M13 17h2v2h-2z"/>'
+          + '<path fill="#f3a6c2" d="M7 17h2v1H7zm12 0h2v1h-2z"/></svg>';
       }
 
-      function renderReport(r) {
+      function computeAchievements(r) {
+        var list = [];
+        if (r.totalChars >= 100000) list.push({ icon: "📖", title: "十万字情书家", val: (r.totalChars / 10000).toFixed(1) + "万字" });
+        if (r.activeDays >= 300) list.push({ icon: "☀️", title: "几乎全年在线", val: r.activeDays + "天" });
+        if (r.maxStreak >= 100) list.push({ icon: "🔥", title: "百日心动连击", val: r.maxStreak + "天" });
+        if (r.fastReplies >= 10000) list.push({ icon: "⚡", title: "瞬息秒回拍档", val: fmtNum(r.fastReplies) + "次" });
+        if (r.nightMsgs >= 1000) list.push({ icon: "🌙", title: "星夜陪伴官", val: fmtNum(r.nightMsgs) + "条" });
+        var med = r.media || {};
+        if ((med.sticker || 0) >= 3000) list.push({ icon: "😆", title: "斗图大师", val: fmtNum(med.sticker) + "张" });
+        var petTot = (r.pets.xueqiu || 0) + (r.pets.roujuan || 0) + (r.pets.mimi || 0);
+        if (petTot >= 500) list.push({ icon: "🐾", title: "五口之家顶流", val: fmtNum(petTot) + "次" });
+        return list.slice(0, 6);
+      }
+
+      function renderReport(r, isLocalImport) {
+        settleNumberAnimation();
         currentReport = r;
         var her = r.herName || "李昊淼";
         var my = r.myName || "胡佳乐";
         var yearBadge = r.yearLabel.indexOf("全部") !== -1 ? "2024–2026" : (String(r.yearLabel).match(/\d{4}/) || ["2026"])[0];
+
         document.getElementById("cover-her-name").textContent = her;
         document.getElementById("cover-my-name").textContent = my;
         document.getElementById("cover-year").textContent = yearBadge;
-        var artVol = document.getElementById("art-edition-vol");
-        var artSticker = document.getElementById("art-sticker");
-        if (artVol) artVol.textContent = "VOL. " + yearBadge;
-        if (artSticker) artSticker.innerHTML = "VOL. " + escapeHtml(yearBadge) + "<br>" + fmtNum(r.totalMsgs) + " MSGS ♡";
-        document.getElementById("mode-pill").textContent = r.isDemo ? "演示预览" : "真实存档";
+        document.getElementById("art-edition-vol").textContent = "VOL. " + yearBadge;
+        document.getElementById("art-sticker").innerHTML = "我们的 " + escapeHtml(yearBadge) + "<br>" + fmtNum(r.totalMsgs) + " MSGS ♡";
+        document.getElementById("mode-pill").textContent = r.isDemo ? "演示预览" : (isLocalImport ? "本地记录" : "年度回忆");
         document.getElementById("cover-state").textContent =
           (r.dateRange ? (r.dateRange + " · ") : (r.yearLabel + " · "))
           + fmtNum(r.totalMsgs) + " 条真实消息、" + (r.totalChars / 10000).toFixed(1) + " 万字（零原文上传）。";
 
-        // Slide 2
-        document.getElementById("s2-title").textContent = "每一句日常，都是我们的长诗。";
+        // Slide 2: Bento + 四季回忆
         setCountEl(document.getElementById("m-total-msgs"), r.totalMsgs, "");
         var avgDaily = r.activeDays > 0 ? Math.round(r.totalMsgs / r.activeDays) : 0;
         document.getElementById("m-avg-daily").textContent = "聊天日均 " + fmtNum(avgDaily) + " 条消息";
         setCountEl(document.getElementById("m-total-chars"), r.totalChars, "");
-        var books = (r.totalChars / 32000).toFixed(1);
-        document.getElementById("m-books-eq").textContent = "约等于 " + books + " 本《小王子》";
+        document.getElementById("m-books-eq").textContent = "约等于 " + (r.totalChars / 32000).toFixed(1) + " 本《小王子》";
         setCountEl(document.getElementById("m-active-days"), r.activeDays, " 天");
         setCountEl(document.getElementById("m-max-streak"), r.maxStreak, " 天");
+        var srEl = document.getElementById("m-streak-range");
+        if (srEl) {
+          srEl.textContent = (r.streakRange && r.streakRange.start && r.streakRange.end)
+            ? (r.streakRange.start + " → " + r.streakRange.end + " 一天未断")
+            : "一天不落的心动连击";
+        }
+        var seasonsStrip = document.getElementById("seasons-strip");
+        if (seasonsStrip) {
+          var sArr = Array.isArray(r.seasons) && r.seasons.length ? r.seasons : [
+            { key: "spring", label: "春", monthsLabel: "3–5 月", msgs: r.months[2] + r.months[3] + r.months[4] },
+            { key: "summer", label: "夏", monthsLabel: "6–8 月", msgs: r.months[5] + r.months[6] + r.months[7] },
+            { key: "autumn", label: "秋", monthsLabel: "9–11 月", msgs: r.months[8] + r.months[9] + r.months[10] },
+            { key: "winter", label: "冬", monthsLabel: "12–2 月", msgs: r.months[11] + r.months[0] + r.months[1] }
+          ];
+          var sMax = Math.max.apply(null, sArr.map(function (x) { return x.msgs || 0; }).concat([1]));
+          seasonsStrip.innerHTML = sArr.map(function (s) {
+            var isPeak = s.msgs === sMax && s.msgs > 0;
+            return '<button type="button" class="season-chip' + (isPeak ? ' is-peak' : '') + '" data-season-tip="' + escapeHtml(s.label + '季（' + s.monthsLabel + '）共聊了 ' + fmtNum(s.msgs) + ' 条消息' + (s.peakDate ? (' · 峰值 ' + s.peakDate + '（' + fmtNum(s.peakCount) + ' 条）') : '')) + '">'
+              + '<span class="season-tag s-' + s.key + '">' + s.label + '</span>'
+              + '<span class="season-info"><span class="season-title">' + s.label + '季回忆' + (isPeak ? ' ✦' : '') + '</span><span class="season-sub">' + s.monthsLabel + '</span></span>'
+              + '<span class="season-val">' + (s.msgs >= 10000 ? (s.msgs / 10000).toFixed(1) + 'w' : fmtNum(s.msgs)) + '</span></button>';
+          }).join("");
+        }
 
-        // Slide 3
+        // Slide 3: 你来我往
         var tot = Math.max(1, r.herMsgs + r.myMsgs);
         var herPct = Math.round((r.herMsgs / tot) * 100);
         var myPct = 100 - herPct;
-        document.getElementById("s3-title").textContent = (herPct >= myPct ? her : my) + " 是今年的「首席话痨担当」";
         document.getElementById("s3-her-lbl").textContent = her + " " + herPct + "%";
         document.getElementById("s3-my-lbl").textContent = my + " " + myPct + "%";
         document.getElementById("s3-bar-her").style.width = herPct + "%";
         document.getElementById("s3-bar-my").style.width = myPct + "%";
-        document.getElementById("s3-her-stat-lbl").textContent = her + " 发言";
-        document.getElementById("s3-my-stat-lbl").textContent = my + " 发言";
+        document.getElementById("s3-her-stat-lbl").textContent = her + " 发送";
+        document.getElementById("s3-my-stat-lbl").textContent = my + " 发送";
         setCountEl(document.getElementById("m-her-msgs"), r.herMsgs, "");
         document.getElementById("m-her-chars").textContent = "共 " + fmtNum(r.herChars) + " 字";
         setCountEl(document.getElementById("m-my-msgs"), r.myMsgs, "");
         document.getElementById("m-my-chars").textContent = "共 " + fmtNum(r.myChars) + " 字";
         setCountEl(document.getElementById("m-fast-replies"), r.fastReplies, " 次");
-        document.getElementById("m-reply-speed").textContent = "中位回复速度约 " + r.medianReplySec + " 秒 · 看到你的消息总是放不下手机";
+        document.getElementById("m-reply-speed").textContent = "中位回复速度约 " + r.medianReplySec + " 秒 · 看到消息总是放不下手机";
         var fodEl = document.getElementById("m-first-of-day");
         if (fodEl) {
           if (r.firstOfDay && (r.firstOfDay.her + r.firstOfDay.my) > 0) {
-            var fHer = r.firstOfDay.her || 0;
-            var fMy = r.firstOfDay.my || 0;
-            var fTot = Math.max(1, fHer + fMy);
+            var fHer = r.firstOfDay.her || 0, fMy = r.firstOfDay.my || 0;
             var leadName = fMy >= fHer ? my : her;
-            var leadPct = Math.round((Math.max(fMy, fHer) / fTot) * 100);
-            var earlyNote = r.earliestMorning ? (" · 最早早安 " + r.earliestMorning.time + "（" + r.earliestMorning.who + "）") : "";
-            fodEl.textContent = my + " 先发 " + fMy + " 天 · " + her + " 先发 " + fHer + " 天（" + leadName + " " + leadPct + "% 抢先破冰" + earlyNote + "）";
+            var leadPct = Math.round((Math.max(fMy, fHer) / Math.max(1, fHer + fMy)) * 100);
+            var early = r.earliestMorning ? (" · 最早早安 " + r.earliestMorning.time + "（" + r.earliestMorning.who + "）") : "";
+            fodEl.textContent = my + " 先发 " + fMy + " 天 · " + her + " 先发 " + fHer + " 天（" + leadName + " " + leadPct + "% 抢先破冰" + early + "）";
           } else {
-            fodEl.textContent = "每天的第一句早安，都是奔向彼此的开始";
+            fodEl.textContent = "每天第一句早安，都是奔向彼此的开始";
           }
         }
 
-        // Slide 4: 月度柱图 + 352天粉樱热力图 + TOP 日期
+        // Slide 4: 峰值日 + 最甜日 + 月度柱图 + 热力图 + 时间轴
         document.getElementById("m-peak-day").textContent = r.peakDay.date;
-        document.getElementById("m-peak-day-sub").textContent = "当天一共发了 " + fmtNum(r.peakDay.count) + " 条消息，字里行间全是舍不得停下来";
+        document.getElementById("m-peak-day-sub").textContent = "当天一共聊了 " + fmtNum(r.peakDay.count) + " 条消息，字里行间全是舍不得停下";
+        var swDayEl = document.getElementById("m-sweetest-day");
+        if (swDayEl) {
+          swDayEl.textContent = (r.sweetestDay && r.sweetestDay.sweetCount > 0)
+            ? (r.sweetestDay.date + "（" + r.sweetestDay.sweetCount + " 次爱意表达）")
+            : r.peakDay.date;
+        }
         var monthChart = document.getElementById("month-chart");
         var maxM = Math.max.apply(null, r.months.concat([1]));
         var peakMIdx = r.months.indexOf(maxM);
-        var monthReadout = document.getElementById("month-readout");
-        if (monthReadout) monthReadout.textContent = (peakMIdx + 1) + " 月巅峰 · " + fmtNum(maxM) + " 条";
+        document.getElementById("month-readout").textContent = (peakMIdx + 1) + " 月巅峰 · " + fmtNum(maxM) + " 条";
         monthChart.innerHTML = r.months.map(function (v, idx) {
-          var h = Math.max(6, Math.round((v / maxM) * 126));
+          var h = Math.max(6, Math.round((v / maxM) * 102));
           var isPeak = idx === peakMIdx && v > 0;
           return '<div class="bar-col' + (isPeak ? ' is-selected' : '') + '" data-month-idx="' + idx + '" data-count="' + v + '" title="' + (idx + 1) + '月：' + fmtNum(v) + '条">'
-            + '<div class="bar-stick' + (isPeak ? ' is-peak' : '') + '" style="height:' + h + 'px"></div>'
+            + '<div class="bar-stick' + (isPeak ? ' is-peak' : '') + '" style="height:' + h + 'px;--bar-delay:' + (idx * 28) + 'ms"></div>'
             + '<span class="bar-lbl">' + (idx + 1) + '</span></div>';
         }).join("");
         renderHeatmap(r);
+        var tlGrid = document.getElementById("timeline-grid");
+        if (tlGrid) {
+          var tlArr = Array.isArray(r.timeline) ? r.timeline : [];
+          tlGrid.innerHTML = tlArr.map(function (item) {
+            return '<div class="tl-item"><div class="tl-head"><span class="tl-date">' + escapeHtml(item.date) + '</span><span class="tl-tag">' + escapeHtml(item.tag) + '</span></div>'
+              + '<div class="tl-title">' + escapeHtml(item.title) + '</div>'
+              + '<div class="tl-metric">' + escapeHtml(item.metric) + '</div></div>';
+          }).join("");
+        }
         document.getElementById("top-days-list").innerHTML = (r.topDays || []).map(function (d, i) {
           return '<div class="kw-row"><span class="kw-word">TOP ' + (i + 1) + '</span>'
-            + '<span class="kw-detail">' + escapeHtml(d.date) + '</span>'
+            + '<span class="kw-detail">' + escapeHtml(d.date) + ' · 年度刷屏高能日</span>'
             + '<span class="kw-total">' + fmtNum(d.count) + ' 条</span></div>';
         }).join("");
 
-        // Slide 5: 深夜 + 24小时 + 一周七天心跳节律
+        // Slide 5: 深夜 + 24小时 + 周节律
         document.getElementById("m-latest-time").textContent = r.latestNight.time;
         document.getElementById("m-latest-date").textContent = r.latestNight.date + " · " + r.latestNight.who + " 还在陪你聊";
         setCountEl(document.getElementById("m-night-msgs"), r.nightMsgs, " 条");
         var maxH = Math.max.apply(null, r.hours.concat([1]));
         var peakHIdx = r.hours.indexOf(maxH);
         document.getElementById("m-peak-hour").textContent = "最爱聊时段：" + String(peakHIdx).padStart(2, "0") + ":00 ~ " + String((peakHIdx + 1) % 24).padStart(2, "0") + ":00";
-        var hourReadout = document.getElementById("hour-readout");
-        if (hourReadout) hourReadout.textContent = String(peakHIdx).padStart(2, "0") + ":00 峰值 · " + fmtNum(maxH) + " 条";
+        document.getElementById("hour-readout").textContent = String(peakHIdx).padStart(2, "0") + ":00 峰值 · " + fmtNum(maxH) + " 条";
         document.getElementById("hour-chart").innerHTML = r.hours.map(function (v, idx) {
-          var h = Math.max(4, Math.round((v / maxH) * 126));
+          var h = Math.max(4, Math.round((v / maxH) * 96));
           var isPeak = idx === peakHIdx && v > 0;
+          var isNight = idx >= 21 || idx <= 1;
           var showLbl = idx % 3 === 0 ? String(idx) : "";
           return '<div class="bar-col' + (isPeak ? ' is-selected' : '') + '" data-hour-idx="' + idx + '" data-count="' + v + '" title="' + idx + '点：' + fmtNum(v) + '条">'
-            + '<div class="bar-stick' + (isPeak ? ' is-peak' : '') + '" style="height:' + h + 'px"></div>'
+            + '<div class="bar-stick' + (isPeak ? ' is-peak' : (isNight ? ' is-night' : '')) + '" style="height:' + h + 'px;--bar-delay:' + (idx * 16) + 'ms"></div>'
             + '<span class="bar-lbl">' + showLbl + '</span></div>';
         }).join("");
 
         var wdStrip = document.getElementById("weekday-strip");
         var wdPeakLbl = document.getElementById("weekday-peak-lbl");
         if (wdStrip) {
-          var wdSrc = Array.isArray(r.weekdays) && r.weekdays.length === 7 ? r.weekdays : [0, 0, 0, 0, 0, 0, 0];
+          var wdSrc = Array.isArray(r.weekdays) && r.weekdays.length === 7 ? r.weekdays : [0,0,0,0,0,0,0];
           var wdOrder = [1, 2, 3, 4, 5, 6, 0];
           var wdNames = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
-          var wdMax = Math.max.apply(null, wdSrc.concat([1]));
-          var wdPeakOrderIdx = 0;
-          for (var wi = 0; wi < 7; wi++) {
-            if (wdSrc[wdOrder[wi]] > wdSrc[wdOrder[wdPeakOrderIdx]]) wdPeakOrderIdx = wi;
-          }
+          var wdPeakIdx = 0;
+          for (var wi = 0; wi < 7; wi++) if (wdSrc[wdOrder[wi]] > wdSrc[wdOrder[wdPeakIdx]]) wdPeakIdx = wi;
           wdStrip.innerHTML = wdOrder.map(function (srcIdx, oIdx) {
             var v = wdSrc[srcIdx] || 0;
-            var isPeak = oIdx === wdPeakOrderIdx && v > 0;
-            return '<div class="wd-pill' + (isPeak ? ' is-peak' : '') + '">'
-              + '<span class="wd-name">' + wdNames[oIdx] + '</span>'
+            var isPeak = oIdx === wdPeakIdx && v > 0;
+            return '<div class="wd-pill' + (isPeak ? ' is-peak' : '') + '"><span class="wd-name">' + wdNames[oIdx] + '</span>'
               + '<span class="wd-val">' + (v >= 10000 ? (v / 10000).toFixed(1) + 'w' : fmtNum(v)) + '</span></div>';
           }).join("");
-          if (wdPeakLbl) {
-            var pv = wdSrc[wdOrder[wdPeakOrderIdx]] || 0;
-            wdPeakLbl.textContent = pv > 0 ? (wdNames[wdPeakOrderIdx] + "最爱热聊 · " + fmtNum(pv) + " 条") : "一周七天各有惊喜";
-          }
+          var pv = wdSrc[wdOrder[wdPeakIdx]] || 0;
+          if (wdPeakLbl) wdPeakLbl.textContent = pv > 0 ? (wdNames[wdPeakIdx] + "最热聊 · " + fmtNum(pv) + " 条") : "一周七天各有惊喜";
         }
 
-        // Slide 6: 甜度关键词 PK（含双色迷你占比条）& 交互词云
+        // Slide 6: 甜度关键词 + 年度关键词 + 词云 & 昵称榜
         document.getElementById("sweet-kw-list").innerHTML = (r.sweetKeywords || []).map(function (k) {
           var totK = Math.max(1, (k.her || 0) + (k.my || 0));
           var hP = Math.round(((k.her || 0) / totK) * 100);
@@ -1153,129 +1840,204 @@
             + '<span class="kw-total">' + fmtNum(k.her + k.my) + '</span></div>';
         }).join("");
 
-        var wcMax = (r.wordCloud && r.wordCloud[0]) ? r.wordCloud[0].count : 1;
+        var topWc = (r.wordCloud && r.wordCloud[0]) ? r.wordCloud[0] : { word: "喜欢", count: 0 };
+        document.getElementById("m-annual-keyword").textContent = "「" + topWc.word + "」";
+        document.getElementById("m-annual-keyword-cnt").textContent = fmtNum(topWc.count) + " 次";
+
+        var wcMax = topWc.count || 1;
         document.getElementById("word-cloud").innerHTML = (r.wordCloud || []).map(function (w) {
-          var sz = Math.round(12 + (w.count / Math.max(1, wcMax)) * 7);
+          var sz = Math.round(11.5 + (w.count / Math.max(1, wcMax)) * 5.5);
           return '<span class="wc-chip" role="button" tabindex="0" data-word="' + escapeHtml(w.word) + '" data-count="' + w.count + '" style="font-size:' + sz + 'px">' + escapeHtml(w.word) + '<small>' + fmtNum(w.count) + '</small></span>';
         }).join("") || '<span class="metric-sub">暂无足够中文词汇样本</span>';
 
-        // Slide 7 (新增): 媒体类型画像 & 特别的日子
+        var nickListEl = document.getElementById("nick-list");
+        if (nickListEl) {
+          var nicks = Array.isArray(r.nicknames) && r.nicknames.length ? r.nicknames : [];
+          nickListEl.innerHTML = nicks.length
+            ? nicks.map(function (n, idx) {
+                return '<div class="nick-row"><span class="nick-rank">0' + (idx + 1) + '</span>'
+                  + '<span class="nick-name">「' + escapeHtml(n.name) + '」</span>'
+                  + '<span class="nick-sub">' + escapeHtml(her) + ' ' + fmtNum(n.her) + ' · ' + escapeHtml(my) + ' ' + fmtNum(n.my) + '</span>'
+                  + '<span class="nick-cnt">' + fmtNum(n.total) + '</span></div>';
+              }).join("")
+            : '<span class="metric-sub">暂无昵称频次样本</span>';
+        }
+
+        // Slide 7: 5张媒体卡 + 第6格像素拍立得风景 + 特别的日子
         var mediaGrid = document.getElementById("media-grid");
         if (mediaGrid) {
           var med = r.media || { sticker: 0, image: 0, voice: 0, video: 0, call: 0 };
           var medCards = [
-            { icon: "😆", name: "斗图表情包", sub: "搞笑日常", val: med.sticker || 0 },
-            { icon: "📷", name: "分享照片", sub: "随手拍给你看", val: med.image || 0 },
-            { icon: "🎙️", name: "语音条数", sub: "想听见你声音", val: med.voice || 0 },
-            { icon: "🎬", name: "生活短视频", sub: "记录每一帧", val: med.video || 0 },
-            { icon: "📞", name: "音视频通话", sub: "跨屏陪伴", val: med.call || 0 }
+            { icon: "sticker", cls: "", name: "斗图表情包", sub: "搞笑与撒娇日常", val: med.sticker || 0 },
+            { icon: "picture", cls: "", name: "分享照片", sub: "随手拍给你看", val: med.image || 0 },
+            { icon: "voice", cls: "is-lavender", name: "语音条数", sub: "想听见你的声音", val: med.voice || 0 },
+            { icon: "video", cls: "is-lavender", name: "生活短视频", sub: "记录每一帧烟火", val: med.video || 0 },
+            { icon: "call", cls: "is-mint", name: "音视频通话", sub: "跨屏的温柔陪伴", val: med.call || 0 }
           ];
-          mediaGrid.innerHTML = medCards.map(function (m) {
-            return '<div class="media-tile"><span class="media-icon" aria-hidden="true">' + m.icon + '</span>'
-              + '<strong class="media-num" data-count-target="' + m.val + '" data-count-suffix="">' + fmtNum(m.val) + '</strong>'
-              + '<span class="media-name">' + m.name + '</span>'
-              + '<span class="media-sub">' + m.sub + '</span></div>';
+          var cardsHtml = medCards.map(function (m) {
+            return '<div class="media-tile"><span class="media-icon ' + m.cls + '" aria-hidden="true"><svg class="ui-icon"><use href="./assets/yearbook-icons.svg#' + m.icon + '"></use></svg></span>'
+              + '<div class="media-body"><strong class="media-num" data-count-target="' + m.val + '" data-count-suffix="">' + fmtNum(m.val) + '</strong>'
+              + '<span class="media-name">' + m.name + '</span><span class="media-sub">' + m.sub + '</span></div></div>';
           }).join("");
+          var polaroidHtml = '<div class="polaroid-slot" aria-hidden="true"><div class="polaroid-stack">'
+            + '<div class="polaroid-card p-left"><svg viewBox="0 0 36 28" shape-rendering="crispEdges"><rect width="36" height="28" fill="#fde3ee"/><rect y="18" width="36" height="10" fill="#a8d1bd"/><rect x="6" y="6" width="8" height="4" fill="#ffffff"/><rect x="24" y="4" width="6" height="6" fill="#f6c77c"/><rect x="14" y="14" width="10" height="6" fill="#d989a9"/></svg></div>'
+            + '<div class="polaroid-card p-right"><svg viewBox="0 0 36 28" shape-rendering="crispEdges"><rect width="36" height="28" fill="#e6dff4"/><rect y="17" width="36" height="11" fill="#c7b5dd"/><rect x="8" y="5" width="4" height="4" fill="#fff4c4"/><rect x="22" y="7" width="8" height="4" fill="#ffffff"/><rect x="12" y="13" width="6" height="6" fill="#c83e6b"/></svg></div>'
+            + '</div></div>';
+          mediaGrid.innerHTML = cardsHtml + polaroidHtml;
         }
         var spGrid = document.getElementById("special-dates-grid");
         if (spGrid) {
-          var spList = Array.isArray(r.specialDates) && r.specialDates.length ? r.specialDates : [
-            { label: "巅峰热聊日", date: r.peakDay.date, count: r.peakDay.count }
-          ];
+          var spList = Array.isArray(r.specialDates) && r.specialDates.length ? r.specialDates : [{ label: "巅峰热聊日", date: r.peakDay.date, count: r.peakDay.count }];
           var spMax = Math.max.apply(null, spList.map(function (x) { return x.count || 0; }).concat([1]));
           spGrid.innerHTML = spList.map(function (sd) {
             var hi = sd.count === spMax || (sd.label && sd.label.indexOf("周年") !== -1);
-            return '<div class="special-tile' + (hi ? ' is-highlight' : '') + '">'
-              + '<span class="special-lbl">' + escapeHtml(sd.label) + '</span>'
+            return '<div class="special-tile' + (hi ? ' is-highlight' : '') + '"><span class="special-lbl">' + escapeHtml(sd.label) + '</span>'
               + '<span class="special-date">' + escapeHtml(sd.date) + '</span>'
               + '<strong class="special-cnt">' + fmtNum(sd.count) + ' 条</strong></div>';
           }).join("");
         }
 
-        // Slide 8: 五口之家萌宠榜
+        // Slide 8: 三位毛孩子（像素眨眼摇尾 + 金皇冠 + 食盆）
         var petArr = [
-          { key: "xueqiu", name: "雪球", role: "布偶猫", emoji: "❄️", count: r.pets.xueqiu || 0 },
-          { key: "roujuan", name: "肉卷", role: "泰迪狗", emoji: "🐶", count: r.pets.roujuan || 0 },
-          { key: "mimi", name: "咪咪", role: "狸花猫", emoji: "🐱", count: r.pets.mimi || 0 }
+          { key: "xueqiu", name: "雪球", role: "布偶猫", count: r.pets.xueqiu || 0 },
+          { key: "roujuan", name: "肉卷", role: "泰迪狗", count: r.pets.roujuan || 0 },
+          { key: "mimi", name: "咪咪", role: "狸花猫", count: r.pets.mimi || 0 }
         ];
         var mvpCount = Math.max(petArr[0].count, petArr[1].count, petArr[2].count);
         var mvpPet = petArr.find(function (p) { return p.count === mvpCount; }) || petArr[0];
+        var crownSvg = '<svg class="pet-crown" viewBox="0 0 14 11" fill="none" shape-rendering="crispEdges" aria-hidden="true"><path fill="#8a5a6b" d="M1 3h2v2h2V2h4v3h2V3h2v7H1z"/><path fill="#f3c969" d="M2 4h1v2h3V3h2v3h3V4h1v5H2z"/><path fill="#c83e6b" d="M6 6h2v2H6z"/></svg>';
         document.getElementById("pet-grid").innerHTML = petArr.map(function (p) {
           var isMvp = p.count === mvpCount && p.count > 0;
           return '<div class="pet-tile' + (isMvp ? ' is-mvp' : '') + '">'
-            + '<span class="pet-emoji" aria-hidden="true">' + p.emoji + '</span>'
-            + '<span class="pet-name">' + p.name + (isMvp ? ' 👑' : '') + '</span>'
+            + '<div class="pet-avatar-frame">' + (isMvp ? crownSvg : '') + petPixelSvg(p.key) + '</div>'
+            + '<span class="pet-name">' + p.name + '</span>'
             + '<strong class="pet-cnt" data-count-target="' + p.count + '" data-count-suffix="">' + fmtNum(p.count) + '</strong>'
             + '<span class="pet-tag">' + p.role + ' · 提及次</span></div>';
         }).join("");
         var petTotal = petArr[0].count + petArr[1].count + petArr[2].count;
         setCountEl(document.getElementById("m-pet-total"), petTotal, " 次");
         document.getElementById("m-pet-mvp").textContent = petTotal > 0
-          ? ("今年聊天室顶流毛孩子是「" + mvpPet.name + "」！有猫有狗有彼此，就是最幸福的五口之家")
+          ? ("聊天室人气冠军是「" + mvpPet.name + "」！有猫有狗有彼此，那些关于毛孩子的小事，就是五口之家最温暖的底色。")
           : "明年在微信里多聊聊雪球、肉卷和咪咪吧 🐾";
 
-        // Slide 9: 终章认证
+        // Slide 9: 终章称号 + 年度情感总结 + 记忆成就
         var rankTitle = r.nightMsgs > 500
-          ? "「深夜不打烊 · 双向奔赴秒回拍档」"
-          : (r.totalMsgs > 20000 ? "「万语千言 · 灵魂共振终身室友」" : "「细水长流 · 温柔日常收藏家」");
-        document.getElementById("award-year-lbl").textContent = r.yearLabel + " · 专属恋爱认证";
+          ? "「把夜色，聊成了温柔」"
+          : (r.totalMsgs > 20000 ? "「把日常，写成了长诗」" : "「细水长流 · 日常收藏家」");
+        document.getElementById("award-year-lbl").textContent = r.yearLabel + " · 我们这一年的纪念";
         document.getElementById("award-rank").textContent = rankTitle;
         document.getElementById("award-summary").textContent =
           her + " ♥ " + my + " 在 " + r.yearLabel + " 里共留下 " + fmtNum(r.totalMsgs) + " 条消息、" + fmtNum(r.totalChars) + " 字心动存档，"
-          + "在 " + r.activeDays + " 天里互道思念，最长连续热聊 " + r.maxStreak + " 天。愿 2027 年，我们继续把每一天都聊成甜度满格的童话！";
+          + "在 " + r.activeDays + " 天里互道思念，最长连续热聊 " + r.maxStreak + " 天。那些普通的小事，因为一直有彼此回应，都发出了光。";
+
+        var emoEl = document.getElementById("emotion-pills");
+        if (emoEl) {
+          var em = r.emotion || { laugh: 0, love: 0, goodnight: 0 };
+          emoEl.innerHTML =
+            '<span class="emo-pill">欢笑时刻 <strong>' + fmtNum(em.laugh) + '</strong> 次</span>'
+            + '<span class="emo-pill">爱意表达 <strong>' + fmtNum(em.love) + '</strong> 次</span>'
+            + '<span class="emo-pill">温柔晚安 <strong>' + fmtNum(em.goodnight) + '</strong> 次</span>';
+        }
+        var achEl = document.getElementById("achievements-row");
+        if (achEl) {
+          var achs = computeAchievements(r);
+          achEl.innerHTML = achs.map(function (a) {
+            return '<span class="ach-badge"><i>' + a.icon + '</i>' + escapeHtml(a.title) + ' · ' + escapeHtml(a.val) + '</span>';
+          }).join("");
+        }
 
         dataSourceBadge.textContent = r.isDemo
           ? "演示样本 · 导入 CSV / JSON / TXT 后替换为你们的数据"
-          : ("已载入真实统计（" + r.yearLabel + " · 共 " + fmtNum(r.totalMsgs) + " 条，零原文上传）");
+          : ((isLocalImport ? "已载入本地导入统计（" : "已载入内置真实统计（") + r.yearLabel + " · 共 " + fmtNum(r.totalMsgs) + " 条，零原文上传）");
       }
 
-      /* ---------------- 5. 翻页控制（按钮 / 键盘 / 触摸滑动 / 互动图点按 / BGM） ---------------- */
-      function buildDots() {
+      /* ---------------- 6. 翻页控制 + 章节快速目录 + 自动播放 + 互动反馈 ---------------- */
+      var chapterNames = [
+        "序章 · 我们的这一年",
+        "消息的总量",
+        "你来，我往",
+        "格外珍贵的日子",
+        "早安与晚安",
+        "爱意的表达",
+        "生活的分享",
+        "我们的三位毛孩子",
+        "下一年，继续"
+      ];
+
+      function buildNavigation() {
         pageDotsEl.innerHTML = slides.map(function (_, idx) {
-          return '<button class="page-dot' + (idx === 0 ? ' is-active' : '') + '" type="button" aria-label="第 ' + (idx + 1) + ' 页" data-dot="' + idx + '"></button>';
+          return '<button class="page-dot' + (idx === 0 ? ' is-active' : '') + '" type="button" aria-label="第 ' + (idx + 1) + ' 章：' + escapeHtml(chapterNames[idx]) + '" title="' + escapeHtml(chapterNames[idx]) + '" data-dot="' + idx + '"></button>';
         }).join("");
         var dots = pageDotsEl.querySelectorAll(".page-dot");
         for (var i = 0; i < dots.length; i++) {
-          (function (idx) {
-            dots[idx].addEventListener("click", function () { goSlide(idx); });
-          })(i);
+          (function (idx) { dots[idx].addEventListener("click", function () { stopAutoplay(); goSlide(idx); }); })(i);
         }
+
+        chapterPopover.innerHTML = chapterNames.map(function (name, idx) {
+          return '<button class="chapter-pop-item' + (idx === 0 ? ' is-active' : '') + '" type="button" role="menuitem" data-jump="' + idx + '"><span class="chapter-pop-num">' + String(idx + 1).padStart(2, "0") + '</span><span>' + escapeHtml(name) + '</span></button>';
+        }).join("");
+        chapterPopover.addEventListener("click", function (ev) {
+          var item = ev.target && ev.target.closest ? ev.target.closest("[data-jump]") : null;
+          if (!item) return;
+          stopAutoplay();
+          closeChapterMenu();
+          goSlide(Number(item.getAttribute("data-jump")));
+        });
+
+        chapterSelect.innerHTML = chapterNames.map(function (name, idx) {
+          return '<option value="' + idx + '">' + String(idx + 1).padStart(2, "0") + ' · ' + escapeHtml(name) + '</option>';
+        }).join("");
+        chapterSelect.addEventListener("change", function () { stopAutoplay(); goSlide(Number(chapterSelect.value)); });
       }
 
-      var chapterNames = [
-        "序章 · 我们的这一年",
-        "日常的分量",
-        "双向的默契",
-        "热聊与粉樱热力图",
-        "深夜与心跳节律",
-        "爱意高频词典",
-        "瞬间与特别的日子",
-        "我们的五口之家",
-        "把这一年收藏"
-      ];
+      function closeChapterMenu() {
+        chapterPopover.classList.remove("is-open");
+        btnChapterMenu.setAttribute("aria-expanded", "false");
+      }
+
+      btnChapterMenu.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var open = chapterPopover.classList.toggle("is-open");
+        btnChapterMenu.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", function (ev) {
+        if (!chapterPopover.contains(ev.target) && !btnChapterMenu.contains(ev.target)) closeChapterMenu();
+      });
 
       function goSlide(idx) {
         var next = Math.max(0, Math.min(slides.length - 1, idx));
         var changed = next !== currentSlide;
         var focusWasInPage = changed && slides[currentSlide].contains(document.activeElement);
+        if (changed) settleNumberAnimation();
         currentSlide = next;
+
         for (var i = 0; i < slides.length; i++) {
           slides[i].classList.toggle("is-active", i === next);
           slides[i].classList.toggle("is-prev", i < next);
           slides[i].inert = i !== next;
           slides[i].setAttribute("aria-hidden", String(i !== next));
         }
+
+        // 累积式进度圆点（已浏览+当前实心，后续空心）
         var dots = pageDotsEl.querySelectorAll(".page-dot");
         for (var d = 0; d < dots.length; d++) {
           dots[d].classList.toggle("is-active", d === next);
+          dots[d].classList.toggle("is-visited", d < next);
           if (d === next) dots[d].setAttribute("aria-current", "step");
           else dots[d].removeAttribute("aria-current");
         }
-        document.getElementById("page-count").textContent =
-          String(next + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+        var popItems = chapterPopover.querySelectorAll(".chapter-pop-item");
+        for (var p = 0; p < popItems.length; p++) popItems[p].classList.toggle("is-active", p === next);
+
+        var numStr = String(next + 1).padStart(2, "0");
+        document.getElementById("top-chapter-code").textContent = "CHAPTER " + numStr;
+        document.getElementById("page-count").innerHTML = numStr + ' <small>/ ' + String(slides.length).padStart(2, "0") + '</small>';
         document.getElementById("page-caption").textContent = chapterNames[next] || "";
+        chapterSelect.value = String(next);
+        document.documentElement.style.setProperty("--reader-progress", (next + 1) / slides.length);
         btnPrev.disabled = next === 0;
         btnNext.disabled = next === slides.length - 1;
+
         if (changed) {
           slides[next].scrollTop = 0;
           animateSlideNumbers(slides[next]);
@@ -1283,80 +2045,141 @@
         }
         if (focusWasInPage) {
           var heading = slides[next].querySelector("h1, h2");
-          if (heading) {
-            heading.setAttribute("tabindex", "-1");
-            heading.focus({ preventScroll: true });
-          }
+          if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
         }
       }
 
+      // 自动播放年度报告
+      function stopAutoplay(silent) {
+        if (!isAutoplaying) return;
+        isAutoplaying = false;
+        if (autoplayTimer) clearInterval(autoplayTimer);
+        autoplayTimer = null;
+        btnAutoplay.classList.remove("is-active");
+        btnAutoplay.setAttribute("aria-pressed", "false");
+        document.getElementById("autoplay-label").textContent = "自动播放";
+        document.getElementById("autoplay-icon-use").setAttribute("href", "./assets/yearbook-icons.svg#play");
+        if (!silent) showToast("已暂停自动播放");
+      }
+
+      function startAutoplay() {
+        isAutoplaying = true;
+        btnAutoplay.classList.add("is-active");
+        btnAutoplay.setAttribute("aria-pressed", "true");
+        document.getElementById("autoplay-label").textContent = "播放中";
+        document.getElementById("autoplay-icon-use").setAttribute("href", "./assets/yearbook-icons.svg#pause");
+        if (currentSlide >= slides.length - 1) goSlide(0);
+        showToast("▶ 已开启自动播放（每章停留 7 秒，手动翻页自动暂停）");
+        autoplayTimer = setInterval(function () {
+          if (currentSlide < slides.length - 1) {
+            goSlide(currentSlide + 1);
+          } else {
+            stopAutoplay(true);
+            showToast("♥ 年度回忆册已自动播放完毕");
+          }
+        }, 7000);
+      }
+
+      btnAutoplay.addEventListener("click", function () {
+        if (isAutoplaying) stopAutoplay();
+        else startAutoplay();
+      });
+
       function openImport() {
+        stopAutoplay(true);
         goSlide(0);
         var panel = document.getElementById("import-panel");
         panel.open = true;
         panel.scrollIntoView({ block: "start", behavior: prefersReducedMotion ? "auto" : "smooth" });
         panel.querySelector("summary").focus({ preventScroll: true });
       }
-      document.getElementById("btn-open-import").addEventListener("click", function (ev) {
-        ev.preventDefault();
-        openImport();
+      document.getElementById("btn-open-import").addEventListener("click", function (ev) { ev.preventDefault(); openImport(); });
+
+      // 交互图表 / 词云 / 昵称切页 / 四季点击反馈
+      document.getElementById("seasons-strip").addEventListener("click", function (ev) {
+        var chip = ev.target && ev.target.closest ? ev.target.closest(".season-chip") : null;
+        if (!chip) return;
+        showToast("🌸 " + (chip.getAttribute("data-season-tip") || ""), 2600);
       });
 
-      // 交互式图表 & 词云点按反馈
-      var monthChartEl = document.getElementById("month-chart");
-      if (monthChartEl) {
-        monthChartEl.addEventListener("click", function (ev) {
-          var col = ev.target && ev.target.closest ? ev.target.closest(".bar-col") : null;
-          if (!col) return;
-          var cols = monthChartEl.querySelectorAll(".bar-col");
-          for (var i = 0; i < cols.length; i++) cols[i].classList.remove("is-selected");
-          col.classList.add("is-selected");
-          var mIdx = Number(col.getAttribute("data-month-idx") || 0);
-          var cnt = Number(col.getAttribute("data-count") || 0);
-          var ro = document.getElementById("month-readout");
-          if (ro) ro.textContent = (mIdx + 1) + " 月 · 共 " + fmtNum(cnt) + " 条消息";
-        });
-      }
-      var hourChartEl = document.getElementById("hour-chart");
-      if (hourChartEl) {
-        hourChartEl.addEventListener("click", function (ev) {
-          var col = ev.target && ev.target.closest ? ev.target.closest(".bar-col") : null;
-          if (!col) return;
-          var cols = hourChartEl.querySelectorAll(".bar-col");
-          for (var i = 0; i < cols.length; i++) cols[i].classList.remove("is-selected");
-          col.classList.add("is-selected");
-          var hIdx = Number(col.getAttribute("data-hour-idx") || 0);
-          var cnt = Number(col.getAttribute("data-count") || 0);
-          var ro = document.getElementById("hour-readout");
-          if (ro) ro.textContent = String(hIdx).padStart(2, "0") + ":00~" + String((hIdx + 1) % 24).padStart(2, "0") + ":00 · " + fmtNum(cnt) + " 条";
-        });
-      }
-      var heatmapEl = document.getElementById("year-heatmap");
-      if (heatmapEl) {
-        heatmapEl.addEventListener("click", function (ev) {
-          var cell = ev.target && ev.target.closest ? ev.target.closest(".hm-cell") : null;
-          if (!cell) return;
-          var prevSel = heatmapEl.querySelector(".hm-cell.is-selected");
-          if (prevSel) prevSel.classList.remove("is-selected");
-          cell.classList.add("is-selected");
-          var d = cell.getAttribute("data-date") || "";
-          var c = Number(cell.getAttribute("data-count") || 0);
-          var ro = document.getElementById("heatmap-readout");
-          if (ro) ro.textContent = d + " · 共 " + fmtNum(c) + " 条消息";
-        });
-      }
-      var wordCloudEl = document.getElementById("word-cloud");
-      if (wordCloudEl) {
-        wordCloudEl.addEventListener("click", function (ev) {
-          var chip = ev.target && ev.target.closest ? ev.target.closest(".wc-chip") : null;
-          if (!chip) return;
-          var w = chip.getAttribute("data-word") || "";
-          var c = Number(chip.getAttribute("data-count") || 0);
-          showToast("💬 你们一共聊了 " + fmtNum(c) + " 次「" + w + "」♡", 2200);
-        });
+      document.getElementById("month-chart").addEventListener("click", function (ev) {
+        var col = ev.target && ev.target.closest ? ev.target.closest(".bar-col") : null;
+        if (!col) return;
+        var cols = this.querySelectorAll(".bar-col");
+        for (var i = 0; i < cols.length; i++) cols[i].classList.remove("is-selected");
+        col.classList.add("is-selected");
+        document.getElementById("month-readout").textContent = (Number(col.getAttribute("data-month-idx")) + 1) + " 月 · 共 " + fmtNum(col.getAttribute("data-count")) + " 条消息";
+      });
+
+      document.getElementById("hour-chart").addEventListener("click", function (ev) {
+        var col = ev.target && ev.target.closest ? ev.target.closest(".bar-col") : null;
+        if (!col) return;
+        var cols = this.querySelectorAll(".bar-col");
+        for (var i = 0; i < cols.length; i++) cols[i].classList.remove("is-selected");
+        col.classList.add("is-selected");
+        var hIdx = Number(col.getAttribute("data-hour-idx"));
+        document.getElementById("hour-readout").textContent = String(hIdx).padStart(2, "0") + ":00~" + String((hIdx + 1) % 24).padStart(2, "0") + ":00 · " + fmtNum(col.getAttribute("data-count")) + " 条";
+      });
+
+      document.getElementById("year-heatmap").addEventListener("click", function (ev) {
+        var cell = ev.target && ev.target.closest ? ev.target.closest(".hm-cell") : null;
+        if (!cell) return;
+        var prev = this.querySelector(".hm-cell.is-selected");
+        if (prev) prev.classList.remove("is-selected");
+        cell.classList.add("is-selected");
+        document.getElementById("heatmap-readout").textContent = cell.getAttribute("data-date") + " · 共 " + fmtNum(cell.getAttribute("data-count")) + " 条消息";
+      });
+
+      document.getElementById("word-cloud").addEventListener("click", function (ev) {
+        var chip = ev.target && ev.target.closest ? ev.target.closest(".wc-chip") : null;
+        if (!chip) return;
+        showToast("💬 你们一共聊了 " + fmtNum(chip.getAttribute("data-count")) + " 次「" + chip.getAttribute("data-word") + "」♡", 2200);
+      });
+
+      // 第 6 章 词云 / 专属昵称排行 切换
+      var subTabs = document.querySelectorAll(".sub-tab");
+      for (var st = 0; st < subTabs.length; st++) {
+        (function (tab) {
+          tab.addEventListener("click", function () {
+            var mode = tab.getAttribute("data-subtab");
+            for (var j = 0; j < subTabs.length; j++) {
+              var on = subTabs[j] === tab;
+              subTabs[j].classList.toggle("is-active", on);
+              subTabs[j].setAttribute("aria-selected", String(on));
+            }
+            document.getElementById("word-cloud").classList.toggle("is-hidden", mode !== "cloud");
+            document.getElementById("nick-list").classList.toggle("is-active", mode === "nicks");
+          });
+        })(subTabs[st]);
       }
 
-      // 顶部 BGM 轻旋律开关
+      // 写给下一年的信（localStorage 本地保存）
+      var LETTER_KEY = "love-report-next-year-letter-v26";
+      var letterSheet = document.getElementById("letter-sheet");
+      var letterTextarea = document.getElementById("letter-textarea");
+      var letterSavedHint = document.getElementById("letter-saved-hint");
+      try {
+        var savedLetter = localStorage.getItem(LETTER_KEY);
+        if (savedLetter) {
+          letterTextarea.value = savedLetter;
+          letterSavedHint.textContent = "已封存于本机 ✓";
+        } else {
+          letterTextarea.value = "给 2027 年的李昊淼和胡佳乐：\n希望新的一年里，我们依然有说不完的碎碎念，雪球、肉卷和咪咪都健健康康，每一天都比昨天更喜欢彼此一点点。";
+        }
+      } catch (e) {}
+      document.getElementById("btn-toggle-letter").addEventListener("click", function () {
+        var open = letterSheet.classList.toggle("is-open");
+        if (open) letterTextarea.focus();
+      });
+      document.getElementById("btn-save-letter").addEventListener("click", function () {
+        try { localStorage.setItem(LETTER_KEY, letterTextarea.value || ""); } catch (e) {}
+        letterSavedHint.textContent = "刚刚封存 ✓";
+        showToast("✉ 写给 2027 的信已私密保存在本机！");
+      });
+
+      // 背景音乐开关
+      var btnReportBgm = document.getElementById("btn-report-bgm");
+      var reportBgmEl = document.getElementById("report-bgm");
       if (btnReportBgm && reportBgmEl) {
         btnReportBgm.addEventListener("click", function () {
           if (reportBgmEl.paused) {
@@ -1366,32 +2189,29 @@
               p.then(function () {
                 btnReportBgm.classList.add("is-playing");
                 btnReportBgm.setAttribute("aria-pressed", "true");
-                btnReportBgm.textContent = "🎶 播放中";
-                showToast("🎵 已开启专属纪念册轻旋律");
-              }).catch(function () {
-                showToast("请再次点击开启背景旋律");
-              });
+                document.getElementById("report-bgm-label").textContent = "播放中";
+                showToast("🎵 已开启纪念册轻旋律");
+              }).catch(function () { showToast("请再次点击开启背景旋律"); });
             }
           } else {
             reportBgmEl.pause();
             btnReportBgm.classList.remove("is-playing");
             btnReportBgm.setAttribute("aria-pressed", "false");
-            btnReportBgm.textContent = "🎵 旋律";
+            document.getElementById("report-bgm-label").textContent = "旋律";
           }
         });
       }
 
-      if (btnCelebrate) {
-        btnCelebrate.addEventListener("click", function () {
-          launchSakuraConfetti();
-          showToast("🌸 愿 2027 年继续把每一天都聊成童话！");
-        });
-      }
+      document.getElementById("btn-celebrate").addEventListener("click", function () {
+        launchSakuraConfetti();
+        showToast("♥ 像素爱心已汇聚，愿 2027 继续甜度满格！");
+      });
 
-      btnPrev.addEventListener("click", function () { goSlide(currentSlide - 1); });
-      btnNext.addEventListener("click", function () { goSlide(currentSlide + 1); });
-      btnStartReport.addEventListener("click", function () { goSlide(1); });
+      btnPrev.addEventListener("click", function () { stopAutoplay(true); goSlide(currentSlide - 1); });
+      btnNext.addEventListener("click", function () { stopAutoplay(true); goSlide(currentSlide + 1); });
+      btnStartReport.addEventListener("click", function () { stopAutoplay(true); goSlide(1); });
       btnBackImport.addEventListener("click", openImport);
+
       var periodPills = document.querySelectorAll(".period-pill");
       for (var pi = 0; pi < periodPills.length; pi++) {
         (function (btn) {
@@ -1400,7 +2220,7 @@
             for (var k = 0; k < periodPills.length; k++) {
               var on = periodPills[k] === btn;
               periodPills[k].classList.toggle("is-active", on);
-              periodPills[k].setAttribute("aria-selected", on ? "true" : "false");
+              periodPills[k].setAttribute("aria-selected", String(on));
             }
             var rep = buildDemoReport(pKey);
             renderReport(rep);
@@ -1413,41 +2233,43 @@
         for (var k = 0; k < periodPills.length; k++) {
           var on = periodPills[k].getAttribute("data-period") === "2026";
           periodPills[k].classList.toggle("is-active", on);
-          periodPills[k].setAttribute("aria-selected", on ? "true" : "false");
+          periodPills[k].setAttribute("aria-selected", String(on));
         }
         renderReport(buildDemoReport("2026"));
         showToast("已恢复内置 2026 真实存档 ✨");
       });
 
       window.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") {
+          closeChapterMenu();
+          closePrivacyModal();
+          return;
+        }
         if (ev.altKey || ev.ctrlKey || ev.metaKey || (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))) return;
-        if (ev.key === "ArrowRight" || ev.key === "PageDown") {
-          ev.preventDefault();
-          goSlide(currentSlide + 1);
-        }
-        if (ev.key === "ArrowLeft" || ev.key === "PageUp") {
-          ev.preventDefault();
-          goSlide(currentSlide - 1);
-        }
+        if (ev.key === "ArrowRight" || ev.key === "PageDown") { ev.preventDefault(); stopAutoplay(true); goSlide(currentSlide + 1); }
+        if (ev.key === "ArrowLeft" || ev.key === "PageUp") { ev.preventDefault(); stopAutoplay(true); goSlide(currentSlide - 1); }
       });
 
-      var touchStartY = 0, touchStartX = 0;
+      var touchStartY = 0, touchStartX = 0, touchStartTarget = null;
       window.addEventListener("touchstart", function (ev) {
         if (!ev.touches || !ev.touches[0]) return;
         touchStartY = ev.touches[0].clientY;
         touchStartX = ev.touches[0].clientX;
+        touchStartTarget = ev.target;
       }, { passive: true });
       window.addEventListener("touchend", function (ev) {
         if (!ev.changedTouches || !ev.changedTouches[0]) return;
+        if (touchStartTarget && touchStartTarget.closest && touchStartTarget.closest("button, a, input, select, textarea, summary, .year-heatmap")) return;
         var dy = ev.changedTouches[0].clientY - touchStartY;
         var dx = ev.changedTouches[0].clientX - touchStartX;
         if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy)) {
+          stopAutoplay(true);
           if (dx < 0) goSlide(currentSlide + 1);
           else goSlide(currentSlide - 1);
         }
       }, { passive: true });
 
-      /* ---------------- 6. 文件拖拽、导出高清海报图 & 导出 15KB 零隐私统计包 ---------------- */
+      /* ---------------- 7. 本地导入、隐私确认弹窗与 1080×1620 新版手账海报 ---------------- */
       async function handleFile(file) {
         if (!file) return;
         progressWrap.classList.add("is-visible");
@@ -1460,13 +2282,13 @@
             progressPct.textContent = pct + "%";
             progressLabel.textContent = msg;
           });
-          renderReport(rep);
+          renderReport(rep, true);
           showToast("✅ 本地解析完成！共统计 " + fmtNum(rep.totalMsgs) + " 条消息（零上传）", 3400);
           goSlide(1);
         } catch (err) {
           var m = String(err && err.message || err);
           if (m.indexOf("YEAR_EMPTY:") === 0) {
-            showToast("所选年份暂无消息（文件共含 " + m.split(":")[1] + " 条），已自动切到「全部年份」重试...", 3500);
+            showToast("所选年份暂无消息，已自动切到「全部年份」重试…", 3200);
             inpYear.value = "all";
             try {
               var repAll = await parseFileStreaming(file, herName, myName, "all", function (pct, msg) {
@@ -1474,7 +2296,7 @@
                 progressPct.textContent = pct + "%";
                 progressLabel.textContent = msg;
               });
-              renderReport(repAll);
+              renderReport(repAll, true);
               goSlide(1);
               return;
             } catch (e2) {}
@@ -1483,30 +2305,60 @@
         }
       }
 
-      fileInput.addEventListener("change", function (ev) {
-        if (ev.target.files && ev.target.files[0]) handleFile(ev.target.files[0]);
-      });
+      fileInput.addEventListener("change", function (ev) { if (ev.target.files && ev.target.files[0]) handleFile(ev.target.files[0]); });
       dropZone.addEventListener("dragover", function (ev) { ev.preventDefault(); dropZone.classList.add("is-dragover"); });
       dropZone.addEventListener("dragleave", function () { dropZone.classList.remove("is-dragover"); });
       dropZone.addEventListener("drop", function (ev) {
         ev.preventDefault();
         dropZone.classList.remove("is-dragover");
-        if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]) {
-          handleFile(ev.dataTransfer.files[0]);
-        }
+        if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]) handleFile(ev.dataTransfer.files[0]);
+      });
+
+      var privacyModal = document.getElementById("privacy-modal");
+      function openPrivacyModal(fn) {
+        stopAutoplay(true);
+        pendingPrivacyAction = fn;
+        privacyModal.classList.add("is-open");
+      }
+      function closePrivacyModal() {
+        privacyModal.classList.remove("is-open");
+        pendingPrivacyAction = null;
+      }
+      document.getElementById("btn-privacy-cancel").addEventListener("click", closePrivacyModal);
+      privacyModal.addEventListener("click", function (ev) { if (ev.target === privacyModal) closePrivacyModal(); });
+      document.getElementById("btn-privacy-confirm").addEventListener("click", function () {
+        var fn = pendingPrivacyAction;
+        closePrivacyModal();
+        if (typeof fn === "function") fn();
       });
 
       btnExportSummary.addEventListener("click", function () {
         if (!currentReport) return;
-        var blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json;charset=utf-8" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "love-report-2026-summary.json";
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        showToast("📦 已导出统计包（含姓名、日期与词云；分享前请确认）！", 3400);
+        openPrivacyModal(function () {
+          var blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "love-report-" + (currentReport.periodKey || "2026") + "-summary.json";
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast("📦 年度统计包已保存（不含聊天原文）", 3200);
+        });
       });
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
 
       btnSavePoster.addEventListener("click", function () {
         if (!currentReport) return;
@@ -1515,143 +2367,139 @@
         c.width = 1080;
         c.height = 1620;
         var ctx = c.getContext("2d");
-        var g = ctx.createLinearGradient(0, 0, 1080, 1620);
-        g.addColorStop(0, "#fff9fc");
-        g.addColorStop(0.48, "#ffeaf3");
-        g.addColorStop(1, "#fff6fa");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 1080, 1620);
 
-        // 粉樱点阵底纹
-        ctx.fillStyle = "#f0c5d9";
-        for (var gx = 48; gx < 1080; gx += 32) {
-          for (var gy = 48; gy < 1620; gy += 32) ctx.fillRect(gx, gy, 2, 2);
+        // 奶油手账纸底色 + 细点阵
+        ctx.fillStyle = "#fff9f7";
+        ctx.fillRect(0, 0, 1080, 1620);
+        ctx.fillStyle = "rgba(196, 154, 170, 0.34)";
+        for (var gx = 36; gx < 1080; gx += 28) {
+          for (var gy = 36; gy < 1620; gy += 28) ctx.fillRect(gx, gy, 2, 2);
         }
 
-        // 双层玫瑰金细线画框 + 胶带装饰
-        ctx.strokeStyle = "#d99eb8";
+        // 双层精致圆角画框 + 顶部粉红纸胶带
+        drawRoundedRect(ctx, 42, 42, 996, 1536, 26);
+        ctx.strokeStyle = "#ecc4d4";
         ctx.lineWidth = 3;
-        ctx.strokeRect(42, 42, 996, 1536);
-        ctx.strokeStyle = "#f1cadb";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(54, 54, 972, 1512);
-        ctx.fillStyle = "rgba(246, 181, 203, 0.55)";
-        ctx.fillRect(460, 26, 160, 32);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(206, 78, 122, 0.82)";
+        ctx.fillRect(450, 24, 180, 34);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 18px ui-monospace, Consolas, monospace";
+        ctx.fillText("LOVE YEARBOOK", 472, 47);
 
-        // 右上角像素爱心印章
-        var pxHeart = [
-          "01100110",
-          "11111111",
-          "11111111",
-          "11111111",
-          "01111110",
-          "00111100",
-          "00011000"
-        ];
+        // 右上像素爱心（梅子棕描边风格）
+        var pxHeart = ["01100110","11211111","11111111","11111111","01111110","00111100","00011000"];
         for (var hy = 0; hy < pxHeart.length; hy++) {
           for (var hx = 0; hx < pxHeart[hy].length; hx++) {
-            if (pxHeart[hy][hx] === "1") {
-              ctx.fillStyle = hy === 1 && hx === 2 ? "#f6b5cb" : "#b83c6c";
-              ctx.fillRect(884 + hx * 11, 106 + hy * 11, 11, 11);
+            var ch = pxHeart[hy][hx];
+            if (ch !== "0") {
+              ctx.fillStyle = ch === "2" ? "#f7b3cc" : "#c83e6b";
+              ctx.fillRect(884 + hx * 11, 104 + hy * 11, 11, 11);
             }
           }
         }
 
-        ctx.fillStyle = "#b83c6c";
-        ctx.font = "700 26px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText("THE " + (r.periodKey === "all" ? "2024–2026" : (r.periodKey || "2026")) + " LOVE YEARBOOK · 专属恋爱档案", 88, 128);
+        ctx.fillStyle = "#c83e6b";
+        ctx.font = "700 24px ui-monospace, 'PingFang SC', sans-serif";
+        ctx.fillText("• THE " + (r.periodKey === "all" ? "2024–2026" : (r.periodKey || "2026")) + " LOVE YEARBOOK", 88, 128);
 
-        ctx.fillStyle = "#432738";
-        ctx.font = "700 60px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText(r.herName + " ♥ " + r.myName, 88, 214, 760);
+        ctx.fillStyle = "#3b262d";
+        ctx.font = "800 58px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.fillText(r.herName + " ♥ " + r.myName, 88, 212, 760);
 
-        ctx.fillStyle = "#806572";
-        ctx.font = "500 27px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText((r.dateRange || r.yearLabel) + " · 五口之家（雪球 · 肉卷 · 咪咪）", 88, 266);
+        ctx.fillStyle = "#7e656e";
+        ctx.font = "500 25px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.fillText((r.dateRange || r.yearLabel) + " · 两个人与雪球、肉卷、咪咪", 88, 262);
 
         var med = r.media || {};
-        var fod = r.firstOfDay || { her: 0, my: 0 };
+        var swDay = r.sweetestDay || {};
         var cards = [
-          ["全年聊天总条数", fmtNum(r.totalMsgs) + " 条", "#b83c6c"],
-          ["累计打字总字数", fmtNum(r.totalChars) + " 字", "#936225"],
-          ["有对话 / 最长连聊", r.activeDays + " 天 / " + r.maxStreak + " 天", "#347765"],
-          ["全年巅峰热聊日", r.peakDay.date + " · " + fmtNum(r.peakDay.count) + " 条", "#b83c6c"],
-          ["最晚熬夜聊天纪录", r.latestNight.time + "（" + r.latestNight.date + "）", "#7c4c93"],
-          ["每日主动开聊破冰", r.myName + " " + fod.my + "天 · " + r.herName + " " + fod.her + "天", "#936225"],
-          ["表情包 / 分享照片", fmtNum(med.sticker || 0) + " 张 / " + fmtNum(med.image || 0) + " 张", "#b83c6c"],
-          ["雪球 / 肉卷 / 咪咪", r.pets.xueqiu + " / " + r.pets.roujuan + " / " + r.pets.mimi + " 次", "#347765"]
+          ["全年聊天消息数", fmtNum(r.totalMsgs) + " 条", "#c83e6b"],
+          ["累计打字总字数", fmtNum(r.totalChars) + " 字", "#8d7ebc"],
+          ["相伴天数 / 最长连聊", r.activeDays + " 天 / " + r.maxStreak + " 天", "#4b9e82"],
+          ["全年巅峰热聊日", r.peakDay.date + " · " + fmtNum(r.peakDay.count) + " 条", "#c83e6b"],
+          ["年度最甜的一天", (swDay.date || r.peakDay.date) + (swDay.sweetCount ? (" · " + swDay.sweetCount + "次爱意") : ""), "#c83e6b"],
+          ["最晚熬夜陪伴纪录", r.latestNight.time + "（" + r.latestNight.date + "）", "#8d7ebc"],
+          ["表情包 / 分享照片", fmtNum(med.sticker || 0) + " 张 / " + fmtNum(med.image || 0) + " 张", "#c83e6b"],
+          ["雪球 / 肉卷 / 咪咪", r.pets.xueqiu + " / " + r.pets.roujuan + " / " + r.pets.mimi + " 次", "#4b9e82"]
         ];
         for (var i = 0; i < cards.length; i++) {
-          var col = i % 2;
-          var row = Math.floor(i / 2);
-          var cx = 88 + col * 462;
-          var cy = 314 + row * 172;
+          var col = i % 2, row = Math.floor(i / 2);
+          var cx = 88 + col * 462, cy = 304 + row * 168;
+          drawRoundedRect(ctx, cx, cy, 442, 146, 18);
           ctx.fillStyle = "#ffffff";
-          ctx.fillRect(cx, cy, 442, 148);
-          ctx.strokeStyle = "#edd3e0";
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(cx, cy, 442, 148);
-          ctx.fillStyle = "#806572";
-          ctx.font = "500 24px -apple-system, 'PingFang SC', sans-serif";
-          ctx.fillText(cards[i][0], cx + 26, cy + 50);
+          ctx.fill();
+          ctx.strokeStyle = "#efe0e5";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#7e656e";
+          ctx.font = "600 23px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+          ctx.fillText(cards[i][0], cx + 26, cy + 48);
           ctx.fillStyle = cards[i][2];
-          ctx.font = "700 34px -apple-system, 'PingFang SC', sans-serif";
-          ctx.fillText(cards[i][1], cx + 26, cy + 108, 392);
+          ctx.font = "800 33px 'SF Pro Rounded', ui-monospace, 'PingFang SC', sans-serif";
+          ctx.fillText(cards[i][1], cx + 26, cy + 106, 392);
         }
 
-        // 高频词云手账条
-        ctx.fillStyle = "#806572";
-        ctx.font = "600 24px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText("✨ 年度高频词云 TOP 8", 88, 1044);
+        // 高频词云 TOP 8 贴纸
+        ctx.fillStyle = "#7e656e";
+        ctx.font = "700 23px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.fillText("✦ 年度高频词云 TOP 8", 88, 1024);
         var topWords = (r.wordCloud || []).slice(0, 8);
-        var wx = 88, wy = 1072;
+        var wx = 88, wy = 1050;
         for (var wi = 0; wi < topWords.length; wi++) {
           var label = topWords[wi].word + " · " + fmtNum(topWords[wi].count);
-          ctx.font = "600 25px -apple-system, 'PingFang SC', sans-serif";
-          var tw = Math.min(260, ctx.measureText(label).width + 40);
-          if (wx + tw > 992) { wx = 88; wy += 66; }
-          ctx.fillStyle = wi < 3 ? "#fce0ec" : "#ffffff";
-          ctx.fillRect(wx, wy, tw, 50);
-          ctx.strokeStyle = "#e6b4ca";
+          ctx.font = "600 24px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+          var tw = Math.min(256, ctx.measureText(label).width + 38);
+          if (wx + tw > 992) { wx = 88; wy += 64; }
+          drawRoundedRect(ctx, wx, wy, tw, 48, 12);
+          ctx.fillStyle = wi < 3 ? "#fce6ee" : "#ffffff";
+          ctx.fill();
+          ctx.strokeStyle = wi < 3 ? "#f0b9cb" : "#efe0e5";
           ctx.lineWidth = 1.5;
-          ctx.strokeRect(wx, wy, tw, 50);
-          ctx.fillStyle = wi < 3 ? "#b83c6c" : "#5e3d4f";
-          ctx.fillText(label, wx + 20, wy + 34, tw - 28);
-          wx += tw + 14;
+          ctx.stroke();
+          ctx.fillStyle = wi < 3 ? "#c83e6b" : "#3b262d";
+          ctx.fillText(label, wx + 18, wy + 32, tw - 28);
+          wx += tw + 12;
         }
 
-        // 底部年度认证卡片
-        ctx.fillStyle = "#fff1f6";
-        ctx.fillRect(88, 1246, 904, 198);
-        ctx.strokeStyle = "#e0a9c3";
+        // 底部年度纪念信笺卡片
+        drawRoundedRect(ctx, 88, 1226, 904, 214, 22);
+        var gFoot = ctx.createLinearGradient(88, 1226, 88, 1440);
+        gFoot.addColorStop(0, "#fff8fa");
+        gFoot.addColorStop(1, "#fceef3");
+        ctx.fillStyle = gFoot;
+        ctx.fill();
+        ctx.strokeStyle = "#ecc4d4";
         ctx.lineWidth = 2;
-        ctx.strokeRect(88, 1246, 904, 198);
-        ctx.fillStyle = "#936225";
-        ctx.font = "700 36px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText(document.getElementById("award-rank").textContent, 120, 1316, 840);
-        ctx.fillStyle = "#5f4352";
-        ctx.font = "500 25px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText("愿 2027 年，我们继续把每一天都聊成甜度满格的童话 ♥", 120, 1378, 840);
-        ctx.fillStyle = "#806572";
-        ctx.font = "400 22px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText("100% 本地生成 · 零聊天原文上传 · 把日常，存成喜欢。", 120, 1422);
+        ctx.stroke();
 
-        ctx.fillStyle = "#a17d8e";
-        ctx.font = "500 22px -apple-system, 'PingFang SC', sans-serif";
-        ctx.fillText("OUR LITTLE WORLD · hoanghaiquan447-max.github.io/love-miao-le", 88, 1516);
+        ctx.fillStyle = "#c83e6b";
+        ctx.font = "800 36px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.fillText(document.getElementById("award-rank").textContent, 122, 1296, 836);
+        ctx.fillStyle = "#3b262d";
+        ctx.font = "500 25px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.fillText("下一年，也想和你一起写。把日常，存成永远。", 122, 1356, 836);
+        ctx.fillStyle = "#7e656e";
+        ctx.font = "400 21px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.fillText("100% 本地生成 · 零聊天原文上传 · OUR LITTLE WORLD", 122, 1404);
+
+        ctx.fillStyle = "#a78a94";
+        ctx.font = "600 21px ui-monospace, Consolas, monospace";
+        ctx.fillText("hoanghaiquan447-max.github.io/love-miao-le/report2026.html", 88, 1516);
 
         var a = document.createElement("a");
         a.download = "love-yearbook-" + (r.periodKey || "2026") + "-miao-le.png";
         a.href = c.toDataURL("image/png");
         a.click();
-        showToast("📸 1080×1620 粉樱手账高清长图已保存！");
+        showToast("📸 1080×1620 高清手账年度海报已保存！");
       });
 
-      buildDots();
+      initIntroSplash();
+      initStarfield();
+      buildNavigation();
       renderReport(buildDemoReport("2026"));
       goSlide(0);
 
-      // 暴露自动化校验钩子
       window.__LOVE_REPORT__ = {
         parseFileStreaming: parseFileStreaming,
         selectPeriod: function (k) { renderReport(buildDemoReport(k)); },
@@ -1659,6 +2507,8 @@
         goSlide: goSlide,
         getSlideIndex: function () { return currentSlide; },
         getSlideCount: function () { return slides.length; },
+        startAutoplay: startAutoplay,
+        stopAutoplay: stopAutoplay,
         launchSakuraConfetti: launchSakuraConfetti
       };
     })();
