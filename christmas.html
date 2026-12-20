@@ -1017,12 +1017,12 @@
       var nextSkyMeteorAt = 5.5;
       var snowFlakes = [];
 
-      // 树下 4 枚精致粉白银系发光圣诞礼盒（紧凑环绕树干底部，与两侧毛孩子彻底错开不叠压）
+      // 树下 4 枚精致粉白银系发光圣诞礼盒（收拢轨道半径，保证永不压住底部落款）
       var UNDER_GIFTS = [
-        { id: "ug-1", angle: -0.92, rad: 0.34, w: 19, h: 15, boxCol: "#ffb0da", ribCol: "#fff6fb", edgeCol: "#ffe0f0", phase: 0.2 },
-        { id: "ug-2", angle: -0.24, rad: 0.42, w: 22, h: 17, boxCol: "#f5c6e4", ribCol: "#ff72b0", edgeCol: "#ffffff", phase: 1.5 },
-        { id: "ug-3", angle:  0.46, rad: 0.40, w: 20, h: 16, boxCol: "#e6c8ff", ribCol: "#fff6fb", edgeCol: "#f7dcff", phase: 2.7 },
-        { id: "ug-4", angle:  1.15, rad: 0.34, w: 18, h: 14, boxCol: "#ff96cb", ribCol: "#ffe6f4", edgeCol: "#ffffff", phase: 4.1 }
+        { id: "ug-1", angle: -0.95, rad: 0.56, w: 20, h: 16, boxCol: "#ffb0da", ribCol: "#fff6fb", edgeCol: "#ffe0f0", phase: 0.2 },
+        { id: "ug-2", angle: -0.26, rad: 0.66, w: 24, h: 18, boxCol: "#f5c6e4", ribCol: "#ff72b0", edgeCol: "#ffffff", phase: 1.5 },
+        { id: "ug-3", angle:  0.46, rad: 0.62, w: 21, h: 16, boxCol: "#e6c8ff", ribCol: "#fff6fb", edgeCol: "#f7dcff", phase: 2.7 },
+        { id: "ug-4", angle:  1.12, rad: 0.54, w: 18, h: 15, boxCol: "#ff96cb", ribCol: "#ffe6f4", edgeCol: "#ffffff", phase: 4.1 }
       ];
       var GIFT_SURPRISES = [
         { tag: "🎁 圣诞礼盒 · 暖冬投喂券", title: "热腾腾霸王餐 & 奶茶不限量券", desc: "凭本礼盒随时召唤胡佳乐请客：热奶茶、烤肉、火锅或你当下最馋的任何一样，立刻安排！", note: "有效期：2026 圣诞至永远 · 仅限李昊淼本人使用 ♥" },
@@ -1036,19 +1036,6 @@
       ];
       var underGiftScreenBoxes = [];
       var giftSurpriseCursor = 0;
-
-      // 三只毛孩子（雪球布偶猫 / 肉卷奶油小狗 / 咪咪狸花猫）互动状态与头顶飘心
-      var petScreenBoxes = [];
-      var petHearts = [];
-      var petCelebrateSpawned = false;
-      var petOpenBurstSpawned = false;
-      var petClickBounce = { xueqiu: 0, roujuan: 0, mimi: 0 };
-      var petNuzzleHeartAt = 0;
-      var PET_TOASTS = {
-        xueqiu: "❄️ 布偶猫雪球优雅蹭了蹭你：愿妈妈李昊淼冬日温柔又闪亮～",
-        roujuan: "🐶 肉卷摇着尾巴开心跳起：汪汪！最喜欢妈妈李昊淼啦！",
-        mimi: "🐱 狸花猫咪咪抖抖耳朵：本喵替你守好树下的圣诞好运✨"
-      };
 
       var sleighState = { active: false, u: 0, dir: 1, nextAt: 13.5, yBase: 0.17 };
       var sleighTrail = [];
@@ -2702,870 +2689,6 @@
         if (giftBoxModal) giftBoxModal.hidden = false;
       }
 
-      /* =========================================================================
-       * 5B. 开场惊喜礼盒 + 三只毛孩子（布偶猫雪球 / 狸花猫咪咪 / 奶油卷毛小狗肉卷）
-       *     可爱日系插画风 + 柔和粉色星云发光描边 + 实时眼神追光 + 陪伴微互动
-       * ========================================================================= */
-      function spawnPetHeart(x, y, size) {
-        petHearts.push({
-          x: x + (Math.random() - 0.5) * 8,
-          y: y,
-          vy: -24 - Math.random() * 14,
-          vx: (Math.random() - 0.5) * 10,
-          size: size || 7.5,
-          life: 0,
-          maxLife: 1.45 + Math.random() * 0.45
-        });
-      }
-
-      function drawCuteHeart(ctx, x, y, s, fillCol, alpha) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.globalAlpha = alpha;
-        ctx.shadowColor = "rgba(255, 118, 192, 0.95)";
-        ctx.shadowBlur = 11;
-        ctx.fillStyle = fillCol;
-        ctx.beginPath();
-        ctx.moveTo(0, s * 0.45);
-        ctx.bezierCurveTo(-s * 1.08, -s * 0.16, -s * 0.74, -s * 1.14, 0, -s * 0.36);
-        ctx.bezierCurveTo(s * 0.74, -s * 1.14, s * 1.08, -s * 0.16, 0, s * 0.45);
-        ctx.closePath();
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = "rgba(124, 24, 72, 0.62)";
-        ctx.lineWidth = Math.max(1.0, s * 0.12);
-        ctx.stroke();
-        // 左上角柔白反光点，增强在亮色星尘前的立体可读性
-        ctx.fillStyle = "rgba(255, 248, 253, 0.90)";
-        ctx.beginPath();
-        ctx.ellipse(-s * 0.34, -s * 0.34, s * 0.18, s * 0.11, -0.55, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // 开场中央惊喜礼盒（0.0~0.90s 柔和淡入与三只毛孩子同框等待，0.90~1.35s 盒盖弹开放出光球，1.45s 渐隐融入树底星云）
-      function drawOpeningGiftBox(boxX, boxY, sc, alpha) {
-        if (storyTime > 1.75 || alpha <= 0.01) return;
-        var fadeIn = smoothstep(0.0, 0.35, storyTime);
-        var fadeOut = 1 - smoothstep(1.28, 1.72, storyTime);
-        var vis = fadeIn * fadeOut * alpha;
-        if (vis <= 0.01) return;
-
-        var openProg = easeOutCubic(clamp((storyTime - 0.90) / 0.35, 0, 1));
-        var tremble = (!prefersReducedMotion && storyTime > 0.62 && storyTime < 0.90) ? Math.sin(storyTime * 48) * 1.8 : 0;
-        var bw = 46 * sc;
-        var bh = 36 * sc;
-
-        fxCtx.save();
-        fxCtx.translate(boxX + tremble, boxY);
-        fxCtx.globalAlpha = vis;
-
-        // 礼盒底座粉钻星云光晕
-        var hg = fxCtx.createRadialGradient(0, 2, 2, 0, 2, bw * 1.35);
-        hg.addColorStop(0, "rgba(255, 182, 224, " + (0.42 + openProg * 0.35) + ")");
-        hg.addColorStop(0.55, "rgba(242, 138, 192, 0.16)");
-        hg.addColorStop(1, "rgba(0,0,0,0)");
-        fxCtx.fillStyle = hg;
-        fxCtx.beginPath();
-        fxCtx.ellipse(0, 6 * sc, bw * 1.3, bh * 0.48, 0, 0, Math.PI * 2);
-        fxCtx.fill();
-
-        // 打开瞬间盒内冲出的粉白星芒光柱
-        if (openProg > 0.02) {
-          fxCtx.save();
-          fxCtx.globalCompositeOperation = "lighter";
-          var beamH = 72 * sc * openProg;
-          var bg = fxCtx.createLinearGradient(0, -bh * 0.5, 0, -bh * 0.5 - beamH);
-          bg.addColorStop(0, "rgba(255, 246, 252, " + (0.75 * openProg) + ")");
-          bg.addColorStop(0.55, "rgba(255, 176, 220, " + (0.34 * openProg) + ")");
-          bg.addColorStop(1, "rgba(255, 176, 220, 0)");
-          fxCtx.fillStyle = bg;
-          fxCtx.beginPath();
-          fxCtx.moveTo(-bw * 0.38, -bh * 0.48);
-          fxCtx.lineTo(bw * 0.38, -bh * 0.48);
-          fxCtx.lineTo(bw * 0.85, -bh * 0.48 - beamH);
-          fxCtx.lineTo(-bw * 0.85, -bh * 0.48 - beamH);
-          fxCtx.closePath();
-          fxCtx.fill();
-          fxCtx.restore();
-        }
-
-        // 盒身（樱粉星云渐变 + 柔和粉白描边）
-        fxCtx.shadowColor = "rgba(255, 170, 218, 0.65)";
-        fxCtx.shadowBlur = 10 * sc;
-        var bodyGrad = fxCtx.createLinearGradient(-bw * 0.5, -bh, bw * 0.5, 0);
-        bodyGrad.addColorStop(0, "#ffd4ea");
-        bodyGrad.addColorStop(1, "#e884b6");
-        fxCtx.fillStyle = bodyGrad;
-        fxCtx.strokeStyle = "#fff2f9";
-        fxCtx.lineWidth = 1.6 * sc;
-        fxCtx.beginPath();
-        fxCtx.roundRect ? fxCtx.roundRect(-bw * 0.5, -bh * 0.78, bw, bh * 0.82, 5 * sc) : fxCtx.rect(-bw * 0.5, -bh * 0.78, bw, bh * 0.82);
-        fxCtx.fill();
-        fxCtx.stroke();
-
-        // 盒身丝带
-        fxCtx.fillStyle = "#fff5fa";
-        fxCtx.fillRect(-bw * 0.10, -bh * 0.78, bw * 0.20, bh * 0.82);
-        fxCtx.fillRect(-bw * 0.5, -bh * 0.43, bw, bh * 0.16);
-
-        // 礼盒盖（打开时优雅向左上方掀飞）
-        fxCtx.save();
-        fxCtx.translate(-openProg * 14 * sc, -bh * 0.78 - openProg * 18 * sc);
-        fxCtx.rotate(-openProg * 0.52);
-        fxCtx.fillStyle = "#ffe3f2";
-        fxCtx.strokeStyle = "#ffffff";
-        fxCtx.lineWidth = 1.5 * sc;
-        fxCtx.beginPath();
-        fxCtx.roundRect ? fxCtx.roundRect(-bw * 0.56, -bh * 0.22, bw * 1.12, bh * 0.26, 4 * sc) : fxCtx.rect(-bw * 0.56, -bh * 0.22, bw * 1.12, bh * 0.26);
-        fxCtx.fill();
-        fxCtx.stroke();
-        // 顶双耳蝴蝶结
-        fxCtx.strokeStyle = "#ff85bc";
-        fxCtx.lineWidth = 2.1 * sc;
-        fxCtx.beginPath();
-        fxCtx.moveTo(0, -bh * 0.22);
-        fxCtx.bezierCurveTo(-bw * 0.34, -bh * 0.68, -bw * 0.42, -bh * 0.24, 0, -bh * 0.22);
-        fxCtx.moveTo(0, -bh * 0.22);
-        fxCtx.bezierCurveTo(bw * 0.34, -bh * 0.68, bw * 0.42, -bh * 0.24, 0, -bh * 0.22);
-        fxCtx.stroke();
-        fxCtx.restore();
-
-        fxCtx.restore();
-      }
-
-      // 通用辅助：计算毛孩子眼珠追随目标的微偏移量
-      function computeLookOffset(petX, petY, targetX, targetY, maxX, maxY) {
-        var dx = targetX - petX;
-        var dy = targetY - petY;
-        var dist = Math.hypot(dx, dy) || 1;
-        return {
-          lx: clamp((dx / dist) * maxX, -maxX, maxX),
-          ly: clamp((dy / dist) * maxY, -maxY, maxY)
-        };
-      }
-
-      // 1. 布偶猫「雪球」：奶油白长毛、清澈蓝眼睛、粉色小鼻子、淡灰紫耳尖与蓬松摇曳大尾巴
-      function drawPetRagdoll(ctx, sc, look, blink, tailWag, eyeSparkle, leanX) {
-        ctx.save();
-        ctx.scale(sc, sc);
-        ctx.translate(leanX, 0);
-
-        // 脚下柔和粉星云小光晕
-        var g = ctx.createRadialGradient(0, 2, 2, 0, 2, 26);
-        g.addColorStop(0, "rgba(255, 186, 224, 0.30)");
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 25, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 柔和粉色星云描边发光
-        ctx.shadowColor = "rgba(255, 174, 218, 0.72)";
-        ctx.shadowBlur = 9;
-        ctx.strokeStyle = "#ffc0e0";
-        ctx.lineWidth = 1.6;
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-
-        // 蓬松长毛尾巴（优雅轻摇）
-        ctx.save();
-        ctx.translate(-12, -8);
-        ctx.rotate(-0.35 + tailWag * 0.30);
-        var tailGrad = ctx.createLinearGradient(0, 0, -14, -18);
-        tailGrad.addColorStop(0, "#fff8f2");
-        tailGrad.addColorStop(1, "#cab9d4");
-        ctx.fillStyle = tailGrad;
-        ctx.beginPath();
-        ctx.moveTo(0, 2);
-        ctx.bezierCurveTo(-12, 0, -20, -10, -14, -20);
-        ctx.bezierCurveTo(-10, -24, -4, -18, -6, -10);
-        ctx.bezierCurveTo(-7, -4, -2, -2, 2, -2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        // 奶油白蓬松坐姿身体 + 围脖胸毛
-        ctx.fillStyle = "#fff8f2";
-        ctx.beginPath();
-        ctx.moveTo(-13, 0);
-        ctx.quadraticCurveTo(-16, -15, -9, -24);
-        ctx.lineTo(9, -24);
-        ctx.quadraticCurveTo(16, -15, 13, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 蓬松白色胸毛绒领
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.moveTo(-8, -20);
-        ctx.quadraticCurveTo(-4, -13, 0, -16);
-        ctx.quadraticCurveTo(4, -13, 8, -20);
-        ctx.quadraticCurveTo(0, -23, -8, -20);
-        ctx.fill();
-
-        // 并拢优雅小前爪
-        ctx.strokeStyle = "#e8c4d8";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.ellipse(-4.5, -1.5, 3.8, 2.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(4.5, -1.5, 3.8, 2.5, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#fffaf6";
-        ctx.fill();
-        ctx.stroke();
-
-        // 头部（略带抬头微倾追随光球）
-        ctx.save();
-        ctx.translate(0, -32);
-        ctx.rotate(clamp(look.lx * 0.04, -0.10, 0.10));
-
-        // 重点色淡藕灰紫尖耳（布偶猫特征，加深色阶在暗夜星云下清晰可辨）
-        ctx.shadowColor = "rgba(255, 174, 218, 0.65)";
-        ctx.shadowBlur = 7;
-        ctx.strokeStyle = "#ffc0e0";
-        ctx.lineWidth = 1.5;
-        ctx.fillStyle = "#9d87ad";
-        // 左耳
-        ctx.beginPath();
-        ctx.moveTo(-13, -7); ctx.lineTo(-15, -20); ctx.lineTo(-4, -13); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        // 右耳
-        ctx.beginPath();
-        ctx.moveTo(13, -7); ctx.lineTo(15, -20); ctx.lineTo(4, -13); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        // 粉耳窝
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#f7bfd8";
-        ctx.beginPath();
-        ctx.moveTo(-11.5, -9); ctx.lineTo(-13, -16.5); ctx.lineTo(-6.5, -12); ctx.closePath();
-        ctx.moveTo(11.5, -9); ctx.lineTo(13, -16.5); ctx.lineTo(6.5, -12); ctx.closePath();
-        ctx.fill();
-
-        // 圆润长毛双颊大脸
-        ctx.shadowColor = "rgba(255, 174, 218, 0.65)";
-        ctx.shadowBlur = 8;
-        ctx.fillStyle = "#fff9f4";
-        ctx.strokeStyle = "#ffc0e0";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 15.5, 13.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        // 布偶猫柔和重点色眼罩晕染（淡淡藕紫灰）
-        ctx.fillStyle = "rgba(170, 148, 188, 0.36)";
-        ctx.beginPath();
-        ctx.ellipse(-7, -2.5, 5.8, 4.4, -0.15, 0, Math.PI * 2);
-        ctx.ellipse(7, -2.5, 5.8, 4.4, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 温润清澈天空蓝大眼睛（柔和深蓝瞳仁 + 双星高光 + 微笑弧上眼线）
-        if (blink) {
-          ctx.strokeStyle = "#5a4154";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(-6, -1, 3.2, 0.15, Math.PI - 0.15);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(6, -1, 3.2, 0.15, Math.PI - 0.15);
-          ctx.stroke();
-        } else {
-          var eyeXs = [-6, 6];
-          for (var e = 0; e < 2; e++) {
-            var ex = eyeXs[e], ey = -1.5;
-            var irisG = ctx.createRadialGradient(ex + look.lx * 0.5, ey + look.ly * 0.5 + 1.0, 0.5, ex + look.lx * 0.5, ey + look.ly * 0.5, 3.8);
-            irisG.addColorStop(0, "#86dcff");
-            irisG.addColorStop(0.65, "#3a9be8");
-            irisG.addColorStop(1, "#1e508f");
-            ctx.fillStyle = irisG;
-            ctx.beginPath();
-            ctx.arc(ex + look.lx * 0.55, ey + look.ly * 0.55, 3.6, 0, Math.PI * 2);
-            ctx.fill();
-            // 深宝石蓝瞳仁
-            ctx.fillStyle = "#143566";
-            ctx.beginPath();
-            ctx.arc(ex + look.lx, ey + look.ly - 0.2, 1.9, 0, Math.PI * 2);
-            ctx.fill();
-            // 柔和上眼睫线，消除呆板感
-            ctx.strokeStyle = "#5c4256";
-            ctx.lineWidth = 1.25;
-            ctx.beginPath();
-            ctx.arc(ex + look.lx * 0.45, ey + look.ly * 0.45, 3.7, Math.PI * 1.12, Math.PI * 1.88);
-            ctx.stroke();
-            // 双星白色高光点（礼盒打开/树成型时绽放明显十字星芒发亮）
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.arc(ex + look.lx - 1.15, ey + look.ly - 1.25, 1.3 + eyeSparkle * 0.95, 0, Math.PI * 2);
-            ctx.arc(ex + look.lx + 1.05, ey + look.ly + 1.0, 0.68 + eyeSparkle * 0.55, 0, Math.PI * 2);
-            ctx.fill();
-            if (eyeSparkle > 0.12) {
-              var sx = ex + look.lx - 0.6, sy = ey + look.ly - 0.8, sr = (2.6 + eyeSparkle * 2.4);
-              ctx.save();
-              ctx.shadowColor = "#bfefff";
-              ctx.shadowBlur = 7;
-              ctx.strokeStyle = "rgba(255, 255, 255, " + Math.min(1, eyeSparkle * 1.1) + ")";
-              ctx.lineWidth = 1.15;
-              ctx.beginPath();
-              ctx.moveTo(sx - sr, sy); ctx.lineTo(sx + sr, sy);
-              ctx.moveTo(sx, sy - sr); ctx.lineTo(sx, sy + sr);
-              ctx.stroke();
-              ctx.restore();
-            }
-          }
-        }
-
-        // 淡粉腮红 + 粉色小鼻子 + 温柔微笑猫嘴
-        ctx.fillStyle = "rgba(255, 152, 196, 0.45)";
-        ctx.beginPath();
-        ctx.ellipse(-10.5, 3, 2.8, 1.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(10.5, 3, 2.8, 1.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#ff82b0";
-        ctx.beginPath();
-        ctx.moveTo(-2, 1.8); ctx.lineTo(2, 1.8); ctx.lineTo(0, 4.0); ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = "#7a5368";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(0, 4.0); ctx.quadraticCurveTo(-2.5, 6.4, -4.5, 4.8);
-        ctx.moveTo(0, 4.0); ctx.quadraticCurveTo(2.5, 6.4, 4.5, 4.8);
-        ctx.stroke();
-
-        ctx.restore();
-        ctx.restore();
-      }
-
-      // 2. 狸花猫「咪咪」：棕灰虎斑纹、额头清晰 M 纹、翡翠绿眼睛、坐姿端正、耳朵偶尔轻抖
-      function drawPetTabby(ctx, sc, look, blink, tailWag, eyeSparkle, earTwitch, leanX) {
-        ctx.save();
-        ctx.scale(sc, sc);
-        ctx.translate(leanX, 0);
-
-        // 脚下柔和星云光晕
-        var g = ctx.createRadialGradient(0, 2, 2, 0, 2, 24);
-        g.addColorStop(0, "rgba(255, 186, 224, 0.26)");
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 23, 6.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.shadowColor = "rgba(255, 174, 218, 0.68)";
-        ctx.shadowBlur = 9;
-        ctx.strokeStyle = "#ffb8da";
-        ctx.lineWidth = 1.55;
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-
-        // 虎斑环纹尾巴（端庄轻卷摆动）
-        ctx.save();
-        ctx.translate(11, -5);
-        ctx.rotate(0.28 + tailWag * 0.22);
-        ctx.fillStyle = "#a69089";
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(12, 0, 18, -9, 13, -18);
-        ctx.bezierCurveTo(10, -21, 6, -17, 8, -11);
-        ctx.bezierCurveTo(9, -6, 4, -4, 0, -4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // 尾巴深棕虎斑环
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = "#5c4844";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(8, -5); ctx.lineTo(13, -6);
-        ctx.moveTo(10, -11); ctx.lineTo(14.5, -12);
-        ctx.stroke();
-        ctx.restore();
-
-        // 端正挺拔坐姿身躯（棕灰虎斑毛）
-        ctx.shadowColor = "rgba(255, 174, 218, 0.65)";
-        ctx.shadowBlur = 8;
-        ctx.fillStyle = "#b59f98";
-        ctx.strokeStyle = "#ffb8da";
-        ctx.lineWidth = 1.55;
-        ctx.beginPath();
-        ctx.moveTo(-11.5, 0);
-        ctx.quadraticCurveTo(-13.5, -15, -8.5, -24);
-        ctx.lineTo(8.5, -24);
-        ctx.quadraticCurveTo(13.5, -15, 11.5, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 白胸毛 + 身体侧面虎斑条纹
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#f9f1ee";
-        ctx.beginPath();
-        ctx.ellipse(0, -11, 5.2, 8.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#5d4945";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-11, -15); ctx.lineTo(-6.5, -14);
-        ctx.moveTo(-11.5, -9); ctx.lineTo(-7, -8.5);
-        ctx.moveTo(11, -15); ctx.lineTo(6.5, -14);
-        ctx.moveTo(11.5, -9); ctx.lineTo(7, -8.5);
-        ctx.stroke();
-
-        // 并拢小白袜前爪
-        ctx.fillStyle = "#fff8f6";
-        ctx.strokeStyle = "#d4a8be";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.ellipse(-4, -1.4, 3.4, 2.3, 0, 0, Math.PI * 2);
-        ctx.ellipse(4, -1.4, 3.4, 2.3, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // 头部
-        ctx.save();
-        ctx.translate(0, -32);
-        ctx.rotate(clamp(look.lx * 0.04, -0.10, 0.10));
-
-        // 左右尖耳（右耳支持偶尔灵动抖动 earTwitch！）
-        ctx.shadowColor = "rgba(255, 174, 218, 0.65)";
-        ctx.shadowBlur = 7;
-        ctx.strokeStyle = "#ffb8da";
-        ctx.lineWidth = 1.5;
-        ctx.fillStyle = "#8f7a74";
-        ctx.beginPath();
-        ctx.moveTo(-12.5, -6); ctx.lineTo(-14, -20); ctx.lineTo(-3.5, -12.5); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        ctx.save();
-        ctx.translate(8, -11);
-        ctx.rotate(earTwitch);
-        ctx.beginPath();
-        ctx.moveTo(4.5, 5); ctx.lineTo(6, -9); ctx.lineTo(-4.5, -1.5); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#f2b8cf";
-        ctx.beginPath();
-        ctx.moveTo(3, 3); ctx.lineTo(4.2, -5.5); ctx.lineTo(-1.8, -0.5); ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#f2b8cf";
-        ctx.beginPath();
-        ctx.moveTo(-11, -8); ctx.lineTo(-12.2, -16); ctx.lineTo(-6, -11.5); ctx.closePath();
-        ctx.fill();
-
-        // 头部圆轮廓
-        ctx.shadowColor = "rgba(255, 174, 218, 0.65)";
-        ctx.shadowBlur = 8;
-        ctx.fillStyle = "#b8a39c";
-        ctx.strokeStyle = "#ffb8da";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 14.5, 12.6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        // 嘴周奶油白毛
-        ctx.fillStyle = "#fbf4f1";
-        ctx.beginPath();
-        ctx.ellipse(0, 4.5, 6.8, 4.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 标志性狸花猫额头深棕「M」字虎斑纹 + 双颊斑纹
-        ctx.strokeStyle = "#54403c";
-        ctx.lineWidth = 1.45;
-        ctx.beginPath();
-        ctx.moveTo(-5, -9.8); ctx.lineTo(-3.2, -6.2); ctx.lineTo(0, -9.2); ctx.lineTo(3.2, -6.2); ctx.lineTo(5, -9.8);
-        ctx.moveTo(-13.2, -1.5); ctx.lineTo(-9.5, -0.8);
-        ctx.moveTo(-13, 2.0); ctx.lineTo(-9.5, 1.8);
-        ctx.moveTo(13.2, -1.5); ctx.lineTo(9.5, -0.8);
-        ctx.moveTo(13, 2.0); ctx.lineTo(9.5, 1.8);
-        ctx.stroke();
-
-        // 灵动翡翠绿眼睛（深翠瞳仁 + 柔和上眼线 + 双星白高光）
-        if (blink) {
-          ctx.strokeStyle = "#4d3838";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(-5.6, -1, 3.0, 0.15, Math.PI - 0.15);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(5.6, -1, 3.0, 0.15, Math.PI - 0.15);
-          ctx.stroke();
-        } else {
-          var eyeXs = [-5.6, 5.6];
-          for (var e = 0; e < 2; e++) {
-            var ex = eyeXs[e], ey = -1.2;
-            var greenG = ctx.createRadialGradient(ex + look.lx * 0.5, ey + look.ly * 0.5 + 1.0, 0.4, ex + look.lx * 0.5, ey + look.ly * 0.5, 3.6);
-            greenG.addColorStop(0, "#8ef2a9");
-            greenG.addColorStop(0.62, "#3bb86c");
-            greenG.addColorStop(1, "#1a5934");
-            ctx.fillStyle = greenG;
-            ctx.beginPath();
-            ctx.arc(ex + look.lx * 0.55, ey + look.ly * 0.55, 3.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#123b23";
-            ctx.beginPath();
-            ctx.arc(ex + look.lx, ey + look.ly - 0.2, 1.85, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#4c3837";
-            ctx.lineWidth = 1.25;
-            ctx.beginPath();
-            ctx.arc(ex + look.lx * 0.45, ey + look.ly * 0.45, 3.55, Math.PI * 1.12, Math.PI * 1.88);
-            ctx.stroke();
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.arc(ex + look.lx - 1.05, ey + look.ly - 1.15, 1.25 + eyeSparkle * 0.95, 0, Math.PI * 2);
-            ctx.arc(ex + look.lx + 0.95, ey + look.ly + 0.9, 0.65 + eyeSparkle * 0.55, 0, Math.PI * 2);
-            ctx.fill();
-            if (eyeSparkle > 0.12) {
-              var gx = ex + look.lx - 0.5, gy = ey + look.ly - 0.7, gr = (2.5 + eyeSparkle * 2.3);
-              ctx.save();
-              ctx.shadowColor = "#c8ffda";
-              ctx.shadowBlur = 7;
-              ctx.strokeStyle = "rgba(255, 255, 255, " + Math.min(1, eyeSparkle * 1.1) + ")";
-              ctx.lineWidth = 1.15;
-              ctx.beginPath();
-              ctx.moveTo(gx - gr, gy); ctx.lineTo(gx + gr, gy);
-              ctx.moveTo(gx, gy - gr); ctx.lineTo(gx, gy + gr);
-              ctx.stroke();
-              ctx.restore();
-            }
-          }
-        }
-
-        // 小粉棕鼻 + 微笑猫嘴
-        ctx.fillStyle = "#e88da8";
-        ctx.beginPath();
-        ctx.moveTo(-1.8, 1.8); ctx.lineTo(1.8, 1.8); ctx.lineTo(0, 3.8); ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "#5b4445";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(0, 3.8); ctx.quadraticCurveTo(-2.2, 6.0, -4.0, 4.5);
-        ctx.moveTo(0, 3.8); ctx.quadraticCurveTo(2.2, 6.0, 4.0, 4.5);
-        ctx.stroke();
-
-        ctx.restore();
-        ctx.restore();
-      }
-
-      // 3. 小狗「肉卷」：奶油色蓬松卷毛、吐着粉色小舌头、戴明亮黄色小胸背带、笑得最开心、尾巴摇得最欢
-      function drawPetRoujuan(ctx, sc, look, blink, tailWag, excited, leanX) {
-        ctx.save();
-        ctx.scale(sc, sc);
-        ctx.translate(leanX, 0);
-
-        // 脚下柔和星云光晕
-        var g = ctx.createRadialGradient(0, 2, 2, 0, 2, 25);
-        g.addColorStop(0, "rgba(255, 194, 224, 0.32)");
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.ellipse(0, 2, 24, 6.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.shadowColor = "rgba(255, 174, 218, 0.72)";
-        ctx.shadowBlur = 9;
-        ctx.strokeStyle = "#ffc2e2";
-        ctx.lineWidth = 1.6;
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-
-        // 欢快高频摇摆的卷毛小短尾
-        ctx.save();
-        ctx.translate(10, -9);
-        ctx.rotate(0.35 + tailWag * 0.55);
-        ctx.fillStyle = "#f5dfbe";
-        ctx.beginPath();
-        ctx.ellipse(6, -4, 6.5, 4.2, -0.45, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        // 奶油色圆滚滚卷毛身体
-        ctx.fillStyle = "#f7e4c7";
-        ctx.beginPath();
-        ctx.moveTo(-12, 0);
-        ctx.quadraticCurveTo(-15, -13, -9, -22);
-        ctx.lineTo(9, -22);
-        ctx.quadraticCurveTo(15, -13, 12, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 标志性「明亮黄色小胸背带」+ 胸前银白小爱心扣
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#ffd64f";
-        ctx.strokeStyle = "#e69c18";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(-10.5, -18.5);
-        ctx.lineTo(10.5, -18.5);
-        ctx.lineTo(12.2, -11.0);
-        ctx.lineTo(-12.2, -11.0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // 胸背带 V 形前带与小徽章
-        ctx.fillStyle = "#ffca28";
-        ctx.fillRect(-2.4, -18.5, 4.8, 12);
-        ctx.fillStyle = "#fff8fc";
-        ctx.beginPath();
-        ctx.arc(0, -13.5, 2.3, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 圆滚滚小前爪
-        ctx.fillStyle = "#f8e8cf";
-        ctx.strokeStyle = "#e5b8ce";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.ellipse(-4.8, -1.6, 3.8, 2.6, 0, 0, Math.PI * 2);
-        ctx.ellipse(4.8, -1.6, 3.8, 2.6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // 头部（奶油色蓬松云朵卷毛 + 垂落卷毛大耳朵）
-        ctx.save();
-        ctx.translate(0, -30);
-        ctx.rotate(clamp(look.lx * 0.045, -0.11, 0.11));
-
-        ctx.shadowColor = "rgba(255, 174, 218, 0.68)";
-        ctx.shadowBlur = 8;
-        ctx.strokeStyle = "#ffc2e2";
-        ctx.lineWidth = 1.5;
-
-        // 两侧毛茸茸垂耳（微微随跳跃晃动）
-        ctx.fillStyle = "#ebd0aa";
-        ctx.beginPath();
-        ctx.ellipse(-14.5, 1.5 - excited * 2, 5.4, 9.2, 0.24, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.beginPath();
-        ctx.ellipse(14.5, 1.5 - excited * 2, 5.4, 9.2, -0.24, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-
-        // 蓬松云朵卷毛圆头（多圆弧模拟泰迪卷毛质感）
-        ctx.fillStyle = "#f8e5c8";
-        ctx.beginPath();
-        ctx.arc(-5, -9, 6.2, 0, Math.PI * 2);
-        ctx.arc(5, -9, 6.2, 0, Math.PI * 2);
-        ctx.arc(0, -10.5, 6.8, 0, Math.PI * 2);
-        ctx.ellipse(0, 0, 14.2, 12.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        // 奶油卷毛刘海微高光
-        ctx.fillStyle = "#fff4e4";
-        ctx.beginPath();
-        ctx.arc(-3, -9.2, 3.2, 0, Math.PI * 2);
-        ctx.arc(3.5, -8.8, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 圆亮黑棕笑眼（兴奋跳起时笑成弯弯月牙，平时圆亮追光！）
-        if (blink || excited > 0.45) {
-          ctx.strokeStyle = "#4d332c";
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.arc(-5.2, -1.2, 3.0, Math.PI + 0.3, -0.3);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(5.2, -1.2, 3.0, Math.PI + 0.3, -0.3);
-          ctx.stroke();
-        } else {
-          var eyeXs = [-5.4, 5.4];
-          for (var e = 0; e < 2; e++) {
-            var ex = eyeXs[e], ey = -1.6;
-            ctx.fillStyle = "#3f2722";
-            ctx.beginPath();
-            ctx.arc(ex + look.lx * 0.75, ey + look.ly * 0.75, 3.0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.arc(ex + look.lx * 0.75 - 0.9, ey + look.ly * 0.75 - 1.0, 1.15, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        // 暖粉腮红
-        ctx.fillStyle = "rgba(255, 146, 188, 0.46)";
-        ctx.beginPath();
-        ctx.ellipse(-9.5, 2.6, 2.6, 1.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(9.5, 2.6, 2.6, 1.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 巧克力小圆鼻 + 开心大笑嘴 + 俏皮吐出的粉色小舌头！
-        ctx.fillStyle = "#52322c";
-        ctx.beginPath();
-        ctx.ellipse(0, 1.6, 2.5, 1.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 吐出的粉色小舌头（微随呼吸/欢喜晃动）
-        ctx.fillStyle = "#ff78a8";
-        ctx.strokeStyle = "#d95082";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.ellipse(0, 6.4, 2.8, 3.4, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = "#5a3a33";
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.moveTo(0, 3.3); ctx.quadraticCurveTo(-2.6, 6.2, -5.0, 4.4);
-        ctx.moveTo(0, 3.3); ctx.quadraticCurveTo(2.6, 6.2, 5.0, 4.4);
-        ctx.stroke();
-
-        ctx.restore();
-        ctx.restore();
-      }
-
-      // 统一调度：开场礼盒与三只毛孩子全流程剧情渲染（淡入等待 → 礼盒开启光球飞出 → 追光织树 → 成型齐蹦冒心 → 树下温馨陪伴）
-      function drawChristmasPetsAndIntroBox(dt, totalYaw, orbScreenX, orbScreenY, alpha) {
-        petScreenBoxes = [];
-        if (alpha <= 0.02) return;
-
-        var treeBotPt = project3D(0, TREE_BOT_Y - 0.02, 0.16, 0);
-        var safeFloorY = getTitleSafeY() - (isMobile ? 10 : 12);
-        var petBaseY = Math.min(treeBotPt.sy + (isMobile ? 4 : 6), safeFloorY);
-        var sc = isMobile ? (W <= 375 ? 0.64 : 0.72) : clamp(W / 1280, 0.86, 1.06);
-
-        // 1. 绘制开场中央惊喜礼盒（0.0~1.72s）
-        var boxX = W * 0.5;
-        var boxY = petBaseY - 2 * sc;
-        drawOpeningGiftBox(boxX, boxY, sc, alpha);
-
-        // 礼盒打开瞬间（0.90s）迸发一簇星芒火花
-        if (!petOpenBurstSpawned && storyTime >= 0.90) {
-          petOpenBurstSpawned = true;
-          spawnClickSparks(boxX, boxY - 24 * sc);
-        }
-
-        // 2. 计算三只毛孩子的平滑位置过渡（开场围坐礼盒旁并保留均衡呼吸间距 → 成树后优雅守在树下两侧与礼物盒旁）
-        var fadeIn = smoothstep(0.0, 0.38, storyTime);
-        var spreadProg = easeInOutCubic(clamp((storyTime - 1.35) / 2.4, 0, 1));
-        var openOff = isMobile ? { xq: -98, rj: -56, mm: 64 } : { xq: -118, rj: -64, mm: 86 };
-        var treeOff = isMobile ? { xq: -124, rj: -72, mm: 114 } : { xq: -186, rj: -122, mm: 168 };
-
-        var xqX = clamp(W * 0.5 + lerp(openOff.xq, treeOff.xq, spreadProg) * sc, 28, W - 28);
-        var rjX = clamp(W * 0.5 + lerp(openOff.rj, treeOff.rj, spreadProg) * sc, 28, W - 28);
-        var mmX = clamp(W * 0.5 + lerp(openOff.mm, treeOff.mm, spreadProg) * sc, 28, W - 28);
-
-        // 3. 视线追踪目标（0~0.90s 盯着礼盒；0.90~5.55s 紧跟飞出并螺旋上升的光球/星星；成型后温柔注视树冠与彼此）
-        var lookTargetX = boxX;
-        var lookTargetY = boxY - 14 * sc;
-        if (storyTime >= 5.55) {
-          var topPt = project3D(0, TREE_TOP_Y * 0.45, 0, totalYaw);
-          lookTargetX = topPt.sx;
-          lookTargetY = topPt.sy;
-        } else if (storyTime >= 0.90) {
-          lookTargetX = orbScreenX;
-          lookTargetY = orbScreenY;
-        }
-
-        // 4. 剧情动作（礼盒开启瞬间肉卷小跳 + 双猫眼亮；成型 5.05s 三只一起开心蹦起并冒出小爱心；成型后偶尔互相蹭蹭）
-        var motionScale = prefersReducedMotion ? 0.55 : 1.0;
-        var jumpScale = prefersReducedMotion ? 0.84 : 1.0;
-        var openExcited = Math.sin(clamp((storyTime - 0.90) / 0.44, 0, 1) * Math.PI);
-        var eyeSparkle = (
-          smoothstep(0.88, 1.04, storyTime) * (1 - smoothstep(1.60, 2.20, storyTime)) +
-          smoothstep(4.95, 5.20, storyTime) * (1 - smoothstep(5.80, 6.50, storyTime))
-        );
-
-        var celebXQ = Math.sin(clamp((storyTime - 5.05) / 0.50, 0, 1) * Math.PI);
-        var celebRJ = Math.sin(clamp((storyTime - 5.09) / 0.50, 0, 1) * Math.PI);
-        var celebMM = Math.sin(clamp((storyTime - 5.13) / 0.50, 0, 1) * Math.PI);
-
-        // 成型瞬间头顶各冒出醒目粉色小爱心
-        if (!petCelebrateSpawned && storyTime >= 5.05) {
-          petCelebrateSpawned = true;
-          spawnPetHeart(xqX, petBaseY - 62 * sc, 10.2 * sc);
-          spawnPetHeart(rjX, petBaseY - 66 * sc, 10.8 * sc);
-          spawnPetHeart(mmX, petBaseY - 62 * sc, 10.2 * sc);
-        }
-
-        // 成型后周期性温馨「互相蹭一下」（每 8.5 秒雪球与肉卷轻靠彼此并冒出一颗共同小爱心）
-        var nuzzlePhase = (storyTime > 7.2) ? ((storyTime - 7.2) % 8.5) : 99;
-        var nuzzleAmt = nuzzlePhase < 1.6 ? Math.sin((nuzzlePhase / 1.6) * Math.PI) * motionScale : 0;
-        if (nuzzleAmt > 0.48 && storyTime - petNuzzleHeartAt > 5.0) {
-          petNuzzleHeartAt = storyTime;
-          spawnPetHeart((xqX + rjX) * 0.5, petBaseY - 54 * sc, 8.6 * sc);
-        }
-
-        // 点击宠物触发的开心蹦跳衰减
-        petClickBounce.xueqiu = Math.max(0, petClickBounce.xueqiu - dt * 2.4);
-        petClickBounce.roujuan = Math.max(0, petClickBounce.roujuan - dt * 2.4);
-        petClickBounce.mimi = Math.max(0, petClickBounce.mimi - dt * 2.4);
-
-        var xqJump = (celebXQ * 21 * jumpScale + Math.sin(petClickBounce.xueqiu * Math.PI) * 14) * sc;
-        var rjJump = (openExcited * 20 * jumpScale + celebRJ * 22 * jumpScale + Math.sin(petClickBounce.roujuan * Math.PI) * 16) * sc;
-        var mmJump = (celebMM * 21 * jumpScale + Math.sin(petClickBounce.mimi * Math.PI) * 14) * sc;
-
-        // 独立眨眼、尾巴摇摆与狸花猫耳朵偶尔轻抖
-        var blinkXQ = !prefersReducedMotion && ((storyTime + 0.7) % 4.3 > 4.14);
-        var blinkRJ = !prefersReducedMotion && ((storyTime + 2.1) % 3.9 > 3.76);
-        var blinkMM = !prefersReducedMotion && ((storyTime + 3.4) % 4.8 > 4.64);
-        var wagXQ = prefersReducedMotion ? 0 : Math.sin(storyTime * 2.4);
-        var wagRJ = prefersReducedMotion ? 0 : Math.sin(storyTime * (openExcited > 0.05 || celebRJ > 0.05 ? 16 : 9.2));
-        var wagMM = prefersReducedMotion ? 0 : Math.sin(storyTime * 2.0 + 1.1);
-        var mmEarCycle = (storyTime + 1.4) % 3.8;
-        var mmEarTwitch = (!prefersReducedMotion && mmEarCycle < 0.28) ? Math.sin((mmEarCycle / 0.28) * Math.PI * 2) * 0.22 : 0;
-
-        // 成型后温和退居配角亮度（0.90），绝不抢粉钻圣诞树风头
-        var petAlpha = fadeIn * alpha * lerp(0.98, 0.90, spreadProg);
-
-        // 绘制三只毛孩子
-        fxCtx.save();
-        fxCtx.globalAlpha = petAlpha;
-
-        // 布偶猫雪球
-        fxCtx.save();
-        fxCtx.translate(xqX, petBaseY - xqJump);
-        drawPetRagdoll(fxCtx, sc, computeLookOffset(xqX, petBaseY - 32 * sc, nuzzleAmt > 0.2 ? rjX : lookTargetX, lookTargetY, 1.9, 1.7), blinkXQ, wagXQ, eyeSparkle, nuzzleAmt * 6);
-        fxCtx.restore();
-
-        // 小狗肉卷
-        fxCtx.save();
-        fxCtx.translate(rjX, petBaseY + 3 * sc - rjJump);
-        drawPetRoujuan(fxCtx, sc, computeLookOffset(rjX, petBaseY - 28 * sc, nuzzleAmt > 0.2 ? xqX : lookTargetX, lookTargetY, 1.9, 1.7), blinkRJ, wagRJ, Math.max(openExcited, celebRJ, petClickBounce.roujuan), -nuzzleAmt * 6);
-        fxCtx.restore();
-
-        // 狸花猫咪咪
-        fxCtx.save();
-        fxCtx.translate(mmX, petBaseY - mmJump);
-        drawPetTabby(fxCtx, sc, computeLookOffset(mmX, petBaseY - 32 * sc, lookTargetX, lookTargetY, 1.9, 1.7), blinkMM, wagMM, eyeSparkle, mmEarTwitch, 0);
-        fxCtx.restore();
-
-        fxCtx.restore();
-
-        // 记录点击碰撞区
-        petScreenBoxes.push({ id: "xueqiu", x: xqX, y: petBaseY - 22 * sc, r: 28 * sc });
-        petScreenBoxes.push({ id: "roujuan", x: rjX, y: petBaseY - 20 * sc, r: 28 * sc });
-        petScreenBoxes.push({ id: "mimi", x: mmX, y: petBaseY - 22 * sc, r: 28 * sc });
-
-        // 5. 绘制毛孩子头顶飘升的粉色小爱心（使用 source-over + 暗粉描边与柔发光，确保叠在亮色螺旋光带前依然清晰醒目）
-        if (petHearts.length > 0) {
-          fxCtx.save();
-          fxCtx.globalCompositeOperation = "source-over";
-          for (var hi = petHearts.length - 1; hi >= 0; hi--) {
-            var ph = petHearts[hi];
-            ph.life += dt;
-            if (ph.life >= ph.maxLife) { petHearts.splice(hi, 1); continue; }
-            ph.x += ph.vx * dt;
-            ph.y += ph.vy * dt;
-            var lifeRatio = ph.life / ph.maxLife;
-            var hf = Math.min(1, ph.life / 0.16) * (1 - smoothstep(0.72, 1.0, lifeRatio));
-            drawCuteHeart(fxCtx, ph.x, ph.y, ph.size, "#ff5ea8", hf * 0.98);
-          }
-          fxCtx.restore();
-        }
-      }
-
       function hexToRgba(hex, a) {
         var n = parseInt(hex.slice(1), 16);
         return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
@@ -3610,20 +2733,20 @@
 
         updateAudioBeat(dt);
 
-        // 恢复经典星笔螺旋织树动画 + 开场礼盒与三只毛孩子同框互动：
-        // 0.00~0.90s: 开场礼盒与三只毛孩子（雪球/肉卷/咪咪）柔和淡入等待惊喜（0.25s 标题淡入，0.60s 落款淡入）
-        // 0.90~1.35s: 礼盒盖弹开、光球粉钻星飞出！肉卷开心小跳、双猫眼亮、三只同时抬头追光
-        // 1.35~5.05s: 领飞光球星沿螺旋自下而上织出整棵粉钻树，三只视线全程追随光球
-        // 5.05~5.65s: 登顶树尖亮起璀璨粉钻星与心晕，三只齐蹦并头顶冒出小爱心
-        // 5.65s+:     树下两侧与礼物盒旁温柔陪伴（眨眼/摇尾/抖耳/互相蹭蹭）
+        // 恢复经典星笔螺旋织树动画（同时让标题与祝福在开场 1 秒内柔和显现，既保留仪式感又不冷场）：
+        // 0.00~0.65s: 水晶星于冰湖悬停呼吸 + 冰面倒影（0.25s 标题淡入，0.60s 落款淡入）
+        // 0.65~1.05s: 水晶星优雅弧线掠向螺旋底端起点 (u=0)
+        // 1.05~4.85s: 领飞水晶星沿 5.2 圈螺旋自下而上飞升，实时织出粉钻树体、切面层次、珍珠链、挂件与灯串
+        // 4.85~5.45s: 登顶树尖正中，8 道针状星芒璀璨绽放
+        // 5.45s+:     进入优雅巡航与呼吸
         var specialMorph = Math.max(heartMorph, textMorph);
-        var growProgress = smoothstep(1.35, 5.05, storyTime);
-        var ringExpand   = smoothstep(1.10, 4.90, storyTime);
+        var growProgress = prefersReducedMotion ? 1.0 : smoothstep(1.05, 4.85, storyTime);
+        var ringExpand   = prefersReducedMotion ? 1.0 : smoothstep(0.85, 4.65, storyTime);
         var treeOnlyVis  = 1 - specialMorph;
 
         if (titleOverlay) {
-          var showTitle = viewMode === "tree" && storyTime >= 0.25;
-          var showSub   = viewMode === "tree" && storyTime >= 0.60;
+          var showTitle = viewMode === "tree" && (prefersReducedMotion || storyTime >= 0.25);
+          var showSub   = viewMode === "tree" && (prefersReducedMotion || storyTime >= 0.60);
           titleOverlay.classList.toggle("is-title-visible", showTitle);
           titleOverlay.classList.toggle("is-sub-visible", showSub);
         }
@@ -3648,16 +2771,16 @@
         drawFairyLights(growProgress, totalYaw, treeOnlyVis);
 
         // D3. 树周围缓慢上升的星尘、雪花与粉色爱心光点
-        var ffVis = smoothstep(4.0, 5.6, storyTime) * treeOnlyVis;
+        var ffVis = (prefersReducedMotion ? 0.75 : smoothstep(3.8, 5.5, storyTime)) * treeOnlyVis;
         drawRisingFireflies(dt, totalYaw, ffVis);
 
         // E. 错落粉钻/水晶球/蝴蝶结/雪花/小礼盒挂件（指针划过自动阻尼微摇晃）
         drawWireOrnaments(dt, growProgress, totalYaw, treeOnlyVis);
 
         // F. 云端双人许愿礼盒挂坠 + 树下精致粉白礼物盒 + 驯鹿雪橇
-        var wishVis = smoothstep(5.2, 6.1, storyTime) * treeOnlyVis;
+        var wishVis = (prefersReducedMotion ? 1.0 : smoothstep(5.0, 5.9, storyTime)) * treeOnlyVis;
         drawWishStars(totalYaw, wishVis);
-        var underGiftVis = smoothstep(4.8, 5.7, storyTime) * treeOnlyVis;
+        var underGiftVis = (prefersReducedMotion ? 1.0 : smoothstep(4.7, 5.6, storyTime)) * treeOnlyVis;
         drawUnderTreeGifts(totalYaw, underGiftVis);
         drawReindeerSleigh(dt, treeOnlyVis);
 
@@ -3699,43 +2822,57 @@
           fxCtx.restore();
         }
 
-        if (toastEl && storyTime > 2.2 && toastEl.textContent && toastEl.textContent.indexOf("拆礼盒") !== -1) {
-          toastEl.classList.remove("show");
-        }
-
-        // H. 多面体粉钻五角星光球（从开场礼盒口直冲飞出 → 沿螺旋领飞织树 → 登顶绽放 8 道针芒）
-        var orbScreenX = W * 0.5;
-        var orbScreenY = H * 0.42;
+        // H. 多面体粉钻五角星经典领飞开场（悬停倒影 → 弧线起飞 → 沿螺旋领飞织树 → 登顶绽放 8 道针芒）
         if (treeOnlyVis > 0.02) {
           var vc = getViewCenter();
           var baseStarR = clamp(vc.scale * 0.105, 17, 36);
-          var starPos3D = null, starR = baseStarR, raySc = 1.0;
+          var starPos3D, starR, raySc;
 
-          if (storyTime < 0.90) {
-            // 礼盒打开前：光球藏在礼盒里微微透出粉光（三只毛孩子聚焦礼盒）
-            var boxPt = project3D(0, TREE_BOT_Y + 0.02, 0.16, 0);
-            orbScreenX = boxPt.sx;
-            orbScreenY = boxPt.sy;
-            starPos3D = null;
-          } else if (storyTime < 1.35) {
-            // 礼盒打开瞬间：核心粉白光球从盒口笔直腾空跃出，再优雅掠向螺旋起点！
-            var lu = easeInOutCubic((storyTime - 0.90) / 0.45);
+          if (prefersReducedMotion) {
+            starPos3D = { x: 0, y: TREE_TOP_Y + 0.06, z: 0 };
+            starR = baseStarR;
+            raySc = 1.05;
+          } else if (storyTime < 0.65) {
+            // 悬停湖面中央 + 淡粉湖面倒影
+            var hoverY = -0.46 + Math.sin(storyTime * 3.0) * 0.03;
+            starPos3D = { x: 0, y: hoverY, z: 0.24 };
+            starR = baseStarR * 0.92;
+            raySc = 0.78 + 0.14 * Math.sin(storyTime * 3.4);
+
+            var rPt = project3D(0, TREE_BOT_Y - 0.06, 0.24, totalYaw);
+            fxCtx.save();
+            fxCtx.globalCompositeOperation = "lighter";
+            var rg = fxCtx.createRadialGradient(rPt.sx, rPt.sy, 1, rPt.sx, rPt.sy, baseStarR * 1.8);
+            rg.addColorStop(0, hexToRgba(PALETTES[paletteIdx].rayTint, 0.30));
+            rg.addColorStop(1, "rgba(0,0,0,0)");
+            fxCtx.fillStyle = rg;
+            fxCtx.save();
+            fxCtx.translate(rPt.sx, rPt.sy);
+            fxCtx.scale(1.5, 0.35);
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, baseStarR * 1.7, 0, Math.PI * 2);
+            fxCtx.fill();
+            fxCtx.restore();
+            fxCtx.restore();
+          } else if (storyTime < 1.05) {
+            // 弧线起飞掠向螺旋起点
+            var lu = easeInOutCubic((storyTime - 0.65) / 0.40);
             var startSp = getSpiralPoint(0);
             starPos3D = {
-              x: lerp(0, startSp.x, Math.pow(lu, 2.2)),
-              y: lerp(TREE_BOT_Y + 0.14, startSp.y, lu) + Math.sin(lu * Math.PI) * 0.72,
-              z: lerp(0.18, startSp.z, lu) + Math.sin(lu * Math.PI) * 0.12
+              x: lerp(0, startSp.x, lu) - Math.sin(lu * Math.PI) * 0.40,
+              y: lerp(-0.46, startSp.y, lu) + Math.sin(lu * Math.PI) * 0.12,
+              z: lerp(0.24, startSp.z, lu) + Math.sin(lu * Math.PI) * 0.24
             };
-            starR = baseStarR * lerp(0.66, 0.84, lu);
-            raySc = lerp(0.85, 1.02, lu);
-          } else if (storyTime < 5.05) {
+            starR = baseStarR * lerp(0.92, 0.74, lu);
+            raySc = 0.88;
+          } else if (storyTime < 4.85) {
             // 领飞织树：紧贴螺旋光带最前端盘旋飞升！
             starPos3D = getSpiralPoint(growProgress);
-            starR = baseStarR * lerp(0.72, 0.95, growProgress);
-            raySc = lerp(0.82, 0.98, growProgress);
+            starR = baseStarR * lerp(0.70, 0.95, growProgress);
+            raySc = lerp(0.80, 0.98, growProgress);
           } else {
             // 登顶树尖正中，8 道针状星芒璀璨绽放！
-            var bloom = smoothstep(5.05, 5.65, storyTime);
+            var bloom = smoothstep(4.85, 5.45, storyTime);
             var peakFlash = Math.sin(bloom * Math.PI) * 0.42;
             var endSp = getSpiralPoint(1.0);
             starPos3D = {
@@ -3747,43 +2884,9 @@
             raySc = lerp(0.98, 1.14, bloom) + peakFlash;
           }
 
-          if (starPos3D) {
-            var sp2d = project3D(starPos3D.x, starPos3D.y, starPos3D.z, totalYaw);
-            orbScreenX = sp2d.sx;
-            orbScreenY = sp2d.sy;
-            // 0.90~1.35s 礼盒弹出光球专属光核晕与向上光尾，让"光球飞出"一眼聚焦
-            if (storyTime >= 0.90 && storyTime < 1.35) {
-              var boxMouth = project3D(0, TREE_BOT_Y + 0.08, 0.16, 0);
-              fxCtx.save();
-              fxCtx.globalCompositeOperation = "lighter";
-              var trailG = fxCtx.createLinearGradient(boxMouth.sx, boxMouth.sy, sp2d.sx, sp2d.sy);
-              trailG.addColorStop(0, "rgba(255, 196, 232, 0.06)");
-              trailG.addColorStop(0.55, "rgba(255, 178, 224, 0.52)");
-              trailG.addColorStop(1, "rgba(255, 250, 254, 0.95)");
-              fxCtx.strokeStyle = trailG;
-              fxCtx.lineWidth = Math.max(3.0, starR * 0.24);
-              fxCtx.lineCap = "round";
-              fxCtx.beginPath();
-              fxCtx.moveTo(boxMouth.sx, boxMouth.sy);
-              fxCtx.lineTo(sp2d.sx, sp2d.sy);
-              fxCtx.stroke();
-              var orbGlow = fxCtx.createRadialGradient(sp2d.sx, sp2d.sy, 0, sp2d.sx, sp2d.sy, starR * 2.15);
-              orbGlow.addColorStop(0, "rgba(255, 255, 255, 0.96)");
-              orbGlow.addColorStop(0.28, "rgba(255, 214, 240, 0.72)");
-              orbGlow.addColorStop(0.65, "rgba(255, 146, 206, 0.26)");
-              orbGlow.addColorStop(1, "rgba(255, 146, 206, 0)");
-              fxCtx.fillStyle = orbGlow;
-              fxCtx.beginPath();
-              fxCtx.arc(sp2d.sx, sp2d.sy, starR * 2.15, 0, Math.PI * 2);
-              fxCtx.fill();
-              fxCtx.restore();
-            }
-            drawCrystalStar(sp2d.sx, sp2d.sy, starR * sp2d.p, raySc, treeOnlyVis);
-          }
+          var sp2d = project3D(starPos3D.x, starPos3D.y, starPos3D.z, totalYaw);
+          drawCrystalStar(sp2d.sx, sp2d.sy, starR * sp2d.p, raySc, treeOnlyVis);
         }
-
-        // H2. 开场惊喜礼盒 + 三只毛孩子（雪球布偶猫 / 肉卷小狗 / 咪咪狸花猫）全程联动渲染
-        drawChristmasPetsAndIntroBox(dt, totalYaw, orbScreenX, orbScreenY, treeOnlyVis);
 
         // I. 全屏稀疏极细微雪（移动端减量、遵守 prefers-reduced-motion）
         var snowBoost = blizzardTimer > 0 ? (1 + Math.min(1, blizzardTimer) * 2.6) : 1;
@@ -4206,16 +3309,12 @@
         userYaw = 0;
         userYawVel = 0;
         clickSparks.length = 0;
-        petHearts.length = 0;
-        petCelebrateSpawned = false;
-        petOpenBurstSpawned = false;
-        petNuzzleHeartAt = 0;
         setViewMode("tree", true);
         if (bgmAudio && !userMuted) {
           try { bgmAudio.currentTime = 0; } catch (e) {}
           tryAutoStartMusic(true);
         }
-        showToast("🎁 雪球、肉卷和咪咪陪你拆礼盒～", 2100);
+        showToast("✨ 水晶星准备起飞，重新织出整棵圣诞树", 2600);
       }
 
       // 高清合成截屏留念（背景冰湖极光层 + WebGL 22,700 碎钻层 + 2D 螺旋与水晶星层 + 底部祝福字）
@@ -4339,18 +3438,6 @@
             wvText.textContent = "“" + ws.wish.text + "”";
             wvDate.textContent = ws.wish.date ? ("许愿日期：" + ws.wish.date) : "";
             wishViewModal.hidden = false;
-            return;
-          }
-        }
-        // 检测是否点中树下三只毛孩子（开心蹦起 + 冒出小爱心 + 专属悄悄话）
-        for (var pi = 0; pi < petScreenBoxes.length; pi++) {
-          var pb = petScreenBoxes[pi];
-          var pdx = ev.clientX - pb.x, pdy = ev.clientY - pb.y;
-          if (pdx * pdx + pdy * pdy <= pb.r * pb.r) {
-            petClickBounce[pb.id] = 1.0;
-            spawnPetHeart(pb.x, pb.y - 24, 9.5);
-            spawnClickSparks(pb.x, pb.y - 12);
-            showToast(PET_TOASTS[pb.id] || "🐾 毛孩子向你摇了摇尾巴！", 3000);
             return;
           }
         }
