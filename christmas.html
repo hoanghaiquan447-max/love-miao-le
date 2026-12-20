@@ -70,58 +70,127 @@
       cursor: grabbing;
     }
 
-    /* 底部居中优雅手写衬线祝福（树成型后柔和浮现，克制极简不挡树） */
+    /* 极简开场加载提示（首帧渲染完自动柔淡消失） */
+    .nebula-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 42%, rgba(28, 10, 34, 0.42), rgba(5, 2, 11, 0.72));
+      opacity: 1;
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s;
+    }
+    .nebula-loader.is-done {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .nebula-loader-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(24, 10, 32, 0.78);
+      border: 1px solid rgba(255, 206, 232, 0.32);
+      color: #fff2f8;
+      font-size: 12.5px;
+      letter-spacing: 0.12em;
+      box-shadow: 0 0 24px rgba(242, 138, 192, 0.25);
+    }
+    .nebula-loader-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffb6dc;
+      box-shadow: 0 0 10px #ff9ed0;
+    }
+
+    /* 底部居中优雅手写衬线祝福（永远高于画布与旋转礼盒，1.5秒内清晰浮现） */
     .title-overlay {
       position: fixed;
       left: 50%;
-      bottom: calc(68px + var(--safe-bottom));
-      transform: translateX(-50%) translateY(10px);
-      z-index: 6;
+      bottom: calc(70px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 16;
       text-align: center;
       pointer-events: none;
-      opacity: 0;
-      transition: opacity 1.4s ease, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-      width: min(92vw, 680px);
+      width: min(94vw, 720px);
+      padding: 10px 18px 8px;
     }
-
-    .title-overlay.is-visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    /* 柔和无边界暗星云护底，确保任何光带/星尘都不干扰文字对比度 */
+    .title-overlay::before {
+      content: "";
+      position: absolute;
+      inset: -14px -26px -12px;
+      z-index: -1;
+      background: radial-gradient(ellipse at 50% 54%, rgba(7, 3, 14, 0.74) 0%, rgba(7, 3, 14, 0.44) 56%, rgba(7, 3, 14, 0) 82%);
+      pointer-events: none;
     }
 
     .merry-script {
       font-family: "Snell Roundhand", "Apple Chancery", "Brush Script MT", "Segoe Script", "Didot", "Georgia", cursive, serif;
       font-style: italic;
-      font-weight: 400;
-      font-size: clamp(30px, 4.2vw, 54px);
+      font-weight: 500;
+      font-size: clamp(32px, 4.4vw, 56px);
       line-height: 1.16;
       letter-spacing: 0.03em;
-      color: #fff6fb;
+      color: #fff8fc;
+      -webkit-text-stroke: 0.4px rgba(255, 226, 242, 0.42);
       text-shadow:
-        0 0 18px rgba(255, 198, 228, 0.52),
-        0 0 42px rgba(242, 146, 196, 0.28),
-        0 2px 10px rgba(4, 2, 10, 0.9);
+        0 1px 2px rgba(6, 2, 12, 0.96),
+        0 0 12px rgba(6, 2, 12, 0.92),
+        0 0 22px rgba(255, 186, 224, 0.68),
+        0 0 46px rgba(242, 132, 192, 0.40);
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+      transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .title-overlay.is-title-visible .merry-script {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
     body.theme-ice .merry-script {
-      color: #f4fbff;
+      color: #f6fcff;
       text-shadow:
-        0 0 18px rgba(186, 224, 255, 0.58),
-        0 0 42px rgba(120, 180, 240, 0.28),
-        0 2px 10px rgba(2, 7, 22, 0.92);
+        0 1px 2px rgba(2, 7, 22, 0.96),
+        0 0 12px rgba(2, 7, 22, 0.92),
+        0 0 22px rgba(186, 224, 255, 0.68),
+        0 0 46px rgba(120, 180, 240, 0.38);
     }
 
     .merry-sub {
-      margin-top: 6px;
+      margin-top: 8px;
       font-family: "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "PingFang SC", serif;
-      font-size: clamp(12.5px, 1.15vw, 15.5px);
-      letter-spacing: 0.16em;
-      color: rgba(252, 226, 240, 0.78);
-      text-shadow: 0 1px 10px rgba(4, 2, 10, 0.95);
+      font-size: clamp(14.5px, 1.55vw, 18.5px);
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: 0.14em;
+      color: #fff3f9;
+      text-shadow:
+        0 1px 3px rgba(5, 2, 11, 0.98),
+        0 0 10px rgba(5, 2, 11, 0.94),
+        0 0 16px rgba(255, 178, 220, 0.66),
+        0 0 32px rgba(240, 124, 186, 0.36);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .title-overlay.is-sub-visible .merry-sub {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     body.theme-ice .merry-sub {
-      color: rgba(214, 236, 255, 0.80);
+      color: #f0f9ff;
+      text-shadow:
+        0 1px 3px rgba(2, 7, 22, 0.98),
+        0 0 10px rgba(2, 7, 22, 0.94),
+        0 0 16px rgba(176, 224, 255, 0.64);
     }
 
     /* 顶部极简透明胶囊栏 */
@@ -277,11 +346,11 @@
       opacity: 0.95;
     }
 
-    /* 柔和轻提示 */
+    /* 柔和轻提示（桌面端与顶栏空旷中央齐平，彻底避开树顶粉钻五角星） */
     .stage-toast {
       position: fixed;
       left: 50%;
-      top: calc(56px + var(--safe-top));
+      top: calc(14px + var(--safe-top));
       transform: translateX(-50%) translateY(-6px);
       z-index: 22;
       padding: 6px 14px;
@@ -297,7 +366,7 @@
       pointer-events: none;
       transition: opacity 0.32s ease, transform 0.32s ease;
       white-space: nowrap;
-      max-width: calc(100vw - 28px);
+      max-width: min(calc(100vw - 380px), 420px);
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -569,18 +638,33 @@
       .glass-pill,
       .dock-btn {
         min-height: 44px;
-        padding-left: 12px;
-        padding-right: 12px;
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+      .dock-bar {
+        padding-right: 26px;
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+      }
+      .stage-toast {
+        top: calc(62px + var(--safe-top));
+        max-width: calc(100vw - 28px);
+        font-size: 11.5px;
       }
       .title-overlay {
         bottom: calc(74px + var(--safe-bottom));
+        width: min(94vw, 420px);
+        padding: 8px 10px 6px;
       }
       .merry-script {
-        font-size: clamp(26px, 8vw, 38px);
+        font-size: clamp(28px, 8.2vw, 40px);
       }
       .merry-sub {
-        font-size: 12px;
-        letter-spacing: 0.11em;
+        margin-top: 6px;
+        font-size: clamp(13px, 3.6vw, 15.5px);
+        letter-spacing: 0.08em;
+        word-break: keep-all;
+        text-wrap: balance;
       }
     }
 
@@ -608,6 +692,9 @@
       .glass-pill,
       .dock-btn,
       .title-overlay,
+      .merry-script,
+      .merry-sub,
+      .nebula-loader,
       .stage-toast {
         transition: none !important;
       }
@@ -618,13 +705,18 @@
   <!-- z0 最底层：极暗寒夜角落极光、远景冰山剪影与深暗冰湖面 -->
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
-  <!-- z1 中景：原生 WebGL 22,700 颗 1~2.5px 极细碎钻星云与地面星河波纹环（不支持时自动平滑降级 2D） -->
+  <!-- z1 中景：原生 WebGL 粉钻星云与地面星河波纹环（不支持时自动平滑降级 2D） -->
   <canvas id="gl-canvas" aria-hidden="true"></canvas>
 
-  <!-- 顶层：2D 锐利单条螺旋光带、多面体折光水晶五角星、8道针状星芒、极细1px镂空雪花与交互层 -->
-  <canvas id="fx-canvas" aria-label="献给李昊淼的粉钻星云圣诞树，支持星笔织树开场、拖拽360度旋转与点击绽放星芒"></canvas>
+  <!-- 顶层：2D 粉钻切面层次、错落装饰、珍珠链、错峰灯串、螺旋光带与交互层 -->
+  <canvas id="fx-canvas" style="touch-action:none;" aria-label="献给李昊淼的粉钻星云圣诞树，支持开场逐层点亮、拖拽360度旋转与指针星尘交互"></canvas>
 
-  <!-- 底部居中极简优雅祝福（7.5秒树体成型后柔和淡入） -->
+  <!-- 极简开场加载提示（首帧渲染完自动消失） -->
+  <div class="nebula-loader" id="nebula-loader" aria-hidden="true">
+    <div class="nebula-loader-pill"><span class="nebula-loader-dot"></span>正在点亮粉钻星云…</div>
+  </div>
+
+  <!-- 底部居中极简优雅祝福（永远在最上层，开场 1.5 秒内依次淡入） -->
   <div class="title-overlay" id="title-overlay">
     <div class="merry-script">Merry Christmas</div>
     <div class="merry-sub">TO 李昊淼 · 愿冬日温柔与好运常伴 · 胡佳乐</div>
@@ -865,25 +957,39 @@
        * ========================================================================= */
       var W = 1280, H = 720, DPR = 1;
       var isMobile = false;
+      var isLowEnd = false;
+      var prefersReducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (window.matchMedia) {
+        var rmmq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (rmmq.addEventListener) rmmq.addEventListener("change", function (e) { prefersReducedMotion = !!e.matches; });
+      }
+      var nebulaLoader = document.getElementById("nebula-loader");
+      var loaderHidden = false;
 
-      var TREE_BOT_Y = -0.96;
-      var TREE_TOP_Y = 0.98;
+      var TREE_BOT_Y = -0.92;
+      var TREE_TOP_Y = 0.96;
       var TREE_H = TREE_TOP_Y - TREE_BOT_Y;
-      var TREE_BASE_R = 0.80;
-      var RIBBON_TURNS = 5.6;
+      var TREE_BASE_R = 0.78;
+      var RIBBON_TURNS = 5.2;
 
-      // 电影时间轴（0.0~1.4s 水晶星冰湖悬停 → 1.4~1.9s 起飞 → 1.9~6.6s 4.7秒星笔螺旋织树 → 6.6~7.3s 登顶绽放 → 7.3s+ 巡航）
+      // 极速浪漫开场时间轴（总计 < 2 秒：0.0s 树尖粉钻星亮起 → 0.15s Merry Christmas 淡入 → 0.45s 落款祝福紧随 → 0.08~1.65s 树体自顶向下逐层点亮 → 1.65~1.95s 全树闪耀进入巡航）
       var storyTime = 0;
       var lastTs = 0;
       var autoYaw = 0;
       var userYaw = 0;
       var userYawVel = 0;
-      var PITCH = 0.145;        // ~8.3° 低俯角，底座椭圆呈 0.13 黄金扁率
-      var FOV = 4.25;
+      var PITCH = 0.135;
+      var FOV = 4.35;
+      var treeBreath = 1.0;
 
       var isDragging = false;
+      var dragStartX = 0;
+      var dragStartY = 0;
       var dragLastX = 0;
       var dragMoved = 0;
+      var pointerDust = [];
+      var lastDustTs = 0;
+      var pointerScreen = { x: -999, y: -999, vx: 0, vy: 0, active: false };
 
       // 3 种形态：tree / heart / text
       var viewMode = "tree";
@@ -902,19 +1008,20 @@
       var wishMeteors = [];
       var selectedWishAuthor = "李昊淼";
 
-      // 44 枚精致发光圣诞元素装饰挂件（蝴蝶结/礼盒/拐杖糖/金铃铛/圣诞袜/冬青花环/冰晶雪花，替代树身十字星光）+ 24 颗绕树升腾微光 + 偶发夜空流星
+      // 粉钻珠宝风错落装饰（粉钻/水晶球/蝴蝶结/冰晶雪花/精致粉礼盒）+ 错峰暖粉小灯串 + 绕树上升星尘与爱心 + 夜空流星
       var wireOrnaments = [];
+      var fairyLights = [];
       var risingFireflies = [];
       var skyMeteors = [];
       var nextSkyMeteorAt = 5.5;
       var snowFlakes = [];
 
-      // 树下 4 枚可点击拆惊喜的发光圣诞礼盒 + 夜空发光驯鹿雪橇飞过彩蛋
+      // 树下 4 枚精致粉白银系发光圣诞礼盒（收拢轨道半径，保证永不压住底部落款）
       var UNDER_GIFTS = [
-        { id: "ug-1", angle: -0.78, rad: 0.72, w: 18, h: 15, boxCol: "#ff9ed0", ribCol: "#ffe4a8", phase: 0.2 },
-        { id: "ug-2", angle: -0.22, rad: 0.86, w: 22, h: 17, boxCol: "#ffe09e", ribCol: "#ff72a6", phase: 1.5 },
-        { id: "ug-3", angle:  0.42, rad: 0.82, w: 19, h: 16, boxCol: "#a8dcff", ribCol: "#fff4fb", phase: 2.7 },
-        { id: "ug-4", angle:  1.10, rad: 0.70, w: 17, h: 14, boxCol: "#f2a6ff", ribCol: "#ffe2a6", phase: 4.1 }
+        { id: "ug-1", angle: -0.95, rad: 0.56, w: 20, h: 16, boxCol: "#ffb0da", ribCol: "#fff6fb", edgeCol: "#ffe0f0", phase: 0.2 },
+        { id: "ug-2", angle: -0.26, rad: 0.66, w: 24, h: 18, boxCol: "#f5c6e4", ribCol: "#ff72b0", edgeCol: "#ffffff", phase: 1.5 },
+        { id: "ug-3", angle:  0.46, rad: 0.62, w: 21, h: 16, boxCol: "#e6c8ff", ribCol: "#fff6fb", edgeCol: "#f7dcff", phase: 2.7 },
+        { id: "ug-4", angle:  1.12, rad: 0.54, w: 18, h: 15, boxCol: "#ff96cb", ribCol: "#ffe6f4", edgeCol: "#ffffff", phase: 4.1 }
       ];
       var GIFT_SURPRISES = [
         { tag: "🎁 圣诞礼盒 · 暖冬投喂券", title: "热腾腾霸王餐 & 奶茶不限量券", desc: "凭本礼盒随时召唤胡佳乐请客：热奶茶、烤肉、火锅或你当下最馋的任何一样，立刻安排！", note: "有效期：2026 圣诞至永远 · 仅限李昊淼本人使用 ♥" },
@@ -929,7 +1036,7 @@
       var underGiftScreenBoxes = [];
       var giftSurpriseCursor = 0;
 
-      var sleighState = { active: false, u: 0, dir: 1, nextAt: 13.5, yBase: 0.19 };
+      var sleighState = { active: false, u: 0, dir: 1, nextAt: 13.5, yBase: 0.17 };
       var sleighTrail = [];
 
       // 确定性伪随机
@@ -955,25 +1062,30 @@
         return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       }
 
-      // 标准云杉锥半径（底部自然微展，上部挺拔收尖）
+      // 7 层丰盈云杉锥半径（微裙摆起伏，顶部挺拔收尖）
       function treeRadiusAt(h) {
-        return Math.pow(1 - clamp(h, 0, 1), 0.96) * TREE_BASE_R + 0.012;
+        var hc = clamp(h, 0, 1);
+        var tierWave = 1 + 0.055 * Math.sin(hc * 7 * Math.PI * 2 - 0.6);
+        return Math.pow(1 - hc, 0.94) * TREE_BASE_R * tierWave + 0.012;
       }
 
-      // 视口透视度量（使 WebGL 与 2D 叠加层 100% 像素级精准重合！）
+      // 视口透视度量：预留充足底部安全区，确保树底光带与礼盒永不压住 Merry Christmas 与落款
       function getViewScale() {
-        // 树高 ~1.94 + 树顶星，目标占画高约 74%（与参考视频严格一致）
-        var scaleY = H * (isMobile ? 0.315 : 0.355);
-        var scaleX = W * (isMobile ? 0.44 : 0.36);
-        return Math.min(scaleY, scaleX);
+        var scaleY = H * (isMobile ? 0.258 : 0.296);
+        var scaleX = W * (isMobile ? 0.42 : 0.34);
+        return Math.min(scaleY, scaleX) * treeBreath;
       }
 
       function getViewCenter() {
         return {
           cx: W * 0.5,
-          cy: H * (isMobile ? 0.475 : 0.485),
+          cy: H * (isMobile ? 0.405 : 0.415),
           scale: getViewScale()
         };
+      }
+
+      function getTitleSafeY() {
+        return H - (isMobile ? 168 : 176);
       }
 
       function project3D(x, y, z, yaw) {
@@ -994,11 +1106,11 @@
         };
       }
 
-      // 3D 连续单条主螺旋路径（用于水晶星笔领飞 & 锐利发光丝带）
+      // 3D 连续单条主螺旋上升光带路径（底部 u=0 略高于树底，彻底避开标题区）
       function getSpiralPoint(u) {
         var ang = u * RIBBON_TURNS * Math.PI * 2;
-        var r = treeRadiusAt(u) * 1.075 + 0.018;
-        var y = TREE_BOT_Y + 0.02 + u * (TREE_H - 0.02);
+        var r = treeRadiusAt(u) * 1.06 + 0.016;
+        var y = TREE_BOT_Y + 0.06 + u * (TREE_H - 0.06);
         return {
           x: Math.sin(ang) * r,
           y: y,
@@ -1077,8 +1189,9 @@
 
       function buildStarfieldData() {
         seed = 20240304;
-        TREE_N = isMobile ? 13000 : 22500;
-        RING_N = isMobile ? 3500  : 5500;
+        // 移动端与低端设备自动分档减量，保证 60fps 流畅不掉帧
+        TREE_N = isLowEnd ? 6200 : (isMobile ? 9600 : 19000);
+        RING_N = isLowEnd ? 1500 : (isMobile ? 2400 : 4200);
         TOTAL_N = TREE_N + RING_N;
 
         aTreePos   = new Float32Array(TOTAL_N * 3);
@@ -1087,63 +1200,58 @@
         aKind      = new Float32Array(TOTAL_N);
         aRingParam = new Float32Array(TOTAL_N * 3);
 
-        var TIERS = 9; // 9 层云杉丰盈波浪裙摆层次
+        var TIERS = 7; // 7 层清晰雕塑感粉钻云杉枝叶层次
 
-        // 1. 构建 22,500 颗主树体极细碎钻星云（螺旋云带 + 9 层优雅云杉下垂枝瓣，饱满而不厚重！）
         for (var i = 0; i < TREE_N; i++) {
           var h = 1 - Math.sqrt(rand());
           var baseR = treeRadiusAt(h);
           var spiralAng = h * RIBBON_TURNS * Math.PI * 2;
 
-          // 9 层云杉自然锯齿裙摆轮廓（层底舒展外探、枝尖微垂）
           var tierPos = h * TIERS;
           var tierIdx = Math.floor(tierPos);
           var tierLocal = tierPos - tierIdx;
-          var boughs = Math.max(6, Math.round(11 - h * 5));
+          var boughs = Math.max(6, Math.round(10 - h * 4));
 
           var roll = rand();
           var ang, r, yOff;
-          if (roll < 0.54) {
-            // 主螺旋浓密粉钻星云带（紧贴主丝带下方形成发光骨相）
-            ang = spiralAng + gaussRand() * 0.44;
-            var lobe1 = 0.5 + 0.5 * Math.cos(ang * boughs + tierIdx * 0.9);
-            var skirt1 = (1 - tierLocal * 0.24) * (0.86 + 0.24 * lobe1);
-            r = baseR * (0.78 + rand() * 0.28) * skirt1;
-            yOff = gaussRand() * 0.030 - Math.pow(r / (baseR + 0.01), 1.6) * 0.042;
-          } else if (roll < 0.80) {
-            // 9 层松枝外缘舒展霜雪裙摆（赋予丰盈优美树形剪影）
+          if (roll < 0.48) {
+            ang = spiralAng + gaussRand() * 0.42;
+            var lobe1 = 0.5 + 0.5 * Math.cos(ang * boughs + tierIdx * 1.05);
+            var skirt1 = (1 - tierLocal * 0.28) * (0.84 + 0.26 * lobe1);
+            r = baseR * (0.76 + rand() * 0.28) * skirt1;
+            yOff = gaussRand() * 0.026 - Math.pow(r / (baseR + 0.01), 1.65) * 0.044;
+          } else if (roll < 0.82) {
             ang = rand() * Math.PI * 2;
-            var lobe2 = 0.5 + 0.5 * Math.cos(ang * boughs + tierIdx * 0.9);
-            var skirt2 = (1 - tierLocal * 0.30) * (0.82 + 0.32 * Math.pow(lobe2, 1.25));
-            r = baseR * (0.58 + 0.44 * Math.pow(rand(), 0.55)) * skirt2;
-            yOff = (rand() - 0.5) * 0.042 - Math.pow(r / (baseR + 0.01), 1.7) * 0.055;
+            var lobe2 = 0.5 + 0.5 * Math.cos(ang * boughs + tierIdx * 1.05);
+            var skirt2 = (1 - tierLocal * 0.34) * (0.80 + 0.34 * Math.pow(lobe2, 1.3));
+            r = baseR * (0.56 + 0.46 * Math.pow(rand(), 0.52)) * skirt2;
+            yOff = (rand() - 0.5) * 0.036 - Math.pow(r / (baseR + 0.01), 1.75) * 0.056;
           } else {
-            // 通透星云内芯散尘（营造立体体积纵深而不透死黑）
             ang = rand() * Math.PI * 2;
-            r = baseR * Math.sqrt(rand()) * 0.88;
-            yOff = (rand() - 0.5) * 0.055;
+            r = baseR * Math.sqrt(rand()) * 0.85;
+            yOff = (rand() - 0.5) * 0.048;
           }
 
           var tx = Math.sin(ang) * r;
-          var ty = TREE_BOT_Y + 0.02 + h * (TREE_H - 0.02) + yOff;
+          var ty = TREE_BOT_Y + 0.03 + h * (TREE_H - 0.03) + yOff;
           var tz = Math.cos(ang) * r;
 
           aTreePos[i * 3]     = tx;
           aTreePos[i * 3 + 1] = ty;
           aTreePos[i * 3 + 2] = tz;
 
-          // 亮度金字塔：70% 柔暗微尘做厚实体积 + 25% 樱粉中调星辉 + 5% 瞬时纯白碎钻眨眼
+          var edgeGloss = (r / (baseR + 0.01)) > 0.82 ? 0.06 : 0;
           var tierRoll = rand();
           var tier, ptSize;
-          if (tierRoll < 0.70) {
+          if (tierRoll < 0.64 - edgeGloss) {
             tier = 0.0;
-            ptSize = 1.15 + rand() * 0.80;
-          } else if (tierRoll < 0.95) {
+            ptSize = 1.20 + rand() * 0.80;
+          } else if (tierRoll < 0.93 - edgeGloss * 0.5) {
             tier = 1.0;
-            ptSize = 1.65 + rand() * 1.10;
+            ptSize = 1.70 + rand() * 1.05;
           } else {
             tier = 2.0;
-            ptSize = 2.40 + rand() * 1.45;
+            ptSize = 2.45 + rand() * 1.45;
           }
 
           aMeta[i * 4]     = clamp(h, 0, 1);
@@ -1158,26 +1266,26 @@
           aHeartPos[i * 3 + 2] = hp[2];
         }
 
-        // 2. 构建 5,500 颗宽幅扁平星河波纹环（4 圈同心波浪环 + 中心微光星池，宏大梦幻）
-        var ringRadii = [0.64, 1.02, 1.44, 1.92];
+        // 2. 树下粉色星云光环（收窄外径，托起树体且不压底部标题）
+        var ringRadii = [0.46, 0.76, 1.06, 1.38];
         for (var j = 0; j < RING_N; j++) {
           var idx = TREE_N + j;
           var layer = j % 4;
-          var baseRad = ringRadii[layer] + gaussRand() * (0.06 + layer * 0.028);
-          if (baseRad < 0.14) baseRad = 0.14 + rand() * 0.36;
+          var baseRad = ringRadii[layer] + gaussRand() * (0.048 + layer * 0.022);
+          if (baseRad < 0.12) baseRad = 0.12 + rand() * 0.28;
           var bAng = rand() * Math.PI * 2;
 
           aTreePos[idx * 3]     = Math.sin(bAng) * baseRad;
-          aTreePos[idx * 3 + 1] = TREE_BOT_Y - 0.045 + (rand() - 0.5) * 0.016;
+          aTreePos[idx * 3 + 1] = TREE_BOT_Y - 0.03 + (rand() - 0.5) * 0.014;
           aTreePos[idx * 3 + 2] = Math.cos(bAng) * baseRad;
 
           aRingParam[idx * 3]     = baseRad;
           aRingParam[idx * 3 + 1] = bAng;
           aRingParam[idx * 3 + 2] = layer / 3;
 
-          var rTier = rand() < 0.66 ? 0.0 : (rand() < 0.92 ? 1.0 : 2.0);
-          var rSize = rTier === 0.0 ? (1.1 + rand() * 0.70) : (rTier === 1.0 ? (1.55 + rand() * 0.90) : (2.2 + rand() * 1.05));
-          aMeta[idx * 4]     = clamp((baseRad - 0.22) / 1.95, 0, 1);
+          var rTier = rand() < 0.64 ? 0.0 : (rand() < 0.92 ? 1.0 : 2.0);
+          var rSize = rTier === 0.0 ? (1.1 + rand() * 0.70) : (rTier === 1.0 ? (1.55 + rand() * 0.90) : (2.15 + rand() * 1.0));
+          aMeta[idx * 4]     = clamp((baseRad - 0.16) / 1.45, 0, 1);
           aMeta[idx * 4 + 1] = rSize;
           aMeta[idx * 4 + 2] = rTier;
           aMeta[idx * 4 + 3] = rand() * Math.PI * 2;
@@ -1194,63 +1302,84 @@
         aTextPos1 = sampleTextCloud(TEXT_PHRASES[1], TOTAL_N);
         aTextPos2 = sampleTextCloud(TEXT_PHRASES[2], TOTAL_N);
 
-        // 3. 精致发光圣诞元素装饰挂件（7 类经典圣诞元素：蝴蝶结、小礼盒、拐杖糖、圣诞金铃铛、圣诞袜、冬青花环、六角冰晶雪花，替代树身星光！）
+        // 3. 错落粉钻星云珠宝装饰（纯粹粉+白+银：粉钻切面 / 水晶球 / 缎带蝴蝶结 / 冰晶雪花 / 粉白小礼盒）
         wireOrnaments = [];
-        var xmasTypes = ["bow", "gift", "candycane", "bell", "stocking", "wreath", "snowflake"];
-        var ornCount = isMobile ? 30 : 44;
+        var jewelTypes = ["diamond", "crystal", "bow", "diamond", "crystal", "snowflake", "bow", "gift"];
+        var ornCount = isLowEnd ? 22 : (isMobile ? 28 : 42);
         for (var wo = 0; wo < ornCount; wo++) {
-          // 底部稍宽挂得多、顶梢更纤细克制，沿黄金角螺旋均匀错落分布
-          var u = (wo + 0.5) / ornCount;
-          var wh = 0.08 + Math.pow(u, 0.86) * 0.81 + (rand() - 0.5) * 0.02;
-          wh = clamp(wh, 0.07, 0.90);
-          var wang = wo * 2.399963 + 0.42 + (rand() - 0.5) * 0.16;
-          var wr = treeRadiusAt(wh) * (0.94 + rand() * 0.08);
-          var type = xmasTypes[wo % xmasTypes.length];
-          var baseSz = type === "snowflake" ? (10.5 + rand() * 4.5) : (12.5 + rand() * 5.0);
-          // 靠近树顶略微缩小，比例更协调
-          var taper = lerp(1.08, 0.78, wh);
+          var u = (wo + 0.35 + (rand() - 0.5) * 0.45) / ornCount;
+          var wh = clamp(0.09 + Math.pow(clamp(u, 0, 1), 0.88) * 0.81 + (rand() - 0.5) * 0.045, 0.08, 0.90);
+          var wang = wo * 2.399963 + 0.6 + (rand() - 0.5) * 0.46;
+          var wr = treeRadiusAt(wh) * (0.86 + rand() * 0.18);
+          var type = jewelTypes[Math.floor(rand() * jewelTypes.length)];
+          var sizeJitter = 0.76 + rand() * 0.56;
+          var baseSz = (type === "diamond" ? 11.5 : (type === "crystal" ? 10.5 : (type === "bow" ? 13.5 : 10.5))) * sizeJitter;
+          var taper = lerp(1.06, 0.72, wh);
           wireOrnaments.push({
             h: wh,
             x: Math.sin(wang) * wr,
-            y: TREE_BOT_Y + 0.02 + wh * (TREE_H - 0.02),
+            y: TREE_BOT_Y + 0.04 + wh * (TREE_H - 0.04),
             z: Math.cos(wang) * wr,
             type: type,
             size: baseSz * taper,
             phase: rand() * Math.PI * 2,
-            tilt: (rand() - 0.5) * 0.24
+            freq: 1.3 + rand() * 1.9,
+            tilt: (rand() - 0.5) * 0.22,
+            swayAngle: 0,
+            swayVel: 0,
+            shade: rand()
           });
         }
 
-        // 5. 24 颗绕树缓缓螺旋升腾的「粉金魔法星光萤火精灵」
+        // 4. 错峰明暗闪烁的暖粉色小灯串（每颗独立频率与相位，绝不同步齐闪）
+        fairyLights = [];
+        var flCount = isLowEnd ? 20 : (isMobile ? 28 : 44);
+        for (var fl = 0; fl < flCount; fl++) {
+          var fh = clamp(0.06 + rand() * 0.87, 0.06, 0.93);
+          var fang = fl * 2.399963 + rand() * 0.8;
+          var fr = treeRadiusAt(fh) * (0.76 + rand() * 0.25);
+          fairyLights.push({
+            h: fh,
+            x: Math.sin(fang) * fr,
+            y: TREE_BOT_Y + 0.04 + fh * (TREE_H - 0.04),
+            z: Math.cos(fang) * fr,
+            phase: rand() * Math.PI * 2,
+            speed: 1.5 + rand() * 2.8,
+            size: 2.2 + rand() * 2.1,
+            warmPink: rand() < 0.72
+          });
+        }
+
+        // 5. 树周围缓慢上升的星尘、微雪与粉色爱心光点
         risingFireflies = [];
-        var ffCount = isMobile ? 16 : 24;
+        var ffCount = isLowEnd ? 14 : (isMobile ? 20 : 30);
         for (var ff = 0; ff < ffCount; ff++) {
           risingFireflies.push({
             h: rand(),
             angle: rand() * Math.PI * 2,
-            speedH: 0.055 + rand() * 0.065,
-            speedAng: (0.45 + rand() * 0.55) * (ff % 2 === 0 ? 1 : -1),
-            radMul: 1.08 + rand() * 0.34,
-            size: 1.4 + rand() * 1.6,
+            speedH: 0.042 + rand() * 0.052,
+            speedAng: (0.28 + rand() * 0.36) * (ff % 2 === 0 ? 1 : -1),
+            radMul: 1.06 + rand() * 0.42,
+            size: 1.5 + rand() * 1.8,
             phase: rand() * Math.PI * 2,
-            isGold: ff % 3 === 0
+            kind: ff % 5 === 0 ? "heart" : (ff % 4 === 0 ? "snow" : "dust")
           });
         }
 
-        // 4. 稀疏高雅的 120 颗飘雪微尘（绝不杂乱挡树）
+        // 6. 稀疏高雅飘雪微尘（移动端减量）
         snowFlakes = [];
-        var snowN = isMobile ? 76 : 128;
+        var snowN = isLowEnd ? 36 : (isMobile ? 54 : 96);
         for (var sn = 0; sn < snowN; sn++) {
-          var isBokeh = sn >= snowN - 8;
+          var isBokeh = sn >= snowN - 6;
           snowFlakes.push({
             x: rand(),
             y: rand(),
-            r: isBokeh ? (3.8 + rand() * 2.4) : (0.9 + rand() * 1.6),
-            vy: isBokeh ? (0.018 + rand() * 0.014) : (0.016 + rand() * 0.024),
-            swayAmp: 0.004 + rand() * 0.008,
-            swayFreq: 0.25 + rand() * 0.45,
+            r: isBokeh ? (3.4 + rand() * 2.0) : (0.85 + rand() * 1.45),
+            vy: isBokeh ? (0.015 + rand() * 0.012) : (0.014 + rand() * 0.022),
+            swayAmp: 0.004 + rand() * 0.007,
+            swayFreq: 0.25 + rand() * 0.42,
             phase: rand() * Math.PI * 2,
-            alpha: isBokeh ? (0.12 + rand() * 0.14) : (0.28 + rand() * 0.52),
+            alpha: isBokeh ? (0.10 + rand() * 0.12) : (0.24 + rand() * 0.46),
             isBokeh: isBokeh
           });
         }
@@ -1312,9 +1441,10 @@
         "    float edgeFade = 1.0 - smoothstep(0.55, 1.0, h);",
         "    vis = ringVis * (0.35 + 0.65 * edgeFade) * (1.0 - specialMorph * 0.85);",
         "  } else {",
-        "    // 树体星云：随星笔飞升高度 uGrowProgress 实时喷涌凝聚",
-        "    float growVis = smoothstep(h - 0.045, h + 0.02, uGrowProgress);",
-        "    float pop = 1.0 + (1.0 - growVis) * 0.12;",
+        "    // 树体星云：从树尖粉钻星开始自顶向下逐层点亮 (topDepth = 1.0 - h)",
+        "    float topDepth = 1.0 - h;",
+        "    float growVis = smoothstep(topDepth - 0.12, topDepth + 0.04, uGrowProgress);",
+        "    float pop = 1.0 + (1.0 - growVis) * 0.08;",
         "    pos = aTreePos * vec3(pop, 1.0, pop);",
         "    vis = growVis;",
         "  }",
@@ -1345,22 +1475,25 @@
         "  vec2 ndc = vec2((sx / uRes.x) * 2.0 - 1.0, 1.0 - (syPx / uRes.y) * 2.0);",
         "  gl_Position = vec4(ndc, clamp(-z2 * 0.1, -0.99, 0.99), 1.0);",
 
-        "  // 高次幂碎钻眨眼闪烁曲线：绝大部分时间暗微尘，波峰瞬间闪亮成碎钻",
-        "  float spd = 1.5 + fract(phase * 1.37) * 2.2;",
+        "  // 高次幂碎钻眨眼闪烁曲线：错峰闪亮成粉钻切面",
+        "  float spd = 1.4 + fract(phase * 1.37) * 2.4;",
         "  float twBase = 0.5 + 0.5 * sin(uTime * spd + phase);",
-        "  float shimmer = pow(twBase, tier > 1.5 ? 6.0 : (tier > 0.5 ? 3.0 : 1.6));",
+        "  float shimmer = pow(twBase, tier > 1.5 ? 5.2 : (tier > 0.5 ? 2.8 : 1.5));",
 
-        "  float depthFade = clamp(0.48 + (z2 + 0.9) * 0.34, 0.26, 1.0);",
-        "  float baseAlpha = tier > 1.5 ? (0.20 + 0.80 * shimmer) : (tier > 0.5 ? (0.36 + 0.42 * shimmer) : (0.19 + 0.21 * shimmer));",
+        "  float depthFade = clamp(0.50 + (z2 + 0.9) * 0.34, 0.28, 1.0);",
+        "  float baseAlpha = tier > 1.5 ? (0.24 + 0.76 * shimmer) : (tier > 0.5 ? (0.40 + 0.42 * shimmer) : (0.22 + 0.22 * shimmer));",
         "  baseAlpha *= (1.0 + uBeat * (tier > 1.5 ? 0.32 : 0.14));",
+
+        "  // 底部标题安全区柔化保护，避免星云粒子干扰文字阅读",
+        "  float titleFade = 1.0 - smoothstep(uRes.y - 185.0, uRes.y - 118.0, syPx) * (1.0 - specialMorph);",
 
         "  vTier = tier;",
         "  vSparklePeak = shimmer;",
         "  vIsRing = aKind;",
-        "  vAlpha = clamp(baseAlpha * depthFade * vis, 0.0, 1.0);",
+        "  vAlpha = clamp(baseAlpha * depthFade * vis * titleFade, 0.0, 1.0);",
 
-        "  float sizeBoost = (tier > 1.5 ? (0.78 + 0.68 * shimmer) : 1.0);",
-        "  gl_PointSize = clamp(ptSize * p * uDpr * sizeBoost, 1.15, 11.5);",,
+        "  float sizeBoost = (tier > 1.5 ? (0.80 + 0.68 * shimmer) : 1.0);",
+        "  gl_PointSize = clamp(ptSize * p * uDpr * sizeBoost, 1.15, 11.2);",
         "}"
       ].join("\n");
 
@@ -1553,7 +1686,7 @@
           var phase = aMeta[i * 4 + 3];
           var vis = isRing
             ? smoothstep(h - 0.14, h + 0.04, ringExpand) * (1 - specialMorph * 0.85)
-            : smoothstep(h - 0.045, h + 0.02, growProgress);
+            : smoothstep((1 - h) - 0.12, (1 - h) + 0.04, growProgress);
           if (vis <= 0.02) continue;
 
           var px = aTreePos[i * 3], py = aTreePos[i * 3 + 1], pz = aTreePos[i * 3 + 2];
@@ -1567,7 +1700,8 @@
             pz = lerp(pz, activeText[i * 3 + 2], tm);
           }
           var p = project3D(px, py, pz, totalYaw);
-          var tw = Math.pow(0.5 + 0.5 * Math.sin(storyTime * 2.2 + phase), tier > 1.5 ? 6 : 2);
+          if (!specialMorph && p.sy > getTitleSafeY() + 14) continue;
+          var tw = Math.pow(0.5 + 0.5 * Math.sin(storyTime * 2.2 + phase), tier > 1.5 ? 5 : 2);
           var rgb = tier > 1.5 ? pal.hiRGB : (tier > 0.5 ? pal.midRGB : pal.darkRGB);
           var alpha = (tier > 1.5 ? (0.2 + 0.8 * tw) : (tier > 0.5 ? 0.45 : 0.22)) * vis;
           fxCtx.fillStyle = "rgba(" + Math.round(rgb[0] * 255) + "," + Math.round(rgb[1] * 255) + "," + Math.round(rgb[2] * 255) + "," + alpha.toFixed(3) + ")";
@@ -1633,80 +1767,196 @@
         bgCtx.restore();
       }
 
-      // 双螺旋流光交织细丝：主 5.6 圈纯白/樱粉锐利丝带 + 副错开半圈香槟暖金纤细丝带（前景锐亮、背面压暗 24%）
-      function drawSharpSpiralRibbon(progress, totalYaw, ribbonAlpha) {
-        if (progress <= 0.004 || ribbonAlpha <= 0.01) return;
+      // 多层粉钻切面枝叶轮廓（7 层深浅粉色渐变 + 边缘钻面折光，让树体更有层次与折射光泽）
+      function drawFacetedTreeLayers(growProgress, totalYaw, alpha) {
+        if (growProgress <= 0.02 || alpha <= 0.01) return;
         var pal = PALETTES[paletteIdx];
-        var segs = isMobile ? 220 : 380;
+        var TIERS = 7;
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = "lighter";
+        for (var t = TIERS - 1; t >= 0; t--) {
+          var hTop = (t + 1) / TIERS;
+          var hBot = Math.max(0.03, t / TIERS);
+          var topDepth = 1 - hTop;
+          var tierVis = smoothstep(topDepth - 0.08, topDepth + 0.14, growProgress);
+          if (tierVis <= 0.02) continue;
+
+          var pApex = project3D(0, TREE_BOT_Y + 0.03 + hTop * (TREE_H - 0.03), 0, totalYaw);
+          var rBot = treeRadiusAt(hBot) * 0.94;
+          var pLeft = project3D(-rBot, TREE_BOT_Y + 0.03 + hBot * (TREE_H - 0.03), 0, totalYaw);
+          var pRight = project3D(rBot, TREE_BOT_Y + 0.03 + hBot * (TREE_H - 0.03), 0, totalYaw);
+          var pMid = project3D(0, TREE_BOT_Y + 0.03 + (hBot - 0.035) * (TREE_H - 0.03), rBot * 0.35, totalYaw);
+
+          if (pMid.sy > getTitleSafeY() + 6) continue;
+
+          // 每层深浅不同的粉钻渐变切面
+          var facetShift = 0.5 + 0.5 * Math.sin(totalYaw * 1.4 + t * 0.9);
+          var g = fxCtx.createLinearGradient(pLeft.sx, pApex.sy, pRight.sx, pMid.sy);
+          var deepA = (0.045 + (1 - hTop) * 0.04) * tierVis * alpha;
+          var midA  = (0.085 + facetShift * 0.045) * tierVis * alpha;
+          var rimA  = (0.11 + (1 - facetShift) * 0.045) * tierVis * alpha;
+          g.addColorStop(0.00, hexToRgba(pal.starFaceDark, deepA));
+          g.addColorStop(0.38, hexToRgba(pal.ribbonGlow, midA));
+          g.addColorStop(0.68, hexToRgba(pal.starFaceMid, rimA));
+          g.addColorStop(1.00, hexToRgba(pal.starFaceDark, deepA));
+
+          fxCtx.fillStyle = g;
+          fxCtx.beginPath();
+          fxCtx.moveTo(pApex.sx, pApex.sy);
+          fxCtx.quadraticCurveTo(lerp(pApex.sx, pLeft.sx, 0.56), lerp(pApex.sy, pLeft.sy, 0.72), pLeft.sx, pLeft.sy);
+          fxCtx.quadraticCurveTo(pMid.sx, pMid.sy + 5, pRight.sx, pRight.sy);
+          fxCtx.quadraticCurveTo(lerp(pApex.sx, pRight.sx, 0.56), lerp(pApex.sy, pRight.sy, 0.72), pApex.sx, pApex.sy);
+          fxCtx.closePath();
+          fxCtx.fill();
+
+          // 极细粉钻切面折光棱线
+          fxCtx.strokeStyle = hexToRgba(pal.starFaceLight, (0.12 + 0.08 * facetShift) * tierVis * alpha);
+          fxCtx.lineWidth = 0.9;
+          fxCtx.beginPath();
+          fxCtx.moveTo(pLeft.sx, pLeft.sy);
+          fxCtx.quadraticCurveTo(pMid.sx, pMid.sy + 4, pRight.sx, pRight.sy);
+          fxCtx.stroke();
+        }
+        fxCtx.restore();
+      }
+
+      // 绕树上升的单条粉钻螺旋光带 + 细碎星尘拖尾（纯净粉白银，底部柔隐彻底避开 Merry Christmas 标题）
+      function drawSharpSpiralRibbon(progress, totalYaw, ribbonAlpha) {
+        if (progress <= 0.02 || ribbonAlpha <= 0.01) return;
+        var pal = PALETTES[paletteIdx];
+        var segs = isLowEnd ? 140 : (isMobile ? 190 : 300);
+        var safeY = getTitleSafeY();
 
         fxCtx.save();
         fxCtx.globalCompositeOperation = "lighter";
         fxCtx.lineCap = "round";
         fxCtx.lineJoin = "round";
 
-        // 1. 副香槟暖金微光细丝（错开半圈 +PI，成型中优雅伴生交织）
-        var secProg = clamp((progress - 0.08) / 0.92, 0, 1);
-        if (secProg > 0.01) {
-          var prev2 = null;
-          for (var j = 0; j <= segs; j += 2) {
-            var u2 = (j / segs) * secProg;
-            var ang2 = u2 * RIBBON_TURNS * Math.PI * 2 + Math.PI;
-            var r2 = treeRadiusAt(u2) * 1.035 + 0.014;
-            var y2 = TREE_BOT_Y + 0.02 + u2 * (TREE_H - 0.02);
-            var pt2 = project3D(Math.sin(ang2) * r2, y2, Math.cos(ang2) * r2, totalYaw);
-            if (prev2) {
-              var z2 = clamp((pt2.z + 0.85) / 1.70, 0, 1);
-              var f2 = smoothstep(0.20, 0.72, z2);
-              var wave2 = 0.78 + 0.22 * Math.sin(u2 * 22 - storyTime * 2.2);
-              fxCtx.strokeStyle = "rgba(246, 206, 158, " + (lerp(0.05, 0.20, f2) * ribbonAlpha * wave2) + ")";
-              fxCtx.lineWidth = lerp(2.0, 5.2, f2) * pt2.p * lerp(1.0, 0.6, u2);
-              fxCtx.beginPath();
-              fxCtx.moveTo(prev2.sx, prev2.sy);
-              fxCtx.lineTo(pt2.sx, pt2.sy);
-              fxCtx.stroke();
-
-              fxCtx.strokeStyle = "rgba(255, 240, 214, " + (lerp(0.12, 0.56, f2) * ribbonAlpha * wave2) + ")";
-              fxCtx.lineWidth = lerp(0.55, 1.35, f2) * pt2.p * lerp(1.0, 0.65, u2);
-              fxCtx.beginPath();
-              fxCtx.moveTo(prev2.sx, prev2.sy);
-              fxCtx.lineTo(pt2.sx, pt2.sy);
-              fxCtx.stroke();
-            }
-            prev2 = pt2;
-          }
-        }
-
-        // 2. 主锐利纯白/樱粉流光螺旋丝带
         var prev = null;
         for (var i = 0; i <= segs; i++) {
-          var u = (i / segs) * progress;
+          var u = i / segs;
+          // 从树顶向下或螺旋顺畅浮现
+          var revealU = smoothstep((1 - u) - 0.14, (1 - u) + 0.04, progress);
+          if (revealU <= 0.02) { prev = null; continue; }
           var sp = getSpiralPoint(u);
           var pt = project3D(sp.x, sp.y, sp.z, totalYaw);
+          if (pt.sy > safeY) { prev = null; continue; }
+
           if (prev) {
             var zNorm = clamp((pt.z + 0.85) / 1.70, 0, 1);
-            var frontFactor = smoothstep(0.18, 0.72, zNorm);
-            var tipBoost = (progress < 0.995 && i > segs - 18) ? 1.35 : 1.0;
+            var frontFactor = smoothstep(0.16, 0.74, zNorm);
+            var bottomFade = smoothstep(0.0, 0.12, u) * (1 - smoothstep(safeY - 46, safeY, pt.sy));
+            var flowWave = 0.72 + 0.28 * Math.sin(u * 26 - storyTime * 2.8);
+            var segA = ribbonAlpha * revealU * bottomFade * flowWave;
+            if (segA > 0.01) {
+              var glowW = lerp(2.8, 8.2, frontFactor) * pt.p * lerp(1.05, 0.62, u);
+              var coreW = lerp(0.85, 2.35, frontFactor) * pt.p * lerp(1.02, 0.66, u);
+              fxCtx.strokeStyle = hexToRgba(pal.ribbonGlow, clamp(lerp(0.05, 0.28, frontFactor) * segA, 0, 0.85));
+              fxCtx.lineWidth = glowW;
+              fxCtx.beginPath();
+              fxCtx.moveTo(prev.sx, prev.sy);
+              fxCtx.lineTo(pt.sx, pt.sy);
+              fxCtx.stroke();
 
-            var glowW = lerp(3.4, 9.2, frontFactor) * pt.p * lerp(1.1, 0.65, u);
-            var coreW = lerp(0.95, 2.75, frontFactor) * pt.p * lerp(1.08, 0.68, u);
-            var glowA = lerp(0.06, 0.30, frontFactor) * ribbonAlpha * tipBoost;
-            var coreA = lerp(0.22, 0.95, frontFactor) * ribbonAlpha * tipBoost;
+              fxCtx.strokeStyle = hexToRgba(pal.ribbonCore, clamp(lerp(0.20, 0.92, frontFactor) * segA, 0, 1));
+              fxCtx.lineWidth = coreW;
+              fxCtx.beginPath();
+              fxCtx.moveTo(prev.sx, prev.sy);
+              fxCtx.lineTo(pt.sx, pt.sy);
+              fxCtx.stroke();
+            }
 
-            fxCtx.strokeStyle = hexToRgba(pal.ribbonGlow, clamp(glowA, 0, 0.92));
-            fxCtx.lineWidth = glowW;
-            fxCtx.beginPath();
-            fxCtx.moveTo(prev.sx, prev.sy);
-            fxCtx.lineTo(pt.sx, pt.sy);
-            fxCtx.stroke();
-
-            fxCtx.strokeStyle = hexToRgba(pal.ribbonCore, clamp(coreA, 0, 1));
-            fxCtx.lineWidth = coreW;
-            fxCtx.beginPath();
-            fxCtx.moveTo(prev.sx, prev.sy);
-            fxCtx.lineTo(pt.sx, pt.sy);
-            fxCtx.stroke();
+            // 沿光带伴生的细碎星尘拖尾
+            if (i % (isMobile ? 9 : 6) === 0 && frontFactor > 0.35 && segA > 0.08) {
+              var dustPulse = Math.pow(0.5 + 0.5 * Math.sin(storyTime * 3.6 + i * 1.9), 3);
+              var ox = Math.sin(i * 4.7 + storyTime * 0.9) * 6 * pt.p;
+              var oy = Math.cos(i * 3.1 - storyTime * 1.1) * 5 * pt.p;
+              fxCtx.fillStyle = "rgba(255,244,252," + (0.28 + 0.65 * dustPulse) * segA + ")";
+              fxCtx.beginPath();
+              fxCtx.arc(pt.sx + ox, pt.sy + oy, (0.9 + 1.15 * dustPulse) * pt.p, 0, Math.PI * 2);
+              fxCtx.fill();
+            }
           }
           prev = pt;
+        }
+        fxCtx.restore();
+      }
+
+      // 3 层优雅垂挂的珍珠链（樱粉与银白珍珠交错 + 纯白反光高光点）
+      function drawPearlGarlands(growProgress, totalYaw, alpha) {
+        if (growProgress <= 0.12 || alpha <= 0.01) return;
+        var pal = PALETTES[paletteIdx];
+        var levels = [0.24, 0.48, 0.70];
+        var beadsPerLoop = isLowEnd ? 22 : (isMobile ? 28 : 38);
+        var safeY = getTitleSafeY();
+
+        fxCtx.save();
+        for (var l = 0; l < levels.length; l++) {
+          var baseH = levels[l];
+          var vis = smoothstep((1 - baseH) - 0.10, (1 - baseH) + 0.08, growProgress);
+          if (vis <= 0.02) continue;
+          var rBase = treeRadiusAt(baseH) * 1.015;
+
+          for (var b = 0; b < beadsPerLoop; b++) {
+            var frac = b / beadsPerLoop;
+            var ang = frac * Math.PI * 2 + l * 0.9;
+            // 垂弧节律（每圈 5~6 段柔美垂坠）
+            var drapes = 5 + (l === 0 ? 1 : 0);
+            var sag = Math.abs(Math.sin(frac * drapes * Math.PI)) * 0.055;
+            var hCur = clamp(baseH - sag, 0.06, 0.92);
+            var rCur = treeRadiusAt(hCur) * 1.02;
+            var yCur = TREE_BOT_Y + 0.03 + hCur * (TREE_H - 0.03);
+            var pt = project3D(Math.sin(ang) * rCur, yCur, Math.cos(ang) * rCur, totalYaw);
+            if (pt.z < -0.10 || pt.sy > safeY) continue;
+
+            var zFade = clamp((pt.z + 0.18) / 0.85, 0.22, 1.0);
+            var rad = (b % 3 === 0 ? 2.5 : 1.95) * pt.p * (isMobile ? 0.88 : 1.0);
+            fxCtx.globalAlpha = alpha * vis * zFade * 0.86;
+            fxCtx.fillStyle = b % 2 === 0 ? pal.ornWhite : "#ffd8ec";
+            fxCtx.beginPath();
+            fxCtx.arc(pt.sx, pt.sy, rad, 0, Math.PI * 2);
+            fxCtx.fill();
+
+            // 珍珠微高光
+            fxCtx.fillStyle = "#ffffff";
+            fxCtx.beginPath();
+            fxCtx.arc(pt.sx - rad * 0.3, pt.sy - rad * 0.3, Math.max(0.55, rad * 0.34), 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+        }
+        fxCtx.restore();
+      }
+
+      // 暖粉色枝叶小灯串（每颗独立频率相位异步 twinkle 闪烁，绝不同步）
+      function drawFairyLights(growProgress, totalYaw, alpha) {
+        if (growProgress <= 0.05 || alpha <= 0.01) return;
+        var pal = PALETTES[paletteIdx];
+        var safeY = getTitleSafeY();
+        fxCtx.save();
+        fxCtx.globalCompositeOperation = "lighter";
+
+        for (var i = 0; i < fairyLights.length; i++) {
+          var fl = fairyLights[i];
+          var reveal = smoothstep((1 - fl.h) - 0.08, (1 - fl.h) + 0.06, growProgress);
+          if (reveal <= 0.02) continue;
+
+          var pt = project3D(fl.x, fl.y, fl.z, totalYaw);
+          if (pt.z < -0.22 || pt.sy > safeY) continue;
+
+          var zFade = clamp((pt.z + 0.28) / 0.92, 0.22, 1.0);
+          var tw = prefersReducedMotion ? 0.82 : (0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(storyTime * fl.speed + fl.phase), 2.4));
+          var fa = alpha * reveal * zFade * tw;
+          if (fa <= 0.03) continue;
+
+          var r = fl.size * pt.p * (0.85 + 0.30 * tw);
+          var g = fxCtx.createRadialGradient(pt.sx, pt.sy, 0.2, pt.sx, pt.sy, r * 3.1);
+          g.addColorStop(0.0, "rgba(255, 250, 253, " + (0.95 * fa) + ")");
+          g.addColorStop(0.35, fl.warmPink ? ("rgba(255, 186, 222, " + (0.58 * fa) + ")") : hexToRgba(pal.rayTint, 0.52 * fa));
+          g.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+          fxCtx.fillStyle = g;
+          fxCtx.beginPath();
+          fxCtx.arc(pt.sx, pt.sy, r * 3.1, 0, Math.PI * 2);
+          fxCtx.fill();
         }
         fxCtx.restore();
       }
@@ -1810,240 +2060,192 @@
         fxCtx.restore();
       }
 
-      // 7 类精致发光圣诞元素挂件：🎀蝴蝶结 / 🎁圣诞礼盒 / 🍬拐杖糖 / 🔔圣诞金铃铛 / 🧦圣诞袜 / 🌿冬青花环 / ❄️冰晶雪花
-      // 全透明微光玻璃+细金线质感，完全替代树身十字星光，零笨重实心塑料球！
-      function drawWireOrnaments(growProgress, totalYaw, alpha) {
+      // 高级粉钻星云错落挂饰：粉钻切面 / 透亮水晶球 / 丝绒粉白蝴蝶结 / 银白冰晶雪花 / 粉白小礼盒
+      // 支持自顶向下依次点亮 + 鼠标/手指划过附近阻尼微摇曳，纯粹粉+白+银克制高雅！
+      function drawWireOrnaments(dt, growProgress, totalYaw, alpha) {
         if (alpha <= 0.01) return;
         var pal = PALETTES[paletteIdx];
+        var safeY = getTitleSafeY();
         fxCtx.save();
         fxCtx.lineCap = "round";
         fxCtx.lineJoin = "round";
 
         for (var i = 0; i < wireOrnaments.length; i++) {
           var o = wireOrnaments[i];
-          var reveal = smoothstep(o.h - 0.05, o.h + 0.09, growProgress);
+          var reveal = smoothstep((1 - o.h) - 0.08, (1 - o.h) + 0.08, growProgress);
           if (reveal <= 0.02) continue;
 
           var pt = project3D(o.x, o.y, o.z, totalYaw);
-          if (pt.z < -0.22) continue;
-          var zFade = clamp((pt.z + 0.28) / 0.95, 0.18, 1.0);
-          var tw = 0.78 + 0.22 * Math.sin(storyTime * 2.1 + o.phase) + beatEnergy * 0.10;
-          var sz = o.size * pt.p * (0.72 + 0.28 * reveal);
+          if (pt.z < -0.22 || pt.sy > safeY) continue;
+
+          // 鼠标/手指划过附近触发柔和阻尼摇晃
+          if (!prefersReducedMotion) {
+            if (pointerScreen.active) {
+              var pdx = pt.sx - pointerScreen.x;
+              var pdy = pt.sy - pointerScreen.y;
+              var distSq = pdx * pdx + pdy * pdy;
+              if (distSq < 8100) {
+                var prox = 1 - Math.sqrt(distSq) / 90;
+                var impulse = clamp(pointerScreen.vx * 0.018, -0.55, 0.55) * prox;
+                o.swayVel = clamp(o.swayVel + impulse, -4.5, 4.5);
+              }
+            }
+            var springAcc = -24 * o.swayAngle - 4.2 * o.swayVel;
+            o.swayVel += springAcc * dt;
+            o.swayAngle = clamp(o.swayAngle + o.swayVel * dt, -0.45, 0.45);
+          }
+
+          var zFade = clamp((pt.z + 0.28) / 0.95, 0.22, 1.0);
+          var tw = prefersReducedMotion ? 0.90 : (0.76 + 0.24 * Math.sin(storyTime * o.freq + o.phase) + beatEnergy * 0.10);
+          var sz = o.size * pt.p * (0.70 + 0.30 * reveal);
           var oa = alpha * reveal * zFade * Math.min(1.0, tw);
-          var sway = Math.sin(storyTime * 1.45 + o.phase) * 0.11 + (o.tilt || 0);
+          var sway = (prefersReducedMotion ? 0 : Math.sin(storyTime * 1.35 + o.phase) * 0.075) + (o.tilt || 0) + o.swayAngle;
 
           fxCtx.save();
           fxCtx.translate(pt.sx, pt.sy);
           fxCtx.globalAlpha = oa;
 
-          // 柔和微光底晕，让圣诞元素在暗夜星尘上清晰可读而不显厚重
+          // 柔和粉钻光晕底衬
           fxCtx.globalCompositeOperation = "lighter";
-          var haloR = sz * 1.15;
+          var haloR = sz * 1.25;
           var hg = fxCtx.createRadialGradient(0, 0, 0.5, 0, 0, haloR);
-          var haloHex = (o.type === "bell" || o.type === "gift") ? pal.ornGold
-            : (o.type === "wreath" ? pal.ornGreen : (o.type === "snowflake" ? pal.ornWhite : pal.ornPink));
-          hg.addColorStop(0, hexToRgba(haloHex, 0.22));
+          hg.addColorStop(0, hexToRgba(o.type === "snowflake" ? pal.ornWhite : pal.ornPink, 0.26));
           hg.addColorStop(1, "rgba(0,0,0,0)");
           fxCtx.fillStyle = hg;
           fxCtx.beginPath();
           fxCtx.arc(0, 0, haloR, 0, Math.PI * 2);
           fxCtx.fill();
 
-          fxCtx.lineWidth = Math.max(1.05, sz * 0.095);
+          fxCtx.lineWidth = Math.max(1.0, sz * 0.088);
 
-          if (o.type === "bow") {
-            // 🎀 樱粉/玫瑰金丝带蝴蝶结
+          if (o.type === "diamond") {
+            // 💎 多面体折射粉钻挂坠（深浅双切面 + 锐利纯白反射棱线）
+            fxCtx.rotate(sway);
+            var dw = sz * 0.56;
+            var dh = sz * 0.78;
+            // 左亮切面
+            fxCtx.fillStyle = hexToRgba(pal.starFaceLight, 0.42);
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, -dh);
+            fxCtx.lineTo(-dw, -dh * 0.08);
+            fxCtx.lineTo(0, dh);
+            fxCtx.closePath();
+            fxCtx.fill();
+            // 右樱粉折面
+            fxCtx.fillStyle = hexToRgba(pal.ornPink, 0.36);
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, -dh);
+            fxCtx.lineTo(dw, -dh * 0.08);
+            fxCtx.lineTo(0, dh);
+            fxCtx.closePath();
+            fxCtx.fill();
+            // 钻石腰棱与外框
+            fxCtx.strokeStyle = "rgba(255, 246, 252, 0.90)";
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, -dh);
+            fxCtx.lineTo(dw, -dh * 0.08);
+            fxCtx.lineTo(0, dh);
+            fxCtx.lineTo(-dw, -dh * 0.08);
+            fxCtx.closePath();
+            fxCtx.moveTo(-dw, -dh * 0.08);
+            fxCtx.lineTo(dw, -dh * 0.08);
+            fxCtx.stroke();
+            // 高光闪点
+            fxCtx.fillStyle = "#ffffff";
+            fxCtx.beginPath();
+            fxCtx.arc(-dw * 0.26, -dh * 0.28, Math.max(1.1, sz * 0.11), 0, Math.PI * 2);
+            fxCtx.fill();
+
+          } else if (o.type === "crystal") {
+            // 🔮 粉钻/银白透亮水晶球（顶部银扣 + 球体渐变 + 月牙高光反射）
+            fxCtx.rotate(sway * 0.65);
+            var cr = sz * 0.56;
+            var cg = fxCtx.createRadialGradient(-cr * 0.34, -cr * 0.34, cr * 0.1, 0, 0, cr);
+            cg.addColorStop(0.0, "rgba(255, 252, 255, 0.85)");
+            cg.addColorStop(0.42, hexToRgba(o.shade > 0.45 ? pal.ornPink : "#e8d6ff", 0.42));
+            cg.addColorStop(1.0, hexToRgba(pal.starFaceDark, 0.22));
+            fxCtx.fillStyle = cg;
+            fxCtx.strokeStyle = "rgba(255, 232, 245, 0.85)";
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, cr, 0, Math.PI * 2);
+            fxCtx.fill();
+            fxCtx.stroke();
+            // 月牙反光高光
+            fxCtx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+            fxCtx.lineWidth = Math.max(1.1, cr * 0.17);
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, cr * 0.66, -Math.PI * 0.84, -Math.PI * 0.44);
+            fxCtx.stroke();
+            // 顶部银白小扣
+            fxCtx.fillStyle = "#f2f0ff";
+            fxCtx.fillRect(-cr * 0.24, -cr * 1.18, cr * 0.48, cr * 0.24);
+
+          } else if (o.type === "bow") {
+            // 🎀 樱粉缎带蝴蝶结（珍珠结芯 + 柔美双耳与燕尾飘带）
             fxCtx.rotate(sway);
             var bw = sz * 0.72;
             var bh = sz * 0.44;
-            fxCtx.fillStyle = hexToRgba(pal.ornPink, 0.20);
+            fxCtx.fillStyle = hexToRgba(pal.ornPink, 0.26);
             fxCtx.strokeStyle = pal.ornPink;
-            // 左耳
             fxCtx.beginPath();
             fxCtx.moveTo(0, 0);
             fxCtx.bezierCurveTo(-bw * 0.48, -bh * 1.25, -bw * 1.15, -bh * 0.65, -bw * 0.92, bh * 0.18);
             fxCtx.bezierCurveTo(-bw * 0.75, bh * 0.68, -bw * 0.28, bh * 0.35, 0, 0);
             fxCtx.fill();
             fxCtx.stroke();
-            // 右耳
             fxCtx.beginPath();
             fxCtx.moveTo(0, 0);
             fxCtx.bezierCurveTo(bw * 0.48, -bh * 1.25, bw * 1.15, -bh * 0.65, bw * 0.92, bh * 0.18);
             fxCtx.bezierCurveTo(bw * 0.75, bh * 0.68, bw * 0.28, bh * 0.35, 0, 0);
             fxCtx.fill();
             fxCtx.stroke();
-            // 双燕尾飘带
             fxCtx.strokeStyle = pal.ornWhite;
             fxCtx.beginPath();
             fxCtx.moveTo(-bw * 0.08, bh * 0.12);
-            fxCtx.quadraticCurveTo(-bw * 0.42, bh * 0.92, -bw * 0.56, bh * 1.48);
+            fxCtx.quadraticCurveTo(-bw * 0.42, bh * 0.92, -bw * 0.54, bh * 1.44);
             fxCtx.moveTo(bw * 0.08, bh * 0.12);
-            fxCtx.quadraticCurveTo(bw * 0.42, bh * 0.92, bw * 0.56, bh * 1.48);
+            fxCtx.quadraticCurveTo(bw * 0.42, bh * 0.92, bw * 0.54, bh * 1.44);
             fxCtx.stroke();
-            // 中心珍珠结
-            fxCtx.fillStyle = pal.ornGold;
+            fxCtx.fillStyle = "#ffffff";
             fxCtx.beginPath();
-            fxCtx.arc(0, 0, Math.max(1.4, sz * 0.13), 0, Math.PI * 2);
+            fxCtx.arc(0, 0, Math.max(1.5, sz * 0.13), 0, Math.PI * 2);
             fxCtx.fill();
 
           } else if (o.type === "gift") {
-            // 🎁 圣诞小礼物盒（方盒 + 盒盖 + 十字丝带 + 顶双环结）
-            fxCtx.rotate(sway * 0.8);
-            var gs = sz * 0.58;
-            fxCtx.fillStyle = hexToRgba(pal.ornPink, 0.18);
-            fxCtx.strokeStyle = pal.ornGold;
-            fxCtx.beginPath();
-            fxCtx.rect(-gs, -gs * 0.72, gs * 2, gs * 1.72);
-            fxCtx.fill();
-            fxCtx.stroke();
-            // 盒盖外沿
-            fxCtx.fillStyle = hexToRgba(pal.ornGold, 0.22);
-            fxCtx.beginPath();
-            fxCtx.rect(-gs * 1.12, -gs * 0.95, gs * 2.24, gs * 0.36);
-            fxCtx.fill();
-            fxCtx.stroke();
-            // 十字丝带
-            fxCtx.strokeStyle = pal.ornCrimson;
-            fxCtx.beginPath();
-            fxCtx.moveTo(0, -gs * 0.95);
-            fxCtx.lineTo(0, gs);
-            fxCtx.moveTo(-gs, gs * 0.12);
-            fxCtx.lineTo(gs, gs * 0.12);
-            // 顶部小蝴蝶结
-            fxCtx.moveTo(0, -gs * 0.95);
-            fxCtx.quadraticCurveTo(-gs * 0.58, -gs * 1.55, -gs * 0.42, -gs * 0.95);
-            fxCtx.moveTo(0, -gs * 0.95);
-            fxCtx.quadraticCurveTo(gs * 0.58, -gs * 1.55, gs * 0.42, -gs * 0.95);
-            fxCtx.stroke();
-
-          } else if (o.type === "candycane") {
-            // 🍬 经典弯钩圣诞拐杖糖（柔白糖管 + 粉红斜条纹）
-            fxCtx.rotate(sway + 0.18);
-            var ch = sz * 0.82;
-            var cr = sz * 0.34;
-            fxCtx.lineWidth = Math.max(2.1, sz * 0.19);
+            // 🎁 粉白银丝带小礼盒
+            fxCtx.rotate(sway * 0.75);
+            var gs = sz * 0.54;
+            fxCtx.fillStyle = hexToRgba(pal.ornPink, 0.24);
             fxCtx.strokeStyle = pal.ornWhite;
             fxCtx.beginPath();
-            fxCtx.moveTo(-cr * 0.75, -ch * 0.36);
-            fxCtx.arc(0, -ch * 0.36, cr * 0.75, Math.PI, 0, false);
-            fxCtx.lineTo(cr * 0.75, ch * 0.72);
-            fxCtx.stroke();
-            // 粉红/圣诞红经典斜条纹
-            fxCtx.lineWidth = Math.max(1.2, sz * 0.105);
-            fxCtx.strokeStyle = pal.ornCrimson;
-            for (var st = 0; st < 4; st++) {
-              var sy = -ch * 0.22 + st * (ch * 0.24);
-              fxCtx.beginPath();
-              fxCtx.moveTo(cr * 0.50, sy);
-              fxCtx.lineTo(cr * 1.00, sy + ch * 0.10);
-              fxCtx.stroke();
-            }
-            fxCtx.beginPath();
-            fxCtx.moveTo(-cr * 0.46, -ch * 0.62);
-            fxCtx.lineTo(-cr * 0.18, -ch * 0.48);
-            fxCtx.moveTo(cr * 0.14, -ch * 0.66);
-            fxCtx.lineTo(cr * 0.40, -ch * 0.50);
-            fxCtx.stroke();
-
-          } else if (o.type === "bell") {
-            // 🔔 圣诞香槟金铃铛（钟身 + 铃舌 + 顶蝴蝶结）
-            fxCtx.rotate(sway * 1.35);
-            var r = sz * 0.56;
-            fxCtx.fillStyle = hexToRgba(pal.ornGold, 0.18);
-            fxCtx.strokeStyle = pal.ornGold;
-            fxCtx.beginPath();
-            fxCtx.moveTo(-r * 0.56, -r * 0.34);
-            fxCtx.quadraticCurveTo(0, -r * 0.98, r * 0.56, -r * 0.34);
-            fxCtx.lineTo(r * 0.94, r * 0.64);
-            fxCtx.quadraticCurveTo(0, r * 0.92, -r * 0.94, r * 0.64);
-            fxCtx.closePath();
+            fxCtx.rect(-gs, -gs * 0.68, gs * 2, gs * 1.62);
             fxCtx.fill();
             fxCtx.stroke();
-            // 摇曳铃舌
-            var clapperX = Math.sin(storyTime * 2.9 + o.phase) * r * 0.18;
-            fxCtx.fillStyle = pal.ornWhite;
-            fxCtx.beginPath();
-            fxCtx.arc(clapperX, r * 0.86, Math.max(1.5, r * 0.20), 0, Math.PI * 2);
-            fxCtx.fill();
-            // 顶部小粉红蝴蝶结
             fxCtx.strokeStyle = pal.ornPink;
             fxCtx.beginPath();
-            fxCtx.moveTo(0, -r * 0.78);
-            fxCtx.quadraticCurveTo(-r * 0.58, -r * 1.25, -r * 0.40, -r * 0.76);
-            fxCtx.moveTo(0, -r * 0.78);
-            fxCtx.quadraticCurveTo(r * 0.58, -r * 1.25, r * 0.40, -r * 0.76);
+            fxCtx.moveTo(0, -gs * 0.85);
+            fxCtx.lineTo(0, gs * 0.94);
+            fxCtx.moveTo(-gs, gs * 0.10);
+            fxCtx.lineTo(gs, gs * 0.10);
+            fxCtx.moveTo(0, -gs * 0.85);
+            fxCtx.quadraticCurveTo(-gs * 0.55, -gs * 1.38, -gs * 0.36, -gs * 0.85);
+            fxCtx.moveTo(0, -gs * 0.85);
+            fxCtx.quadraticCurveTo(gs * 0.55, -gs * 1.38, gs * 0.36, -gs * 0.85);
             fxCtx.stroke();
-
-          } else if (o.type === "stocking") {
-            // 🧦 温馨圣诞长袜（绒白袜口 + 弯脚袜身）
-            fxCtx.rotate(sway);
-            var sk = sz * 0.66;
-            fxCtx.fillStyle = hexToRgba(pal.ornCrimson, 0.22);
-            fxCtx.strokeStyle = pal.ornCrimson;
-            fxCtx.beginPath();
-            fxCtx.moveTo(-sk * 0.38, -sk * 0.58);
-            fxCtx.lineTo(sk * 0.38, -sk * 0.58);
-            fxCtx.lineTo(sk * 0.38, sk * 0.36);
-            fxCtx.quadraticCurveTo(sk * 0.38, sk * 0.92, -sk * 0.16, sk * 0.92);
-            fxCtx.lineTo(-sk * 0.62, sk * 0.86);
-            fxCtx.quadraticCurveTo(-sk * 0.98, sk * 0.76, -sk * 0.82, sk * 0.38);
-            fxCtx.quadraticCurveTo(-sk * 0.68, sk * 0.16, -sk * 0.38, sk * 0.14);
-            fxCtx.closePath();
-            fxCtx.fill();
-            fxCtx.stroke();
-            // 蓬松雪白袜口
-            fxCtx.fillStyle = hexToRgba(pal.ornWhite, 0.45);
-            fxCtx.strokeStyle = pal.ornWhite;
-            fxCtx.beginPath();
-            fxCtx.rect(-sk * 0.48, -sk * 0.90, sk * 0.96, sk * 0.34);
-            fxCtx.fill();
-            fxCtx.stroke();
-
-          } else if (o.type === "wreath") {
-            // 🌿 圣诞冬青小花环（柔和松绿光环 + 3 颗微光小红果 + 顶小蝴蝶结）
-            fxCtx.rotate(sway * 0.6);
-            var wr = sz * 0.58;
-            fxCtx.strokeStyle = pal.ornGreen;
-            fxCtx.lineWidth = Math.max(1.8, sz * 0.15);
-            fxCtx.beginPath();
-            fxCtx.arc(0, 0, wr, 0, Math.PI * 2);
-            fxCtx.stroke();
-            // 细金丝缠绕高光
-            fxCtx.lineWidth = Math.max(0.9, sz * 0.075);
-            fxCtx.strokeStyle = pal.ornGold;
-            fxCtx.beginPath();
-            fxCtx.arc(0, 0, wr * 0.82, 0.3, Math.PI * 1.7);
-            fxCtx.stroke();
-            // 顶部小蝴蝶结
-            fxCtx.strokeStyle = pal.ornCrimson;
-            fxCtx.beginPath();
-            fxCtx.moveTo(0, -wr);
-            fxCtx.quadraticCurveTo(-wr * 0.58, -wr * 1.48, -wr * 0.36, -wr * 0.96);
-            fxCtx.moveTo(0, -wr);
-            fxCtx.quadraticCurveTo(wr * 0.58, -wr * 1.48, wr * 0.36, -wr * 0.96);
-            fxCtx.stroke();
-            // 3 颗冬青红果点缀
-            fxCtx.fillStyle = pal.ornCrimson;
-            var br = Math.max(1.3, sz * 0.105);
-            fxCtx.beginPath();
-            fxCtx.arc(0, wr * 0.96, br, 0, Math.PI * 2);
-            fxCtx.arc(-wr * 0.86, wr * 0.34, br * 0.9, 0, Math.PI * 2);
-            fxCtx.arc(wr * 0.86, wr * 0.34, br * 0.9, 0, Math.PI * 2);
-            fxCtx.fill();
 
           } else {
-            // ❄️ 六角水晶雪花
+            // ❄️ 银白六角水晶雪花
             fxCtx.strokeStyle = pal.ornWhite;
-            fxCtx.rotate(storyTime * 0.16 + o.phase);
+            fxCtx.rotate((prefersReducedMotion ? 0 : storyTime * 0.16) + o.phase);
             for (var k = 0; k < 6; k++) {
               fxCtx.rotate(Math.PI / 3);
               fxCtx.beginPath();
               fxCtx.moveTo(0, 0);
-              fxCtx.lineTo(0, -sz * 0.88);
-              fxCtx.moveTo(0, -sz * 0.48);
-              fxCtx.lineTo(-sz * 0.24, -sz * 0.70);
-              fxCtx.moveTo(0, -sz * 0.48);
-              fxCtx.lineTo(sz * 0.24, -sz * 0.70);
+              fxCtx.lineTo(0, -sz * 0.86);
+              fxCtx.moveTo(0, -sz * 0.46);
+              fxCtx.lineTo(-sz * 0.23, -sz * 0.68);
+              fxCtx.moveTo(0, -sz * 0.46);
+              fxCtx.lineTo(sz * 0.23, -sz * 0.68);
               fxCtx.stroke();
             }
           }
@@ -2052,90 +2254,102 @@
         fxCtx.restore();
       }
 
-      // 24 颗绕树缓缓螺旋升腾的「粉金魔法星光萤火精灵」
+      // 树周围缓慢上升的星尘、细雪与粉色爱心光点
       function drawRisingFireflies(dt, totalYaw, alpha) {
         if (alpha <= 0.01) return;
         var pal = PALETTES[paletteIdx];
+        var safeY = getTitleSafeY();
         fxCtx.save();
         fxCtx.globalCompositeOperation = "lighter";
         for (var i = 0; i < risingFireflies.length; i++) {
           var f = risingFireflies[i];
-          f.h += f.speedH * dt;
-          f.angle += f.speedAng * dt;
-          if (f.h > 1.06) { f.h = 0.0; f.angle = Math.random() * Math.PI * 2; }
+          if (!prefersReducedMotion) {
+            f.h += f.speedH * dt;
+            f.angle += f.speedAng * dt;
+            if (f.h > 1.06) { f.h = 0.02; f.angle = Math.random() * Math.PI * 2; }
+          }
 
-          var fade = smoothstep(0.0, 0.14, f.h) * (1 - smoothstep(0.84, 1.06, f.h));
-          var r = treeRadiusAt(clamp(f.h, 0, 1)) * f.radMul + 0.06;
-          var y = TREE_BOT_Y + f.h * TREE_H;
+          var fade = smoothstep(0.02, 0.16, f.h) * (1 - smoothstep(0.84, 1.06, f.h));
+          var r = treeRadiusAt(clamp(f.h, 0, 1)) * f.radMul + 0.07;
+          var y = TREE_BOT_Y + 0.04 + f.h * TREE_H;
           var pt = project3D(Math.sin(f.angle) * r, y, Math.cos(f.angle) * r, totalYaw);
+          if (pt.sy > safeY) continue;
 
-          // 极细上升尾迹
-          var prevH = Math.max(0, f.h - 0.032);
-          var prevAng = f.angle - f.speedAng * 0.42;
-          var pr = treeRadiusAt(clamp(prevH, 0, 1)) * f.radMul + 0.06;
-          var ptPrev = project3D(Math.sin(prevAng) * pr, TREE_BOT_Y + prevH * TREE_H, Math.cos(prevAng) * pr, totalYaw);
+          var tw = prefersReducedMotion ? 0.8 : (0.52 + 0.48 * Math.sin(storyTime * 3.4 + f.phase));
+          var fa = alpha * fade * tw * clamp((pt.z + 1.0) * 0.55, 0.24, 0.95);
+          if (fa <= 0.03) continue;
 
-          var tw = 0.55 + 0.45 * Math.sin(storyTime * 4.2 + f.phase);
-          var fa = alpha * fade * tw * clamp((pt.z + 1.0) * 0.55, 0.22, 0.95);
-          if (fa <= 0.02) continue;
-
-          var col = f.isGold ? "#ffe6ba" : pal.rayTint;
-          var lg = fxCtx.createLinearGradient(ptPrev.sx, ptPrev.sy, pt.sx, pt.sy);
-          lg.addColorStop(0, "rgba(255,255,255,0)");
-          lg.addColorStop(1, hexToRgba(col, fa * 0.72));
-          fxCtx.strokeStyle = lg;
-          fxCtx.lineWidth = Math.max(0.8, f.size * 0.65 * pt.p);
-          fxCtx.lineCap = "round";
-          fxCtx.beginPath();
-          fxCtx.moveTo(ptPrev.sx, ptPrev.sy);
-          fxCtx.lineTo(pt.sx, pt.sy);
-          fxCtx.stroke();
-
-          fxCtx.fillStyle = "rgba(255,252,254," + fa + ")";
-          fxCtx.beginPath();
-          fxCtx.arc(pt.sx, pt.sy, f.size * pt.p, 0, Math.PI * 2);
-          fxCtx.fill();
+          if (f.kind === "heart") {
+            // 精致微光粉色小爱心光点
+            var hs = (3.4 + f.size * 0.85) * pt.p;
+            fxCtx.save();
+            fxCtx.translate(pt.sx, pt.sy);
+            fxCtx.fillStyle = hexToRgba(pal.ornPink, fa * 0.88);
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, hs * 0.42);
+            fxCtx.bezierCurveTo(-hs * 0.95, -hs * 0.18, -hs * 0.62, -hs * 1.05, 0, -hs * 0.36);
+            fxCtx.bezierCurveTo(hs * 0.62, -hs * 1.05, hs * 0.95, -hs * 0.18, 0, hs * 0.42);
+            fxCtx.fill();
+            fxCtx.restore();
+          } else if (f.kind === "snow") {
+            // 银白微雪星
+            var ss = (2.8 + f.size * 0.7) * pt.p;
+            fxCtx.strokeStyle = "rgba(255,248,254," + (fa * 0.82) + ")";
+            fxCtx.lineWidth = 0.85;
+            fxCtx.beginPath();
+            fxCtx.moveTo(pt.sx - ss, pt.sy); fxCtx.lineTo(pt.sx + ss, pt.sy);
+            fxCtx.moveTo(pt.sx, pt.sy - ss); fxCtx.lineTo(pt.sx, pt.sy + ss);
+            fxCtx.stroke();
+          } else {
+            // 上升细碎星尘
+            fxCtx.fillStyle = "rgba(255,244,252," + fa + ")";
+            fxCtx.beginPath();
+            fxCtx.arc(pt.sx, pt.sy, f.size * pt.p, 0, Math.PI * 2);
+            fxCtx.fill();
+          }
         }
         fxCtx.restore();
       }
 
-      // 树底深暗冰湖柔焦树影倒影 + 高空偶发浪漫流星
+      // 树底柔和粉色星云地面光晕倒影 + 高空偶发浪漫流星
       function drawIceReflectionAndSkyMeteors(dt, growProgress, totalYaw, alpha) {
         var pal = PALETTES[paletteIdx];
 
-        // 1. 冰湖面淡淡粉金倒置树影（呼应冰湖镜面空间感）
-        if (growProgress > 0.15 && alpha > 0.02) {
-          var reflVis = smoothstep(0.15, 0.85, growProgress) * alpha;
-          var pTop = project3D(0, TREE_BOT_Y - 0.05, 0, totalYaw);
-          var pBot = project3D(0, TREE_BOT_Y - 0.62, 0, totalYaw);
-          var rw = getViewScale() * 0.54;
+        if (growProgress > 0.12 && alpha > 0.02) {
+          var reflVis = smoothstep(0.12, 0.85, growProgress) * alpha;
+          var pBase = project3D(0, TREE_BOT_Y - 0.03, 0, totalYaw);
+          var rw = getViewScale() * 0.82;
+          var rh = rw * 0.24;
           bgCtx.save();
           bgCtx.globalCompositeOperation = "lighter";
-          var rg = bgCtx.createLinearGradient(pTop.sx, pTop.sy, pBot.sx, pBot.sy);
-          rg.addColorStop(0.0, hexToRgba(pal.ribbonGlow, (0.14 + beatEnergy * 0.06) * reflVis));
-          rg.addColorStop(0.5, hexToRgba(pal.ribbonGlow, 0.05 * reflVis));
-          rg.addColorStop(1.0, "rgba(0,0,0,0)");
-          bgCtx.fillStyle = rg;
+          // 柔和粉色星云底座光晕（像站在星云上，绝不侵入底部落款区）
+          bgCtx.save();
+          bgCtx.translate(pBase.sx, pBase.sy + 4);
+          bgCtx.scale(1, rh / Math.max(1, rw));
+          var ng = bgCtx.createRadialGradient(0, 0, rw * 0.04, 0, 0, rw);
+          ng.addColorStop(0.00, hexToRgba(pal.starFaceLight, (0.22 + beatEnergy * 0.07) * reflVis));
+          ng.addColorStop(0.36, hexToRgba(pal.ribbonGlow, (0.20 + beatEnergy * 0.06) * reflVis));
+          ng.addColorStop(0.72, hexToRgba(pal.starFaceDark, 0.09 * reflVis));
+          ng.addColorStop(1.00, "rgba(0,0,0,0)");
+          bgCtx.fillStyle = ng;
           bgCtx.beginPath();
-          bgCtx.moveTo(pTop.sx - rw, pTop.sy);
-          bgCtx.lineTo(pTop.sx + rw, pTop.sy);
-          bgCtx.lineTo(pBot.sx, pBot.sy);
-          bgCtx.closePath();
+          bgCtx.arc(0, 0, rw, 0, Math.PI * 2);
           bgCtx.fill();
+          bgCtx.restore();
           bgCtx.restore();
         }
 
-        // 2. 高空偶发浪漫流星（每 4.5 ~ 7.5 秒划过一颗纤细粉白流星）
-        if (storyTime >= nextSkyMeteorAt) {
-          nextSkyMeteorAt = storyTime + 4.5 + Math.random() * 3.2;
+        // 高空偶发浪漫流星
+        if (!prefersReducedMotion && storyTime >= nextSkyMeteorAt) {
+          nextSkyMeteorAt = storyTime + 5.2 + Math.random() * 3.5;
           var fromLeft = Math.random() < 0.5;
           skyMeteors.push({
             x: fromLeft ? W * (0.08 + Math.random() * 0.35) : W * (0.58 + Math.random() * 0.34),
-            y: H * (0.04 + Math.random() * 0.18),
+            y: H * (0.04 + Math.random() * 0.16),
             vx: (fromLeft ? 1 : -1) * (240 + Math.random() * 140),
-            vy: 90 + Math.random() * 70,
+            vy: 86 + Math.random() * 64,
             life: 0,
-            maxLife: 0.75 + Math.random() * 0.40
+            maxLife: 0.72 + Math.random() * 0.36
           });
         }
         if (skyMeteors.length > 0) {
@@ -2152,9 +2366,9 @@
             var tailY = sm.y - sm.vy * 0.14;
             var sg = fxCtx.createLinearGradient(tailX, tailY, sm.x, sm.y);
             sg.addColorStop(0, "rgba(255,255,255,0)");
-            sg.addColorStop(1, "rgba(255,244,252," + (0.78 * sf) + ")");
+            sg.addColorStop(1, "rgba(255,244,252," + (0.76 * sf) + ")");
             fxCtx.strokeStyle = sg;
-            fxCtx.lineWidth = 1.6;
+            fxCtx.lineWidth = 1.5;
             fxCtx.lineCap = "round";
             fxCtx.beginPath();
             fxCtx.moveTo(tailX, tailY);
@@ -2230,10 +2444,11 @@
         fxCtx.restore();
       }
 
-      // 树下 4 枚发光微光圣诞礼盒（可点击拆出专属惊喜签文与兑换券，坚持精致透明微光线框美学）
+      // 树下 4 枚精致粉白银系发光圣诞礼盒（粉色丝带+发光描边+地面星云倒影，轨道安全区严防压字）
       function drawUnderTreeGifts(totalYaw, alpha) {
         underGiftScreenBoxes = [];
         if (alpha <= 0.02) return;
+        var safeY = getTitleSafeY() - 6;
         fxCtx.save();
         fxCtx.globalCompositeOperation = "lighter";
         fxCtx.lineCap = "round";
@@ -2243,54 +2458,59 @@
           var g = UNDER_GIFTS[i];
           var gx = Math.sin(g.angle) * g.rad;
           var gz = Math.cos(g.angle) * g.rad;
-          var gy = TREE_BOT_Y - 0.02 + Math.sin(storyTime * 2.1 + g.phase) * 0.012;
+          var gy = TREE_BOT_Y + 0.015 + (prefersReducedMotion ? 0 : Math.sin(storyTime * 2.0 + g.phase) * 0.008);
           var pt = project3D(gx, gy, gz, totalYaw);
-          if (pt.z < -0.25) continue;
+          if (pt.z < -0.25 || pt.sy > safeY) continue;
 
-          var zVis = clamp((pt.z + 0.35) / 0.95, 0.28, 1.0);
-          var bw = g.w * pt.p * (isMobile ? 0.86 : 1.0);
-          var bh = g.h * pt.p * (isMobile ? 0.86 : 1.0);
-          var pulse = 0.84 + 0.16 * Math.sin(storyTime * 2.5 + g.phase);
+          var zVis = clamp((pt.z + 0.35) / 0.95, 0.30, 1.0);
+          var bw = g.w * pt.p * (isMobile ? 0.82 : 1.02);
+          var bh = g.h * pt.p * (isMobile ? 0.82 : 1.02);
+          var pulse = prefersReducedMotion ? 0.94 : (0.86 + 0.14 * Math.sin(storyTime * 2.4 + g.phase));
 
           fxCtx.save();
           fxCtx.translate(pt.sx, pt.sy);
           fxCtx.globalAlpha = alpha * zVis * pulse;
 
-          // 礼盒底座柔光光晕
-          var hg = fxCtx.createRadialGradient(0, 0, 1, 0, 0, bw * 1.45);
-          hg.addColorStop(0, hexToRgba(g.boxCol, 0.34));
+          // 星云地面粉光倒影托底
+          var hg = fxCtx.createRadialGradient(0, bh * 0.56, 1, 0, bh * 0.56, bw * 1.18);
+          hg.addColorStop(0, hexToRgba(g.boxCol, 0.36));
           hg.addColorStop(1, "rgba(0,0,0,0)");
           fxCtx.fillStyle = hg;
           fxCtx.beginPath();
-          fxCtx.arc(0, 0, bw * 1.45, 0, Math.PI * 2);
+          fxCtx.ellipse(0, bh * 0.56, bw * 1.05, bh * 0.34, 0, 0, Math.PI * 2);
           fxCtx.fill();
 
-          // 半透明玻璃礼盒主体 + 盖子
-          fxCtx.lineWidth = 1.25;
-          fxCtx.fillStyle = hexToRgba(g.boxCol, 0.22);
-          fxCtx.strokeStyle = g.boxCol;
+          // 精致粉钻渐变盒体 + 发光描边
+          fxCtx.lineWidth = 1.35;
+          var bgGrad = fxCtx.createLinearGradient(-bw * 0.5, -bh * 0.45, bw * 0.5, bh * 0.5);
+          bgGrad.addColorStop(0, hexToRgba(g.boxCol, 0.42));
+          bgGrad.addColorStop(1, hexToRgba(g.boxCol, 0.18));
+          fxCtx.fillStyle = bgGrad;
+          fxCtx.strokeStyle = g.edgeCol || "#ffffff";
           fxCtx.beginPath();
           fxCtx.rect(-bw * 0.5, -bh * 0.45, bw, bh * 0.95);
           fxCtx.fill();
           fxCtx.stroke();
 
-          fxCtx.fillStyle = hexToRgba(g.ribCol, 0.20);
+          // 精致盒盖外沿
+          fxCtx.fillStyle = hexToRgba(g.ribCol, 0.28);
           fxCtx.beginPath();
-          fxCtx.rect(-bw * 0.56, -bh * 0.62, bw * 1.12, bh * 0.24);
+          fxCtx.rect(-bw * 0.56, -bh * 0.64, bw * 1.12, bh * 0.24);
           fxCtx.fill();
           fxCtx.stroke();
 
-          // 十字丝带 + 顶蝴蝶结
+          // 粉色十字丝带 + 双环立体蝴蝶结
           fxCtx.strokeStyle = g.ribCol;
+          fxCtx.lineWidth = 1.5;
           fxCtx.beginPath();
-          fxCtx.moveTo(0, -bh * 0.62);
+          fxCtx.moveTo(0, -bh * 0.64);
           fxCtx.lineTo(0, bh * 0.50);
           fxCtx.moveTo(-bw * 0.5, bh * 0.04);
           fxCtx.lineTo(bw * 0.5, bh * 0.04);
-          fxCtx.moveTo(0, -bh * 0.62);
-          fxCtx.quadraticCurveTo(-bw * 0.36, -bh * 1.08, -bw * 0.24, -bh * 0.62);
-          fxCtx.moveTo(0, -bh * 0.62);
-          fxCtx.quadraticCurveTo(bw * 0.36, -bh * 1.08, bw * 0.24, -bh * 0.62);
+          fxCtx.moveTo(0, -bh * 0.64);
+          fxCtx.quadraticCurveTo(-bw * 0.40, -bh * 1.16, -bw * 0.24, -bh * 0.64);
+          fxCtx.moveTo(0, -bh * 0.64);
+          fxCtx.quadraticCurveTo(bw * 0.40, -bh * 1.16, bw * 0.24, -bh * 0.64);
           fxCtx.stroke();
           fxCtx.restore();
 
@@ -2478,15 +2698,22 @@
       }
 
       /* =========================================================================
-       * 6. 主帧渲染循环（1:1 复刻参考视频 20 秒起承转合节奏 + 从容优雅巡航）
+       * 6. 主帧渲染循环（< 2 秒极速逐层点亮开场 + 整树轻微呼吸 + 指针星尘跟随）
        * ========================================================================= */
       function renderFrame(dt) {
         storyTime += dt;
+        if (!loaderHidden && nebulaLoader && storyTime >= 0.05) {
+          loaderHidden = true;
+          nebulaLoader.classList.add("is-done");
+        }
         if (blizzardTimer > 0) blizzardTimer = Math.max(0, blizzardTimer - dt);
 
-        // 树成型后从容优雅匀速自转（~0.22 rad/s，约 28 秒一圈，前景自右向左平移）
-        var cruiseFactor = smoothstep(6.2, 7.6, storyTime);
-        autoYaw -= 0.22 * dt * cruiseFactor;
+        // 整棵树柔和呼吸缩放（遵守 prefers-reduced-motion）
+        treeBreath = prefersReducedMotion ? 1.0 : (1.0 + 0.011 * Math.sin(storyTime * 1.45) + beatEnergy * 0.014);
+
+        // 丝滑匀速旋转（开场即优雅轻转，减少等待感）
+        var cruiseFactor = prefersReducedMotion ? 0 : smoothstep(0.25, 1.45, storyTime);
+        autoYaw -= 0.20 * dt * cruiseFactor;
         if (!isDragging) {
           userYaw += userYawVel * dt;
           userYawVel *= Math.pow(0.08, dt);
@@ -2496,8 +2723,8 @@
 
         var targetHeart = viewMode === "heart" ? 1 : 0;
         var targetText  = viewMode === "text"  ? 1 : 0;
-        heartMorph = lerp(heartMorph, targetHeart, Math.min(1, dt * 3.6));
-        textMorph  = lerp(textMorph, targetText,  Math.min(1, dt * 3.6));
+        heartMorph = lerp(heartMorph, targetHeart, Math.min(1, dt * 3.8));
+        textMorph  = lerp(textMorph, targetText,  Math.min(1, dt * 3.8));
         if (viewMode === "text") {
           textPhraseTimer += dt;
           if (textPhraseTimer > 4.2) {
@@ -2508,55 +2735,58 @@
 
         updateAudioBeat(dt);
 
-        // 时间轴核心进度计算：
-        // 0.0~1.4s: 水晶星冰湖中央悬停呼吸
-        // 1.4~1.9s: 水晶星弧线起飞到螺旋起点 (u=0)
-        // 1.9~6.6s: 4.7秒星笔沿 5.6 圈螺旋飞升织出整棵树 + 地面星河波纹环扩散
-        // 6.6~7.3s: 登顶绽放 8 道极细针状星芒
-        // 7.3s+:    优雅巡航 + 镂空雪花 & Merry Christmas 淡入
+        // 2 秒极速开场节奏：
+        // 0.00s: 树尖粉钻星星立即呼吸点亮
+        // 0.12s: Merry Christmas 标题淡入
+        // 0.42s: TO 李昊淼 · 愿冬日温柔与好运常伴 · 胡佳乐 落款紧随淡入
+        // 0.08s ~ 1.65s: 从树尖开始逐层向下点亮整棵粉钻树、螺旋光带、珍珠链、错落挂饰与错峰灯串
+        // 1.65s ~ 1.95s: 全树闪耀进入巡航（prefers-reduced-motion 直接 1.0 完成态）
         var specialMorph = Math.max(heartMorph, textMorph);
-        var growProgress = smoothstep(1.85, 6.65, storyTime);
-        var ringExpand   = smoothstep(1.55, 6.50, storyTime);
+        var growProgress = prefersReducedMotion ? 1.0 : smoothstep(0.08, 1.65, storyTime);
+        var ringExpand   = prefersReducedMotion ? 1.0 : smoothstep(0.55, 1.75, storyTime);
         var treeOnlyVis  = 1 - specialMorph;
 
-        // 底部祝福在 7.4s 成型后柔和浮现
         if (titleOverlay) {
-          titleOverlay.classList.toggle("is-visible", storyTime >= 7.35 && viewMode === "tree");
+          var showTitle = viewMode === "tree" && (prefersReducedMotion || storyTime >= 0.12);
+          var showSub   = viewMode === "tree" && (prefersReducedMotion || storyTime >= 0.42);
+          titleOverlay.classList.toggle("is-title-visible", showTitle);
+          titleOverlay.classList.toggle("is-sub-visible", showSub);
         }
 
-        // A. 渲染底层 WebGL 22,700 颗极细碎钻星云与地面星河波纹环
+        // A. WebGL 粉钻星云粒子 + 地面星云环
         var usedGL = renderWebGLParticles(growProgress, ringExpand, totalYaw);
 
-        // B. 清空并绘制底层极光冰湖倒影 + 顶层 2D 精致元素
+        // B. 底层夜空极光 + 地面星云光晕倒影
         fxCtx.clearRect(0, 0, W, H);
         drawNightBackdrop();
         drawIceReflectionAndSkyMeteors(dt, growProgress, totalYaw, treeOnlyVis);
+        if (!usedGL) renderFallback2DParticles(growProgress, ringExpand, totalYaw);
 
-        // 若无 WebGL 则平滑回退 2D 极细微尘渲染
-        if (!usedGL) {
-          renderFallback2DParticles(growProgress, ringExpand, totalYaw);
-        }
+        // C. 7 层粉钻切面枝叶微光轮廓
+        drawFacetedTreeLayers(growProgress, totalYaw, treeOnlyVis);
 
-        // C. 双螺旋交织流光细丝（主纯白樱粉 + 副香槟暖金）
+        // D. 绕树上升粉钻螺旋光带 + 细碎星尘拖尾（避开标题区）
         drawSharpSpiralRibbon(growProgress, totalYaw, treeOnlyVis);
 
-        // C2. 24 颗绕树盘旋升腾的柔和微光萤火
-        var ffVis = smoothstep(5.5, 7.6, storyTime) * treeOnlyVis;
+        // D2. 3 层优雅垂挂珍珠链 + 44 颗错峰闪烁暖粉小灯串
+        drawPearlGarlands(growProgress, totalYaw, treeOnlyVis);
+        drawFairyLights(growProgress, totalYaw, treeOnlyVis);
+
+        // D3. 树周围缓慢上升的星尘、雪花与粉色爱心光点
+        var ffVis = (prefersReducedMotion ? 0.75 : smoothstep(0.75, 1.75, storyTime)) * treeOnlyVis;
         drawRisingFireflies(dt, totalYaw, ffVis);
 
-        // D. 7 类精致发光圣诞元素装饰挂件（蝴蝶结/小礼盒/拐杖糖/金铃铛/圣诞袜/冬青花环/冰晶雪花，随树生长逐层绽放）
-        drawWireOrnaments(growProgress, totalYaw, treeOnlyVis);
+        // E. 错落粉钻/水晶球/蝴蝶结/雪花/小礼盒挂件（指针划过自动阻尼微摇晃）
+        drawWireOrnaments(dt, growProgress, totalYaw, treeOnlyVis);
 
-        // E. 树冠上的双人云端香槟金许愿小礼盒（7.5s 后轻柔可见，可点击查看或删除）
-        var wishVis = smoothstep(7.50, 8.60, storyTime) * treeOnlyVis;
+        // F. 云端双人许愿礼盒挂坠 + 树下精致粉白礼物盒 + 驯鹿雪橇
+        var wishVis = (prefersReducedMotion ? 1.0 : smoothstep(1.25, 1.95, storyTime)) * treeOnlyVis;
         drawWishStars(totalYaw, wishVis);
-
-        // E2. 树下 4 枚可点击拆惊喜的发光圣诞礼盒 + 夜空发光驯鹿雪橇飞过彩蛋
-        var underGiftVis = smoothstep(7.20, 8.50, storyTime) * treeOnlyVis;
+        var underGiftVis = (prefersReducedMotion ? 1.0 : smoothstep(1.05, 1.85, storyTime)) * treeOnlyVis;
         drawUnderTreeGifts(totalYaw, underGiftVis);
         drawReindeerSleigh(dt, treeOnlyVis);
 
-        // F. 放飞许愿星流星轨迹
+        // G. 放飞许愿星流星轨迹
         if (wishMeteors.length > 0) {
           fxCtx.save();
           fxCtx.globalCompositeOperation = "lighter";
@@ -2576,8 +2806,8 @@
             var px = lerp(mt.sx, endP.sx, pu) + Math.sin(pu * Math.PI) * mt.arcX;
             var py = lerp(mt.sy, endP.sy, pu) - Math.sin(pu * Math.PI) * 90;
             var mg = fxCtx.createLinearGradient(px, py, cx, cy);
-            mg.addColorStop(0, "rgba(255,232,168,0)");
-            mg.addColorStop(1, "rgba(255,252,238,0.96)");
+            mg.addColorStop(0, "rgba(255,220,242,0)");
+            mg.addColorStop(1, "rgba(255,252,254,0.96)");
             fxCtx.strokeStyle = mg;
             fxCtx.lineWidth = 2.2;
             fxCtx.lineCap = "round";
@@ -2587,99 +2817,52 @@
             fxCtx.stroke();
             fxCtx.save();
             fxCtx.translate(cx, cy);
-            drawNeedleRay(0, 14, 1.5, 1, "#ffe6b0");
-            drawNeedleRay(Math.PI / 2, 14, 1.5, 1, "#ffe6b0");
+            drawNeedleRay(0, 14, 1.5, 1, "#ffd2eb");
+            drawNeedleRay(Math.PI / 2, 14, 1.5, 1, "#ffd2eb");
             fxCtx.restore();
           }
           fxCtx.restore();
         }
 
-        // G. 多面体折光水晶五角星（0~1.4s 悬停冰湖 + 倒影 → 1.4~1.85s 起飞 → 1.85~6.65s 领飞织树 → 6.65s+ 稳坐树顶绽放 8 道针芒）
+        // H. 树尖多面体粉钻五角星（0s 立刻于树尖亮起并呼吸闪烁，1.65s 全树点亮时温柔绽放峰值星芒）
         if (treeOnlyVis > 0.02) {
           var vc = getViewCenter();
-          var baseStarR = clamp(vc.scale * 0.095, 16, 36);
-          var starPos3D, starR, raySc;
-
-          if (storyTime < 1.40) {
-            // 开场悬停冰湖中央偏下 + 冰面淡倒影
-            var hoverY = -0.54 + Math.sin(storyTime * 2.6) * 0.035;
-            starPos3D = { x: 0, y: hoverY, z: 0.25 };
-            starR = baseStarR * 0.92;
-            raySc = 0.72 + 0.15 * Math.sin(storyTime * 3.0);
-
-            // 冰湖倒影微光
-            var rPt = project3D(0, TREE_BOT_Y - 0.14, 0.25, totalYaw);
-            fxCtx.save();
-            fxCtx.globalCompositeOperation = "lighter";
-            var rg = fxCtx.createRadialGradient(rPt.sx, rPt.sy, 1, rPt.sx, rPt.sy, baseStarR * 1.9);
-            rg.addColorStop(0, hexToRgba(PALETTES[paletteIdx].rayTint, 0.28));
-            rg.addColorStop(1, "rgba(0,0,0,0)");
-            fxCtx.fillStyle = rg;
-            fxCtx.save();
-            fxCtx.translate(rPt.sx, rPt.sy);
-            fxCtx.scale(1.5, 0.35);
-            fxCtx.beginPath();
-            fxCtx.arc(0, 0, baseStarR * 1.8, 0, Math.PI * 2);
-            fxCtx.fill();
-            fxCtx.restore();
-            fxCtx.restore();
-          } else if (storyTime < 1.85) {
-            // 起飞弧线掠向螺旋底端起点
-            var lu = easeInOutCubic((storyTime - 1.40) / 0.45);
-            var startSp = getSpiralPoint(0);
-            starPos3D = {
-              x: lerp(0, startSp.x, lu) - Math.sin(lu * Math.PI) * 0.42,
-              y: lerp(-0.54, startSp.y, lu) + Math.sin(lu * Math.PI) * 0.12,
-              z: lerp(0.25, startSp.z, lu) + Math.sin(lu * Math.PI) * 0.25
-            };
-            starR = baseStarR * lerp(0.92, 0.72, lu);
-            raySc = 0.85;
-          } else if (storyTime < 6.65) {
-            // 领飞织树：紧贴螺旋丝带最前端飞升！
-            var tipSp = getSpiralPoint(growProgress);
-            starPos3D = tipSp;
-            starR = baseStarR * lerp(0.68, 0.94, growProgress);
-            raySc = lerp(0.75, 0.95, growProgress);
-          } else {
-            // 登顶树尖正中，8 道针状星芒优雅绽放至峰值！
-            var bloom = smoothstep(6.65, 7.25, storyTime);
-            var peakFlash = Math.sin(bloom * Math.PI) * 0.42;
-            var endSp = getSpiralPoint(1.0);
-            starPos3D = {
-              x: lerp(endSp.x, 0, bloom),
-              y: lerp(endSp.y, TREE_TOP_Y + 0.06, bloom),
-              z: lerp(endSp.z, 0, bloom)
-            };
-            starR = baseStarR * (1.0 + peakFlash * 0.16);
-            raySc = lerp(0.95, 1.12, bloom) + peakFlash;
-          }
-
-          var sp2d = project3D(starPos3D.x, starPos3D.y, starPos3D.z, totalYaw);
-          drawCrystalStar(sp2d.sx, sp2d.sy, starR * sp2d.p, raySc, treeOnlyVis);
+          var baseStarR = clamp(vc.scale * 0.105, 17, 36);
+          var starIntro = prefersReducedMotion ? 1.0 : easeOutCubic(clamp(storyTime / 0.45, 0, 1));
+          var finaleBloom = prefersReducedMotion ? 0 : Math.sin(smoothstep(1.50, 2.05, storyTime) * Math.PI) * 0.34;
+          var sp2d = project3D(0, TREE_TOP_Y + 0.06, 0, totalYaw);
+          drawCrystalStar(
+            sp2d.sx,
+            sp2d.sy,
+            baseStarR * (0.72 + 0.28 * starIntro + finaleBloom * 0.12) * sp2d.p,
+            (0.85 + 0.25 * starIntro) + finaleBloom,
+            treeOnlyVis * starIntro
+          );
         }
 
-        // H. 全屏稀疏极细微雪（克制高雅不杂乱）
-        var snowBoost = blizzardTimer > 0 ? (1 + Math.min(1, blizzardTimer) * 2.8) : 1;
+        // I. 全屏稀疏极细微雪（移动端减量、遵守 prefers-reduced-motion）
+        var snowBoost = blizzardTimer > 0 ? (1 + Math.min(1, blizzardTimer) * 2.6) : 1;
         fxCtx.save();
         fxCtx.globalCompositeOperation = "lighter";
         for (var si = 0; si < snowFlakes.length; si++) {
           var fl = snowFlakes[si];
-          fl.y += fl.vy * dt * snowBoost;
-          fl.x += Math.sin(storyTime * fl.swayFreq + fl.phase) * fl.swayAmp * dt * snowBoost;
-          if (fl.y > 1.03) { fl.y = -0.03; fl.x = Math.random(); }
-          if (fl.x > 1.03) fl.x = -0.03;
-          if (fl.x < -0.03) fl.x = 1.03;
-
+          if (!prefersReducedMotion) {
+            fl.y += fl.vy * dt * snowBoost;
+            fl.x += Math.sin(storyTime * fl.swayFreq + fl.phase) * fl.swayAmp * dt * snowBoost;
+            if (fl.y > 1.03) { fl.y = -0.03; fl.x = Math.random(); }
+            if (fl.x > 1.03) fl.x = -0.03;
+            if (fl.x < -0.03) fl.x = 1.03;
+          }
           var fx = fl.x * W;
           var fy = fl.y * H;
-          var sTw = 0.72 + 0.28 * Math.sin(storyTime * 1.8 + fl.phase);
+          var sTw = prefersReducedMotion ? 0.82 : (0.72 + 0.28 * Math.sin(storyTime * 1.8 + fl.phase));
           if (fl.isBokeh) {
-            var bg = fxCtx.createRadialGradient(fx, fy, 0, fx, fy, fl.r * 2.2);
+            var bg = fxCtx.createRadialGradient(fx, fy, 0, fx, fy, fl.r * 2.1);
             bg.addColorStop(0, "rgba(255,244,252," + (fl.alpha * sTw) + ")");
             bg.addColorStop(1, "rgba(255,244,252,0)");
             fxCtx.fillStyle = bg;
             fxCtx.beginPath();
-            fxCtx.arc(fx, fy, fl.r * 2.2, 0, Math.PI * 2);
+            fxCtx.arc(fx, fy, fl.r * 2.1, 0, Math.PI * 2);
             fxCtx.fill();
           } else {
             fxCtx.fillStyle = "rgba(255,246,252," + (fl.alpha * sTw) + ")";
@@ -2690,7 +2873,30 @@
         }
         fxCtx.restore();
 
-        // I. 点击夜空交互：精致碎钻心形星芒绽放
+        // J. 鼠标/手指划过星尘跟随拖尾
+        if (pointerDust.length > 0) {
+          fxCtx.save();
+          fxCtx.globalCompositeOperation = "lighter";
+          var palD = PALETTES[paletteIdx];
+          for (var di = pointerDust.length - 1; di >= 0; di--) {
+            var dp = pointerDust[di];
+            dp.life += dt;
+            if (dp.life >= dp.maxLife) { pointerDust.splice(di, 1); continue; }
+            var df = 1 - dp.life / dp.maxLife;
+            dp.x += dp.vx * dt;
+            dp.y += dp.vy * dt;
+            dp.vy -= 14 * dt;
+            fxCtx.fillStyle = hexToRgba(dp.white ? "#ffffff" : palD.ornPink, df * 0.85);
+            fxCtx.beginPath();
+            fxCtx.arc(dp.x, dp.y, Math.max(0.7, dp.r * df), 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+          fxCtx.restore();
+        }
+        pointerScreen.vx *= 0.82;
+        pointerScreen.vy *= 0.82;
+
+        // K. 点击夜空交互：精致碎钻心形星芒绽放
         if (clickSparks.length > 0) {
           fxCtx.save();
           fxCtx.globalCompositeOperation = "lighter";
@@ -3074,16 +3280,19 @@
         try { sg.drawImage(glCanvas, 0, 0); } catch (e) {}
         sg.drawImage(fxCanvas, 0, 0);
 
-        if (storyTime >= 7.2 && viewMode === "tree") {
+        if (storyTime >= 0.4 && viewMode === "tree") {
           sg.save();
           sg.scale(DPR, DPR);
           sg.textAlign = "center";
-          sg.fillStyle = "#fff6fb";
-          sg.font = 'italic 44px "Snell Roundhand", "Brush Script MT", "Segoe Script", Georgia, cursive';
-          sg.fillText("Merry Christmas", W * 0.5, H - 72);
-          sg.fillStyle = "rgba(252, 226, 240, 0.82)";
-          sg.font = '14px "STKaiti", "KaiTi", "PingFang SC", serif';
-          sg.fillText("TO 李昊淼 · 愿冬日温柔与好运常伴 · 胡佳乐", W * 0.5, H - 44);
+          sg.shadowColor = "rgba(255, 186, 224, 0.65)";
+          sg.shadowBlur = 18;
+          sg.fillStyle = "#fff8fc";
+          sg.font = 'italic 46px "Snell Roundhand", "Brush Script MT", "Segoe Script", Georgia, cursive';
+          sg.fillText("Merry Christmas", W * 0.5, H - 96);
+          sg.shadowBlur = 12;
+          sg.fillStyle = "#fff3f9";
+          sg.font = '16px "STKaiti", "KaiTi", "PingFang SC", serif';
+          sg.fillText("TO 李昊淼 · 愿冬日温柔与好运常伴 · 胡佳乐", W * 0.5, H - 62);
           sg.restore();
         }
 
@@ -3098,29 +3307,70 @@
       }
 
       /* =========================================================================
-       * 8. 事件绑定、尺寸自适应与主循环启动
+       * 8. 事件绑定、指针星尘跟随、防误触触摸与尺寸自适应
        * ========================================================================= */
+      function emitPointerDust(x, y) {
+        if (prefersReducedMotion || pointerDust.length > (isMobile ? 26 : 48)) return;
+        var now = performance.now ? performance.now() : Date.now();
+        if (now - lastDustTs < (isMobile ? 42 : 24)) return;
+        lastDustTs = now;
+        var n = isMobile ? 1 : 2;
+        for (var i = 0; i < n; i++) {
+          pointerDust.push({
+            x: x + (Math.random() - 0.5) * 10,
+            y: y + (Math.random() - 0.5) * 10,
+            vx: (Math.random() - 0.5) * 26,
+            vy: -12 - Math.random() * 18,
+            r: 1.4 + Math.random() * 1.8,
+            life: 0,
+            maxLife: 0.55 + Math.random() * 0.35,
+            white: Math.random() < 0.45
+          });
+        }
+      }
+
       fxCanvas.addEventListener("pointerdown", function (ev) {
         isDragging = true;
+        dragStartX = ev.clientX;
+        dragStartY = ev.clientY;
         dragLastX = ev.clientX;
         dragMoved = 0;
+        pointerScreen.x = ev.clientX;
+        pointerScreen.y = ev.clientY;
+        pointerScreen.active = true;
         if (typeof fxCanvas.setPointerCapture === "function" && ev.pointerId !== undefined) {
           try { fxCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
         }
       });
 
       fxCanvas.addEventListener("pointermove", function (ev) {
+        var prevX = pointerScreen.x;
+        var prevY = pointerScreen.y;
+        pointerScreen.x = ev.clientX;
+        pointerScreen.y = ev.clientY;
+        pointerScreen.vx = prevX > -900 ? (ev.clientX - prevX) : 0;
+        pointerScreen.vy = prevY > -900 ? (ev.clientY - prevY) : 0;
+        pointerScreen.active = true;
+        emitPointerDust(ev.clientX, ev.clientY);
+
         if (!isDragging) return;
         var dx = ev.clientX - dragLastX;
         dragLastX = ev.clientX;
-        dragMoved += Math.abs(dx);
-        userYaw += dx * 0.0058;
-        userYawVel = dx * 0.065;
+        dragMoved = Math.max(dragMoved, Math.hypot(ev.clientX - dragStartX, ev.clientY - dragStartY));
+        if (dragMoved > 6) {
+          userYaw += dx * 0.0058;
+          userYawVel = dx * 0.062;
+        }
+      });
+
+      fxCanvas.addEventListener("pointerleave", function () {
+        pointerScreen.active = false;
       });
 
       function endDrag(ev) {
         if (!isDragging) return;
         isDragging = false;
+        pointerScreen.active = false;
         if (typeof fxCanvas.releasePointerCapture === "function" && ev && ev.pointerId !== undefined) {
           try { fxCanvas.releasePointerCapture(ev.pointerId); } catch (e) {}
         }
@@ -3129,7 +3379,8 @@
       fxCanvas.addEventListener("pointercancel", endDrag);
 
       fxCanvas.addEventListener("click", function (ev) {
-        if (dragMoved > 10) return;
+        // 触摸滑动超过 12px 绝不误触点击弹窗或撒星
+        if (dragMoved > 12) return;
         for (var i = 0; i < wishScreenStars.length; i++) {
           var ws = wishScreenStars[i];
           var dx = ev.clientX - ws.x, dy = ev.clientY - ws.y;
@@ -3222,7 +3473,9 @@
         W = window.innerWidth || 1280;
         H = window.innerHeight || 720;
         isMobile = W <= 860;
-        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        var cores = (navigator && navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : 4;
+        isLowEnd = isMobile && (W <= 380 || cores <= 4);
+        DPR = Math.min(window.devicePixelRatio || 1, isMobile ? 1.65 : 2);
         bgCanvas.width  = Math.round(W * DPR);
         bgCanvas.height = Math.round(H * DPR);
         bgCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -3235,8 +3488,9 @@
 
       window.addEventListener("resize", function () {
         var wasMobile = isMobile;
+        var wasLowEnd = isLowEnd;
         resize();
-        if (wasMobile !== isMobile) {
+        if (wasMobile !== isMobile || wasLowEnd !== isLowEnd) {
           buildStarfieldData();
           uploadWebGLBuffers();
         }
@@ -3266,7 +3520,8 @@
             ringParticles: RING_N,
             totalParticles: TOTAL_N,
             wireOrnaments: wireOrnaments.length,
-            ornamentTypes: ["bow", "gift", "candycane", "bell", "stocking", "wreath", "snowflake"],
+            ornamentTypes: ["diamond", "crystal", "bow", "snowflake", "gift"],
+            fairyLights: fairyLights.length,
             underGifts: UNDER_GIFTS.length,
             sleighActive: sleighState.active,
             webglActive: !!gl,
