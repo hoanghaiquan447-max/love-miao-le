@@ -972,7 +972,8 @@
       var TREE_BASE_R = 0.78;
       var RIBBON_TURNS = 5.2;
 
-      // 极速浪漫开场时间轴（总计 < 2 秒：0.0s 树尖粉钻星亮起 → 0.15s Merry Christmas 淡入 → 0.45s 落款祝福紧随 → 0.08~1.65s 树体自顶向下逐层点亮 → 1.65~1.95s 全树闪耀进入巡航）
+      // 恢复经典「星笔螺旋织树」电影开场（保留完整过程，微提速更流畅，且标题与落款早早柔和显现不冷场）：
+      // 0.0~0.65s 水晶星冰湖悬停+倒影 → 0.65~1.05s 弧线起飞 → 1.05~4.85s 星笔沿螺旋自下而上织出粉钻圣诞树 → 4.85~5.45s 登顶绽放8道针芒 → 5.45s+ 巡航
       var storyTime = 0;
       var lastTs = 0;
       var autoYaw = 0;
@@ -1441,10 +1442,9 @@
         "    float edgeFade = 1.0 - smoothstep(0.55, 1.0, h);",
         "    vis = ringVis * (0.35 + 0.65 * edgeFade) * (1.0 - specialMorph * 0.85);",
         "  } else {",
-        "    // 树体星云：从树尖粉钻星开始自顶向下逐层点亮 (topDepth = 1.0 - h)",
-        "    float topDepth = 1.0 - h;",
-        "    float growVis = smoothstep(topDepth - 0.12, topDepth + 0.04, uGrowProgress);",
-        "    float pop = 1.0 + (1.0 - growVis) * 0.08;",
+        "    // 树体星云：随领飞水晶星笔自下而上沿螺旋实时喷涌凝聚",
+        "    float growVis = smoothstep(h - 0.045, h + 0.02, uGrowProgress);",
+        "    float pop = 1.0 + (1.0 - growVis) * 0.12;",
         "    pos = aTreePos * vec3(pop, 1.0, pop);",
         "    vis = growVis;",
         "  }",
@@ -1686,7 +1686,7 @@
           var phase = aMeta[i * 4 + 3];
           var vis = isRing
             ? smoothstep(h - 0.14, h + 0.04, ringExpand) * (1 - specialMorph * 0.85)
-            : smoothstep((1 - h) - 0.12, (1 - h) + 0.04, growProgress);
+            : smoothstep(h - 0.045, h + 0.02, growProgress);
           if (vis <= 0.02) continue;
 
           var px = aTreePos[i * 3], py = aTreePos[i * 3 + 1], pz = aTreePos[i * 3 + 2];
@@ -1774,11 +1774,10 @@
         var TIERS = 7;
         fxCtx.save();
         fxCtx.globalCompositeOperation = "lighter";
-        for (var t = TIERS - 1; t >= 0; t--) {
+        for (var t = 0; t < TIERS; t++) {
           var hTop = (t + 1) / TIERS;
           var hBot = Math.max(0.03, t / TIERS);
-          var topDepth = 1 - hTop;
-          var tierVis = smoothstep(topDepth - 0.08, topDepth + 0.14, growProgress);
+          var tierVis = smoothstep(hBot - 0.04, hTop + 0.05, growProgress);
           if (tierVis <= 0.02) continue;
 
           var pApex = project3D(0, TREE_BOT_Y + 0.03 + hTop * (TREE_H - 0.03), 0, totalYaw);
@@ -1834,10 +1833,7 @@
 
         var prev = null;
         for (var i = 0; i <= segs; i++) {
-          var u = i / segs;
-          // 从树顶向下或螺旋顺畅浮现
-          var revealU = smoothstep((1 - u) - 0.14, (1 - u) + 0.04, progress);
-          if (revealU <= 0.02) { prev = null; continue; }
+          var u = (i / segs) * progress;
           var sp = getSpiralPoint(u);
           var pt = project3D(sp.x, sp.y, sp.z, totalYaw);
           if (pt.sy > safeY) { prev = null; continue; }
@@ -1845,20 +1841,21 @@
           if (prev) {
             var zNorm = clamp((pt.z + 0.85) / 1.70, 0, 1);
             var frontFactor = smoothstep(0.16, 0.74, zNorm);
-            var bottomFade = smoothstep(0.0, 0.12, u) * (1 - smoothstep(safeY - 46, safeY, pt.sy));
-            var flowWave = 0.72 + 0.28 * Math.sin(u * 26 - storyTime * 2.8);
-            var segA = ribbonAlpha * revealU * bottomFade * flowWave;
+            var tipBoost = (progress < 0.995 && i > segs - 18) ? 1.38 : 1.0;
+            var bottomFade = smoothstep(0.0, 0.08, u) * (1 - smoothstep(safeY - 46, safeY, pt.sy));
+            var flowWave = 0.74 + 0.26 * Math.sin(u * 26 - storyTime * 2.8);
+            var segA = ribbonAlpha * bottomFade * flowWave * tipBoost;
             if (segA > 0.01) {
               var glowW = lerp(2.8, 8.2, frontFactor) * pt.p * lerp(1.05, 0.62, u);
               var coreW = lerp(0.85, 2.35, frontFactor) * pt.p * lerp(1.02, 0.66, u);
-              fxCtx.strokeStyle = hexToRgba(pal.ribbonGlow, clamp(lerp(0.05, 0.28, frontFactor) * segA, 0, 0.85));
+              fxCtx.strokeStyle = hexToRgba(pal.ribbonGlow, clamp(lerp(0.05, 0.28, frontFactor) * segA, 0, 0.90));
               fxCtx.lineWidth = glowW;
               fxCtx.beginPath();
               fxCtx.moveTo(prev.sx, prev.sy);
               fxCtx.lineTo(pt.sx, pt.sy);
               fxCtx.stroke();
 
-              fxCtx.strokeStyle = hexToRgba(pal.ribbonCore, clamp(lerp(0.20, 0.92, frontFactor) * segA, 0, 1));
+              fxCtx.strokeStyle = hexToRgba(pal.ribbonCore, clamp(lerp(0.20, 0.94, frontFactor) * segA, 0, 1));
               fxCtx.lineWidth = coreW;
               fxCtx.beginPath();
               fxCtx.moveTo(prev.sx, prev.sy);
@@ -1871,7 +1868,7 @@
               var dustPulse = Math.pow(0.5 + 0.5 * Math.sin(storyTime * 3.6 + i * 1.9), 3);
               var ox = Math.sin(i * 4.7 + storyTime * 0.9) * 6 * pt.p;
               var oy = Math.cos(i * 3.1 - storyTime * 1.1) * 5 * pt.p;
-              fxCtx.fillStyle = "rgba(255,244,252," + (0.28 + 0.65 * dustPulse) * segA + ")";
+              fxCtx.fillStyle = "rgba(255,244,252," + clamp((0.28 + 0.65 * dustPulse) * segA, 0, 0.95) + ")";
               fxCtx.beginPath();
               fxCtx.arc(pt.sx + ox, pt.sy + oy, (0.9 + 1.15 * dustPulse) * pt.p, 0, Math.PI * 2);
               fxCtx.fill();
@@ -1893,7 +1890,7 @@
         fxCtx.save();
         for (var l = 0; l < levels.length; l++) {
           var baseH = levels[l];
-          var vis = smoothstep((1 - baseH) - 0.10, (1 - baseH) + 0.08, growProgress);
+          var vis = smoothstep(baseH - 0.06, baseH + 0.08, growProgress);
           if (vis <= 0.02) continue;
           var rBase = treeRadiusAt(baseH) * 1.015;
 
@@ -1937,7 +1934,7 @@
 
         for (var i = 0; i < fairyLights.length; i++) {
           var fl = fairyLights[i];
-          var reveal = smoothstep((1 - fl.h) - 0.08, (1 - fl.h) + 0.06, growProgress);
+          var reveal = smoothstep(fl.h - 0.05, fl.h + 0.07, growProgress);
           if (reveal <= 0.02) continue;
 
           var pt = project3D(fl.x, fl.y, fl.z, totalYaw);
@@ -2072,7 +2069,7 @@
 
         for (var i = 0; i < wireOrnaments.length; i++) {
           var o = wireOrnaments[i];
-          var reveal = smoothstep((1 - o.h) - 0.08, (1 - o.h) + 0.08, growProgress);
+          var reveal = smoothstep(o.h - 0.05, o.h + 0.09, growProgress);
           if (reveal <= 0.02) continue;
 
           var pt = project3D(o.x, o.y, o.z, totalYaw);
@@ -2708,12 +2705,13 @@
         }
         if (blizzardTimer > 0) blizzardTimer = Math.max(0, blizzardTimer - dt);
 
-        // 整棵树柔和呼吸缩放（遵守 prefers-reduced-motion）
-        treeBreath = prefersReducedMotion ? 1.0 : (1.0 + 0.011 * Math.sin(storyTime * 1.45) + beatEnergy * 0.014);
+        // 整棵树柔和呼吸缩放（织树完成后优雅呼吸，遵守 prefers-reduced-motion）
+        var breathMix = smoothstep(4.5, 5.6, storyTime);
+        treeBreath = prefersReducedMotion ? 1.0 : (1.0 + (0.011 * Math.sin(storyTime * 1.45) + beatEnergy * 0.014) * breathMix);
 
-        // 丝滑匀速旋转（开场即优雅轻转，减少等待感）
-        var cruiseFactor = prefersReducedMotion ? 0 : smoothstep(0.25, 1.45, storyTime);
-        autoYaw -= 0.20 * dt * cruiseFactor;
+        // 树成型后从容优雅匀速自转
+        var cruiseFactor = prefersReducedMotion ? 0 : smoothstep(4.5, 5.6, storyTime);
+        autoYaw -= 0.21 * dt * cruiseFactor;
         if (!isDragging) {
           userYaw += userYawVel * dt;
           userYawVel *= Math.pow(0.08, dt);
@@ -2735,20 +2733,20 @@
 
         updateAudioBeat(dt);
 
-        // 2 秒极速开场节奏：
-        // 0.00s: 树尖粉钻星星立即呼吸点亮
-        // 0.12s: Merry Christmas 标题淡入
-        // 0.42s: TO 李昊淼 · 愿冬日温柔与好运常伴 · 胡佳乐 落款紧随淡入
-        // 0.08s ~ 1.65s: 从树尖开始逐层向下点亮整棵粉钻树、螺旋光带、珍珠链、错落挂饰与错峰灯串
-        // 1.65s ~ 1.95s: 全树闪耀进入巡航（prefers-reduced-motion 直接 1.0 完成态）
+        // 恢复经典星笔螺旋织树动画（同时让标题与祝福在开场 1 秒内柔和显现，既保留仪式感又不冷场）：
+        // 0.00~0.65s: 水晶星于冰湖悬停呼吸 + 冰面倒影（0.25s 标题淡入，0.60s 落款淡入）
+        // 0.65~1.05s: 水晶星优雅弧线掠向螺旋底端起点 (u=0)
+        // 1.05~4.85s: 领飞水晶星沿 5.2 圈螺旋自下而上飞升，实时织出粉钻树体、切面层次、珍珠链、挂件与灯串
+        // 4.85~5.45s: 登顶树尖正中，8 道针状星芒璀璨绽放
+        // 5.45s+:     进入优雅巡航与呼吸
         var specialMorph = Math.max(heartMorph, textMorph);
-        var growProgress = prefersReducedMotion ? 1.0 : smoothstep(0.08, 1.65, storyTime);
-        var ringExpand   = prefersReducedMotion ? 1.0 : smoothstep(0.55, 1.75, storyTime);
+        var growProgress = prefersReducedMotion ? 1.0 : smoothstep(1.05, 4.85, storyTime);
+        var ringExpand   = prefersReducedMotion ? 1.0 : smoothstep(0.85, 4.65, storyTime);
         var treeOnlyVis  = 1 - specialMorph;
 
         if (titleOverlay) {
-          var showTitle = viewMode === "tree" && (prefersReducedMotion || storyTime >= 0.12);
-          var showSub   = viewMode === "tree" && (prefersReducedMotion || storyTime >= 0.42);
+          var showTitle = viewMode === "tree" && (prefersReducedMotion || storyTime >= 0.25);
+          var showSub   = viewMode === "tree" && (prefersReducedMotion || storyTime >= 0.60);
           titleOverlay.classList.toggle("is-title-visible", showTitle);
           titleOverlay.classList.toggle("is-sub-visible", showSub);
         }
@@ -2773,16 +2771,16 @@
         drawFairyLights(growProgress, totalYaw, treeOnlyVis);
 
         // D3. 树周围缓慢上升的星尘、雪花与粉色爱心光点
-        var ffVis = (prefersReducedMotion ? 0.75 : smoothstep(0.75, 1.75, storyTime)) * treeOnlyVis;
+        var ffVis = (prefersReducedMotion ? 0.75 : smoothstep(3.8, 5.5, storyTime)) * treeOnlyVis;
         drawRisingFireflies(dt, totalYaw, ffVis);
 
         // E. 错落粉钻/水晶球/蝴蝶结/雪花/小礼盒挂件（指针划过自动阻尼微摇晃）
         drawWireOrnaments(dt, growProgress, totalYaw, treeOnlyVis);
 
         // F. 云端双人许愿礼盒挂坠 + 树下精致粉白礼物盒 + 驯鹿雪橇
-        var wishVis = (prefersReducedMotion ? 1.0 : smoothstep(1.25, 1.95, storyTime)) * treeOnlyVis;
+        var wishVis = (prefersReducedMotion ? 1.0 : smoothstep(5.0, 5.9, storyTime)) * treeOnlyVis;
         drawWishStars(totalYaw, wishVis);
-        var underGiftVis = (prefersReducedMotion ? 1.0 : smoothstep(1.05, 1.85, storyTime)) * treeOnlyVis;
+        var underGiftVis = (prefersReducedMotion ? 1.0 : smoothstep(4.7, 5.6, storyTime)) * treeOnlyVis;
         drawUnderTreeGifts(totalYaw, underGiftVis);
         drawReindeerSleigh(dt, treeOnlyVis);
 
@@ -2824,20 +2822,70 @@
           fxCtx.restore();
         }
 
-        // H. 树尖多面体粉钻五角星（0s 立刻于树尖亮起并呼吸闪烁，1.65s 全树点亮时温柔绽放峰值星芒）
+        // H. 多面体粉钻五角星经典领飞开场（悬停倒影 → 弧线起飞 → 沿螺旋领飞织树 → 登顶绽放 8 道针芒）
         if (treeOnlyVis > 0.02) {
           var vc = getViewCenter();
           var baseStarR = clamp(vc.scale * 0.105, 17, 36);
-          var starIntro = prefersReducedMotion ? 1.0 : easeOutCubic(clamp(storyTime / 0.45, 0, 1));
-          var finaleBloom = prefersReducedMotion ? 0 : Math.sin(smoothstep(1.50, 2.05, storyTime) * Math.PI) * 0.34;
-          var sp2d = project3D(0, TREE_TOP_Y + 0.06, 0, totalYaw);
-          drawCrystalStar(
-            sp2d.sx,
-            sp2d.sy,
-            baseStarR * (0.72 + 0.28 * starIntro + finaleBloom * 0.12) * sp2d.p,
-            (0.85 + 0.25 * starIntro) + finaleBloom,
-            treeOnlyVis * starIntro
-          );
+          var starPos3D, starR, raySc;
+
+          if (prefersReducedMotion) {
+            starPos3D = { x: 0, y: TREE_TOP_Y + 0.06, z: 0 };
+            starR = baseStarR;
+            raySc = 1.05;
+          } else if (storyTime < 0.65) {
+            // 悬停湖面中央 + 淡粉湖面倒影
+            var hoverY = -0.46 + Math.sin(storyTime * 3.0) * 0.03;
+            starPos3D = { x: 0, y: hoverY, z: 0.24 };
+            starR = baseStarR * 0.92;
+            raySc = 0.78 + 0.14 * Math.sin(storyTime * 3.4);
+
+            var rPt = project3D(0, TREE_BOT_Y - 0.06, 0.24, totalYaw);
+            fxCtx.save();
+            fxCtx.globalCompositeOperation = "lighter";
+            var rg = fxCtx.createRadialGradient(rPt.sx, rPt.sy, 1, rPt.sx, rPt.sy, baseStarR * 1.8);
+            rg.addColorStop(0, hexToRgba(PALETTES[paletteIdx].rayTint, 0.30));
+            rg.addColorStop(1, "rgba(0,0,0,0)");
+            fxCtx.fillStyle = rg;
+            fxCtx.save();
+            fxCtx.translate(rPt.sx, rPt.sy);
+            fxCtx.scale(1.5, 0.35);
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, baseStarR * 1.7, 0, Math.PI * 2);
+            fxCtx.fill();
+            fxCtx.restore();
+            fxCtx.restore();
+          } else if (storyTime < 1.05) {
+            // 弧线起飞掠向螺旋起点
+            var lu = easeInOutCubic((storyTime - 0.65) / 0.40);
+            var startSp = getSpiralPoint(0);
+            starPos3D = {
+              x: lerp(0, startSp.x, lu) - Math.sin(lu * Math.PI) * 0.40,
+              y: lerp(-0.46, startSp.y, lu) + Math.sin(lu * Math.PI) * 0.12,
+              z: lerp(0.24, startSp.z, lu) + Math.sin(lu * Math.PI) * 0.24
+            };
+            starR = baseStarR * lerp(0.92, 0.74, lu);
+            raySc = 0.88;
+          } else if (storyTime < 4.85) {
+            // 领飞织树：紧贴螺旋光带最前端盘旋飞升！
+            starPos3D = getSpiralPoint(growProgress);
+            starR = baseStarR * lerp(0.70, 0.95, growProgress);
+            raySc = lerp(0.80, 0.98, growProgress);
+          } else {
+            // 登顶树尖正中，8 道针状星芒璀璨绽放！
+            var bloom = smoothstep(4.85, 5.45, storyTime);
+            var peakFlash = Math.sin(bloom * Math.PI) * 0.42;
+            var endSp = getSpiralPoint(1.0);
+            starPos3D = {
+              x: lerp(endSp.x, 0, bloom),
+              y: lerp(endSp.y, TREE_TOP_Y + 0.06, bloom),
+              z: lerp(endSp.z, 0, bloom)
+            };
+            starR = baseStarR * (1.0 + peakFlash * 0.16);
+            raySc = lerp(0.98, 1.14, bloom) + peakFlash;
+          }
+
+          var sp2d = project3D(starPos3D.x, starPos3D.y, starPos3D.z, totalYaw);
+          drawCrystalStar(sp2d.sx, sp2d.sy, starR * sp2d.p, raySc, treeOnlyVis);
         }
 
         // I. 全屏稀疏极细微雪（移动端减量、遵守 prefers-reduced-motion）
