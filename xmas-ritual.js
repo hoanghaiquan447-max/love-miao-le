@@ -128,10 +128,12 @@
     }, 1150);
   }
 
-  /* ---------------- A. 平安夜火漆拆信开屏仪式 ---------------- */
+  /* ---------------- A. 平安夜奢华火漆拆信仪式（星光粒子画布 + 3D 视差 + 翻盖抽信编排） ---------------- */
   var overlayEl = document.getElementById("eve-ritual-overlay");
-  var snowLayer = document.getElementById("eve-snow-layer");
+  var fxCanvas = document.getElementById("eve-fx-canvas");
+  var fxCtx = fxCanvas ? fxCanvas.getContext("2d") : null;
   var envWrap = document.getElementById("eve-envelope-wrap");
+  var envEl = document.getElementById("eve-envelope");
   var waxBtn = document.getElementById("btn-eve-wax");
   var letterCard = document.getElementById("eve-letter-card");
   var btnSkipTop = document.getElementById("btn-eve-skip-top");
@@ -139,26 +141,271 @@
   var btnGoVoucher = document.getElementById("btn-eve-go-voucher");
   var btnOpenEveHero = document.getElementById("btn-open-eve-letter");
 
-  function initEveSnow() {
-    if (!snowLayer || snowLayer.childElementCount > 0) return;
-    var count = window.innerWidth < 768 ? 16 : 28;
-    for (var i = 0; i < count; i++) {
-      var fl = document.createElement("span");
-      fl.className = "eve-flake" + (i % 3 === 0 ? " is-pink" : "");
-      fl.style.left = (Math.random() * 98).toFixed(1) + "%";
-      fl.style.width = (4 + Math.random() * 4).toFixed(1) + "px";
-      fl.style.height = fl.style.width;
-      fl.style.animationDuration = (5.5 + Math.random() * 6.5).toFixed(2) + "s";
-      fl.style.animationDelay = (-Math.random() * 8).toFixed(2) + "s";
-      snowLayer.appendChild(fl);
+  var eveRafId = 0;
+  var eveRunning = false;
+  var eveW = 1280, eveH = 720, eveDpr = 1;
+  var eveLastTs = 0;
+  var eveTime = 0;
+  var eveAmbient = [];
+  var eveBursts = [];
+  var eveTrail = [];
+  var lastTrailAt = 0;
+  var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function resizeEveCanvas() {
+    if (!fxCanvas || !fxCtx) return;
+    eveW = window.innerWidth || 1280;
+    eveH = window.innerHeight || 720;
+    eveDpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.round(eveW * eveDpr);
+    fxCanvas.height = Math.round(eveH * eveDpr);
+    fxCtx.setTransform(eveDpr, 0, 0, eveDpr, 0, 0);
+  }
+
+  function initEveAmbient() {
+    eveAmbient = [];
+    var n = (window.innerWidth || 1280) < 768 ? 38 : 64;
+    for (var i = 0; i < n; i++) {
+      var kind = i % 5 === 0 ? "bokeh" : (i % 4 === 0 ? "star" : "snow");
+      eveAmbient.push({
+        kind: kind,
+        x: Math.random() * eveW,
+        y: Math.random() * eveH,
+        r: kind === "bokeh" ? (14 + Math.random() * 28) : (kind === "star" ? (2.4 + Math.random() * 2.8) : (1.2 + Math.random() * 2.2)),
+        vy: kind === "bokeh" ? -(8 + Math.random() * 14) : (14 + Math.random() * 24),
+        vx: (Math.random() - 0.5) * 14,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.0 + Math.random() * 2.2,
+        col: i % 3 === 0 ? "#ffe2b4" : (i % 2 === 0 ? "#ffb4da" : "#fff7fb")
+      });
     }
+  }
+
+  function drawMiniHeartFx(ctx, x, y, s, col, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.42);
+    ctx.bezierCurveTo(-s * 1.05, -s * 0.16, -s * 0.72, -s * 1.12, 0, -s * 0.36);
+    ctx.bezierCurveTo(s * 0.72, -s * 1.12, s * 1.05, -s * 0.16, 0, s * 0.42);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function burstSealMagic(cx, cy) {
+    var count = (window.innerWidth || 1280) < 768 ? 52 : 84;
+    var cols = ["#fff8e8", "#ffe0a4", "#ff96cc", "#ff5ea8", "#ffd4ec", "#ffffff"];
+    for (var i = 0; i < count; i++) {
+      var ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.32;
+      var spd = 85 + Math.random() * 260;
+      eveBursts.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 56,
+        size: i % 5 === 0 ? (7.2 + Math.random() * 5.2) : (2.4 + Math.random() * 3.2),
+        isHeart: i % 5 === 0,
+        isStar: i % 3 === 0 && i % 5 !== 0,
+        col: cols[i % cols.length],
+        life: 0,
+        maxLife: 1.35 + Math.random() * 0.85
+      });
+    }
+  }
+
+  function playUnsealChime() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ac = new AC();
+      var now = ac.currentTime;
+      var notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      for (var i = 0; i < notes.length; i++) {
+        var osc = ac.createOscillator();
+        var g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(notes[i], now + i * 0.055);
+        g.gain.setValueAtTime(0.0005, now + i * 0.055);
+        g.gain.linearRampToValueAtTime(0.036, now + i * 0.055 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + i * 0.055 + 0.65);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now + i * 0.055);
+        osc.stop(now + i * 0.055 + 0.68);
+      }
+      setTimeout(function () { try { ac.close(); } catch (e) {} }, 1200);
+    } catch (e) {}
+  }
+
+  function renderEveFxFrame(dt) {
+    if (!fxCtx) return;
+    eveTime += dt;
+    fxCtx.clearRect(0, 0, eveW, eveH);
+    fxCtx.save();
+    fxCtx.globalCompositeOperation = "lighter";
+
+    var moveK = reducedMotion ? 0.22 : 1.0;
+    for (var i = 0; i < eveAmbient.length; i++) {
+      var a = eveAmbient[i];
+      a.x += (a.vx + Math.sin(eveTime * 0.7 + a.phase) * 9) * dt * moveK;
+      a.y += a.vy * dt * moveK;
+      if (a.y < -40) { a.y = eveH + 36; a.x = Math.random() * eveW; }
+      if (a.y > eveH + 36) { a.y = -20; a.x = Math.random() * eveW; }
+      if (a.x < -30) a.x = eveW + 25;
+      if (a.x > eveW + 30) a.x = -25;
+
+      var tw = reducedMotion ? 0.7 : (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(eveTime * a.speed + a.phase), 2));
+      if (a.kind === "bokeh") {
+        var bg = fxCtx.createRadialGradient(a.x, a.y, 1, a.x, a.y, a.r);
+        bg.addColorStop(0, a.col === "#ffe2b4" ? ("rgba(255,222,164," + (0.18 * tw) + ")") : ("rgba(255,168,214," + (0.18 * tw) + ")"));
+        bg.addColorStop(1, "rgba(0,0,0,0)");
+        fxCtx.fillStyle = bg;
+        fxCtx.beginPath();
+        fxCtx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        fxCtx.fill();
+      } else if (a.kind === "star") {
+        fxCtx.strokeStyle = a.col;
+        fxCtx.globalAlpha = 0.85 * tw;
+        fxCtx.lineWidth = 1.1;
+        var sr = a.r * (0.8 + 0.5 * tw);
+        fxCtx.beginPath();
+        fxCtx.moveTo(a.x - sr * 1.9, a.y); fxCtx.lineTo(a.x + sr * 1.9, a.y);
+        fxCtx.moveTo(a.x, a.y - sr * 1.9); fxCtx.lineTo(a.x, a.y + sr * 1.9);
+        fxCtx.stroke();
+        fxCtx.globalAlpha = 1;
+      } else {
+        fxCtx.fillStyle = a.col;
+        fxCtx.globalAlpha = 0.72 * tw;
+        fxCtx.beginPath();
+        fxCtx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.globalAlpha = 1;
+      }
+    }
+
+    // 指针划过星尘尾迹
+    for (var ti = eveTrail.length - 1; ti >= 0; ti--) {
+      var tr = eveTrail[ti];
+      tr.life += dt;
+      if (tr.life >= tr.maxLife) { eveTrail.splice(ti, 1); continue; }
+      tr.x += tr.vx * dt;
+      tr.y += tr.vy * dt;
+      var tf = 1 - tr.life / tr.maxLife;
+      fxCtx.fillStyle = tr.col;
+      fxCtx.globalAlpha = tf * 0.86;
+      fxCtx.beginPath();
+      fxCtx.arc(tr.x, tr.y, Math.max(0.7, tr.r * tf), 0, Math.PI * 2);
+      fxCtx.fill();
+      fxCtx.globalAlpha = 1;
+    }
+
+    // 拆火漆印爆发香槟金星芒与粉色迷你爱心
+    for (var bi = eveBursts.length - 1; bi >= 0; bi--) {
+      var b = eveBursts[bi];
+      b.life += dt;
+      if (b.life >= b.maxLife) { eveBursts.splice(bi, 1); continue; }
+      var drag = Math.pow(0.92, dt * 60);
+      b.vx *= drag;
+      b.vy = b.vy * drag + 115 * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      var bf = 1 - b.life / b.maxLife;
+      if (b.isHeart) {
+        drawMiniHeartFx(fxCtx, b.x, b.y, b.size * (0.65 + 0.35 * bf), b.col, bf * 0.94);
+      } else if (b.isStar) {
+        fxCtx.strokeStyle = b.col;
+        fxCtx.globalAlpha = bf * 0.95;
+        fxCtx.lineWidth = 1.25;
+        var br = b.size * 2.1 * bf;
+        fxCtx.beginPath();
+        fxCtx.moveTo(b.x - br, b.y); fxCtx.lineTo(b.x + br, b.y);
+        fxCtx.moveTo(b.x, b.y - br); fxCtx.lineTo(b.x, b.y + br);
+        fxCtx.stroke();
+        fxCtx.globalAlpha = 1;
+      } else {
+        fxCtx.fillStyle = b.col;
+        fxCtx.globalAlpha = bf * 0.92;
+        fxCtx.beginPath();
+        fxCtx.arc(b.x, b.y, Math.max(0.8, b.size * bf), 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.globalAlpha = 1;
+      }
+    }
+
+    fxCtx.restore();
+  }
+
+  function startEveFxLoop() {
+    if (eveRunning || !fxCanvas) return;
+    eveRunning = true;
+    resizeEveCanvas();
+    if (eveAmbient.length === 0) initEveAmbient();
+    eveLastTs = 0;
+    function loop(ts) {
+      if (!eveRunning) return;
+      var dt = eveLastTs ? Math.min(0.05, Math.max(0.004, (ts - eveLastTs) / 1000)) : 0.016;
+      eveLastTs = ts;
+      renderEveFxFrame(dt);
+      eveRafId = requestAnimationFrame(loop);
+    }
+    renderEveFxFrame(0.016);
+    eveRafId = requestAnimationFrame(loop);
+  }
+
+  function stopEveFxLoop() {
+    eveRunning = false;
+    if (eveRafId) {
+      cancelAnimationFrame(eveRafId);
+      eveRafId = 0;
+    }
+  }
+
+  window.addEventListener("resize", function () {
+    if (eveRunning) resizeEveCanvas();
+  });
+
+  if (overlayEl) {
+    overlayEl.addEventListener("pointermove", function (ev) {
+      if (!eveRunning || reducedMotion) return;
+      var now = performance.now ? performance.now() : Date.now();
+      if (now - lastTrailAt > 26 && eveTrail.length < 44) {
+        lastTrailAt = now;
+        eveTrail.push({
+          x: ev.clientX + (Math.random() - 0.5) * 8,
+          y: ev.clientY + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -14 - Math.random() * 18,
+          r: 1.5 + Math.random() * 1.6,
+          col: Math.random() < 0.5 ? "#ffe4b8" : "#ffb6dc",
+          life: 0,
+          maxLife: 0.65 + Math.random() * 0.35
+        });
+      }
+      // 桌面端信封微 3D 视差倾斜
+      if (envEl && !envWrap.classList.contains("is-opening") && window.innerWidth >= 820) {
+        var r = envEl.getBoundingClientRect();
+        var nx = ((ev.clientX - (r.left + r.width / 2)) / (r.width * 0.6));
+        var ny = ((ev.clientY - (r.top + r.height / 2)) / (r.height * 0.6));
+        var rx = Math.max(-5.5, Math.min(5.5, -ny * 4.5));
+        var ry = Math.max(-6.5, Math.min(6.5, nx * 5.2));
+        envEl.style.setProperty("--rx", rx.toFixed(2) + "deg");
+        envEl.style.setProperty("--ry", ry.toFixed(2) + "deg");
+      }
+    });
   }
 
   function openEveOverlay(skipEnvelope) {
     if (!overlayEl) return;
-    initEveSnow();
     overlayEl.hidden = false;
+    eveBursts = [];
+    eveTrail = [];
+    if (envEl) {
+      envEl.style.setProperty("--rx", "0deg");
+      envEl.style.setProperty("--ry", "0deg");
+    }
     if (skipEnvelope) {
+      envWrap.classList.remove("is-opening", "is-flap-open", "is-peek-up", "is-exit");
       envWrap.classList.add("is-gone");
       letterCard.hidden = false;
       requestAnimationFrame(function () {
@@ -166,13 +413,14 @@
         letterCard.classList.add("is-open");
       });
     } else {
-      envWrap.classList.remove("is-opening", "is-gone");
+      envWrap.classList.remove("is-opening", "is-flap-open", "is-peek-up", "is-exit", "is-gone");
       letterCard.hidden = true;
       letterCard.classList.remove("is-open");
       requestAnimationFrame(function () {
         overlayEl.classList.add("is-visible");
       });
     }
+    startEveFxLoop();
     try {
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
@@ -187,26 +435,37 @@
     overlayEl.classList.remove("is-visible");
     setTimeout(function () {
       overlayEl.hidden = true;
+      stopEveFxLoop();
       try {
         document.documentElement.style.overflow = "";
         document.body.style.overflow = "";
       } catch (e) {}
-    }, 320);
+    }, 340);
   }
 
-  function breakSealAndUnfold(ev) {
+  function breakSealAndUnfold() {
     if (!envWrap || envWrap.classList.contains("is-opening")) return;
+    if (envEl) {
+      envEl.style.setProperty("--rx", "0deg");
+      envEl.style.setProperty("--ry", "0deg");
+    }
     envWrap.classList.add("is-opening");
     var rect = waxBtn ? waxBtn.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
-    burstSakuraConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    burstSealMagic(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    playUnsealChime();
     try { if (window.localStorage) localStorage.setItem(LETTER_SEEN_KEY, "2026-12-24"); } catch (e) {}
+
+    // 四段式奢华拆信编排：破火漆爆金心 → 3D 翻开信封盖+暖金内光 → 信纸实体滑出信封口 → 展开全篇情书
+    setTimeout(function () { envWrap.classList.add("is-flap-open"); }, 120);
+    setTimeout(function () { envWrap.classList.add("is-peek-up"); }, 340);
+    setTimeout(function () { envWrap.classList.add("is-exit"); }, 820);
     setTimeout(function () {
       envWrap.classList.add("is-gone");
       letterCard.hidden = false;
       requestAnimationFrame(function () {
         letterCard.classList.add("is-open");
       });
-    }, 460);
+    }, 1020);
   }
 
   if (waxBtn) waxBtn.addEventListener("click", breakSealAndUnfold);
@@ -452,6 +711,13 @@
   // 暴露自动化验收钩子
   window.__XMAS_RITUAL__ = {
     openLetter: function () { openEveOverlay(false); },
+    previewPeek: function () {
+      openEveOverlay(false);
+      envWrap.classList.add("is-opening", "is-flap-open", "is-peek-up");
+      var r = waxBtn ? waxBtn.getBoundingClientRect() : { left: eveW / 2, top: eveH / 2, width: 0, height: 0 };
+      burstSealMagic(r.left + r.width / 2, r.top + r.height / 2);
+      for (var k = 0; k < 8; k++) renderEveFxFrame(0.03);
+    },
     unfoldLetter: function () { openEveOverlay(true); },
     closeLetter: function () { closeEveOverlay(false); },
     redeemVoucher: function (id) { redeemVoucher(id); },
@@ -459,7 +725,8 @@
       return {
         voucherTotal: XMAS_VOUCHERS.length,
         redeemedCount: Object.keys(redeemedMap).length,
-        overlayOpen: !!(overlayEl && !overlayEl.hidden)
+        overlayOpen: !!(overlayEl && !overlayEl.hidden),
+        fxActive: eveRunning
       };
     }
   };
