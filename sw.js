@@ -1,4 +1,4 @@
-var CACHE_NAME = "love-pixel-cache-v33";
+var CACHE_NAME = "love-pixel-cache-v34";
 var STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -11,9 +11,11 @@ var STATIC_ASSETS = [
   "./christmas-bgm.mp3",
   "./style.css",
   "./apple-hig.css",
+  "./xmas-ritual.css",
   "./config.js",
   "./app.js",
   "./advent.js",
+  "./xmas-ritual.js",
   "./manifest.json",
   "./icon-192.svg",
   "./assets/hero-backdrop.webp",

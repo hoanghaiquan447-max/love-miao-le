@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="./icon-192.svg" />
   <link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="./apple-hig.css" />
+  <link rel="stylesheet" href="./xmas-ritual.css" />
 </head>
 <body>
   <!-- 离线 SVG 像素图标库（无需联网即可完整显示） -->
@@ -237,6 +238,11 @@
           <span>全家贴贴</span>
         </button>
 
+        <button id="btn-open-eve-letter" class="pixel-btn btn-pink" type="button" title="重温 2026 平安夜火漆封缄亲启情书">
+          <span>✉️</span>
+          <span>平安夜亲启信</span>
+        </button>
+
         <a id="btn-pink-xmas" class="pixel-btn btn-pink" style="text-decoration: none;" href="./christmas.html" title="全屏点亮李昊淼专属粉色 3D 流光粒子圣诞树">
           <span>🎄</span>
           <span>粉色圣诞树</span>
@@ -406,6 +412,23 @@
       <h2 class="card-title">🎁 圣诞 7 天倒数盲盒日历</h2>
       <p class="festival-tip">12 月 19 日起至圣诞当天，每天自动解锁一格专属惊喜（情书、雪球/肉卷/咪咪小剧场与现实可兑现特权券），圣诞节当天揭晓终极神秘大奖~</p>
       <div class="advent-grid" id="advent-grid"></div>
+    </section>
+
+    <!-- 2.35 实体感可撕票核销「圣诞专属特权兑换券本」（双人云端实时同步） -->
+    <section class="xmas-voucher-section pixel-box glass-card" id="xmas-voucher-book" data-sec-group="festival" aria-label="圣诞专属特权兑换券本">
+      <div class="xv-head">
+        <div class="xv-head-left">
+          <span class="card-badge badge-quest">CHRISTMAS PASS · 专属特权券本</span>
+          <span class="start-date-pill" id="xv-progress">已核销 0 / 6 张</span>
+        </div>
+        <div class="xv-head-right">
+          <span class="xv-sync-pill" id="xv-sync-pill">☁️ 双人云端同步</span>
+          <button class="xv-refresh-btn" id="btn-xv-refresh" type="button" title="刷新云端核销记录">🔄 刷新状态</button>
+        </div>
+      </div>
+      <h2 class="card-title">🎫 圣诞专属特权兑换券本（可撕票核销）</h2>
+      <p class="festival-tip">每一张都是给李昊淼的现实有效特权票：点击右侧「✂️ 立即使用」确认撕下票根后，会自动盖上朱砂印章并同步到云端，胡佳乐打开网页就能看到你核销了哪一张~</p>
+      <div class="xv-grid" id="xv-grid"></div>
     </section>
 
     <!-- 2.5 家族默契值 & 今日心动盲盒 3D 翻牌组件 -->
@@ -1110,9 +1133,61 @@
     <span>回舞台</span>
   </button>
 
-  <!-- 先加载配置文件，再加载主程序与圣诞倒数盲盒模块（不使用 type="module"，确保离线双击直接运行） -->
+  <!-- 弹窗 9：2026 平安夜 / 圣诞限定火漆拆信开屏仪式 -->
+  <div class="eve-ritual-overlay" id="eve-ritual-overlay" hidden role="dialog" aria-modal="true" aria-label="献给李昊淼的平安夜亲启信">
+    <div class="eve-snow-layer" id="eve-snow-layer" aria-hidden="true"></div>
+    <button class="eve-skip-top" id="btn-eve-skip-top" type="button">直接进入小屋 ✕</button>
+    <div class="eve-stage">
+      <!-- 阶段 1：火漆封缄信封 -->
+      <div class="eve-envelope-wrap" id="eve-envelope-wrap">
+        <div class="eve-kicker">🎄 2026.12.24 · CHRISTMAS EVE LETTER</div>
+        <div class="eve-envelope">
+          <div class="eve-flap" aria-hidden="true"></div>
+          <div class="eve-stamp-corner">
+            <div class="eve-postmark">
+              <span>WINTER POST · 12.24</span>
+              <span>五口之家圣诞专递</span>
+            </div>
+            <div class="eve-postage" aria-hidden="true">🍎<span>平安夜</span></div>
+          </div>
+          <button class="eve-wax-btn" id="btn-eve-wax" type="button" aria-label="点击火漆印拆开平安夜情书">
+            <span class="eve-wax-heart">♥</span>
+            <span class="eve-wax-label">拆信</span>
+          </button>
+          <div class="eve-address-box">
+            <div class="eve-to-line">TO 李昊淼 · 平安夜亲启</div>
+            <div class="eve-from-line">FROM 胡佳乐 · 携雪球 / 肉卷 / 咪咪 敬上</div>
+          </div>
+        </div>
+        <div class="eve-tap-hint">✨ 轻点中央红玫瑰火漆印，拆开今晚的第一份惊喜</div>
+      </div>
+
+      <!-- 阶段 2：展开的平安夜亲启情书 -->
+      <article class="eve-letter-card" id="eve-letter-card" hidden>
+        <div class="eve-letter-head">
+          <span class="eve-letter-tag">💌 2026 平安夜亲启</span>
+          <span class="eve-letter-date">2026.12.24 · 平安夜</span>
+        </div>
+        <h2 class="eve-letter-title">致我的小朋友李昊淼：平安夜<span style="white-space:nowrap;">快乐 🍎</span></h2>
+        <div class="eve-letter-body">
+          <p>亲爱的小淼，今晚是 2026 年的平安夜。外面的风有点冷，但我把一整年的温柔和偏爱，都悄悄藏进了这座只属于我们五口之家的像素小屋里。</p>
+          <p>今年最幸福的事，就是每天睁开眼都能想到你，看着雪球踩奶、咪咪巡逻、肉卷摇着尾巴蹭来蹭去，把普通的日子过得热气腾腾。</p>
+          <p>今晚为你准备了四份专属礼物：一棵只为你旋转点亮的<strong>粉钻星云圣诞树</strong>、一本随时能撕票核销的<strong>圣诞特权兑换券本</strong>、一本记满我们今年点滴的<strong>2026 年度恋爱报告</strong>，还有七天后的<strong>2027 跨年海面烟花</strong>。愿我的女孩岁岁平安，眉目舒展，永远被偏爱。</p>
+        </div>
+        <div class="eve-letter-sign">—— 永远偏爱你的胡佳乐 ♥</div>
+        <div class="eve-letter-actions">
+          <a class="eve-action-btn is-primary" href="./christmas.html">🎄 立即点亮粉钻圣诞树</a>
+          <button class="eve-action-btn is-voucher" id="btn-eve-go-voucher" type="button">🎫 去拆圣诞特权券</button>
+          <button class="eve-action-btn is-enter" id="btn-eve-enter" type="button">🏠 进入五口之家小屋</button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 先加载配置文件，再加载主程序、圣诞倒数盲盒与平安夜拆信/特权券本模块（不使用 type="module"，确保离线双击直接运行） -->
   <script src="./config.js"></script>
   <script src="./app.js"></script>
   <script src="./advent.js"></script>
+  <script src="./xmas-ritual.js"></script>
 </body>
 </html>

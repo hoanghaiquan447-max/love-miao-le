@@ -1,0 +1,869 @@
+/* =========================================================================
+ * 平安夜/圣诞限定火漆拆信开屏仪式 + 可撕票核销「圣诞专属特权兑换券本」
+ * 融合日系奶油像素手账 + 实体撕票质感，适配白天/夜晚主题与 360px 竖屏手机
+ * ========================================================================= */
+
+/* ---------------- 1. 全屏平安夜火漆拆信仪式 ---------------- */
+.eve-ritual-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 14px;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(164, 48, 102, 0.36) 0%, rgba(28, 11, 29, 0.88) 54%, rgba(11, 5, 16, 0.96) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow-y: auto;
+  opacity: 0;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.eve-ritual-overlay.is-visible {
+  opacity: 1;
+}
+.eve-ritual-overlay[hidden] {
+  display: none !important;
+}
+
+.eve-snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.eve-flake {
+  position: absolute;
+  top: -12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: #fff5fa;
+  box-shadow: 0 0 8px rgba(255, 198, 228, 0.85);
+  opacity: 0.78;
+  animation: eveSnowFall linear infinite;
+}
+.eve-flake.is-pink {
+  background: #ffb4d8;
+}
+@keyframes eveSnowFall {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.72; }
+  100% { transform: translate3d(26px, 102vh, 0) rotate(180deg); opacity: 0; }
+}
+
+.eve-stage {
+  position: relative;
+  z-index: 2;
+  width: min(520px, 100%);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.eve-skip-top {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: 16px;
+  z-index: 10;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 236, 0.36);
+  background: rgba(24, 10, 28, 0.72);
+  color: #fff3f9;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.eve-skip-top:hover {
+  background: rgba(58, 20, 48, 0.86);
+  transform: translateY(-1px);
+}
+
+/* 封缄信封态 */
+.eve-envelope-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.eve-envelope-wrap.is-opening {
+  pointer-events: none;
+}
+.eve-envelope-wrap.is-gone {
+  display: none;
+}
+
+.eve-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 230, 242, 0.14);
+  border: 1px solid rgba(255, 202, 230, 0.38);
+  color: #ffeaf4;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.eve-envelope {
+  position: relative;
+  width: min(440px, 94vw);
+  min-height: 276px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #fff9f2 0%, #ffeff4 56%, #fde3ee 100%);
+  border: 2.5px solid #4a2338;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.52),
+    0 0 0 4px rgba(255, 198, 226, 0.28),
+    inset 0 0 0 6px rgba(255, 255, 255, 0.72);
+  padding: 22px 22px 24px;
+  overflow: hidden;
+  perspective: 900px;
+}
+
+/* 复古航空红粉斜纹镶边 */
+.eve-envelope::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(206, 72, 128, 0.36);
+  pointer-events: none;
+}
+
+/* 顶部翻折封盖 */
+.eve-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 128px;
+  background: linear-gradient(180deg, #ffdbe9 0%, #fff4f8 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 94%);
+  border-bottom: 1px solid rgba(190, 74, 126, 0.25);
+  transform-origin: top center;
+  transition: transform 0.65s cubic-bezier(0.34, 1.25, 0.64, 1);
+  z-index: 2;
+  filter: drop-shadow(0 6px 10px rgba(130, 42, 82, 0.16));
+}
+.eve-envelope-wrap.is-opening .eve-flap {
+  transform: rotateX(-162deg);
+}
+
+/* 邮票与邮戳 */
+.eve-stamp-corner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 64px;
+}
+.eve-postmark {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: #8c4565;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.eve-postage {
+  width: 52px;
+  height: 60px;
+  border-radius: 6px;
+  background: linear-gradient(145deg, #ff7eb3, #d93b7a);
+  border: 2px dashed #fff5fa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.1;
+  box-shadow: 0 4px 12px rgba(217, 59, 122, 0.32);
+}
+.eve-postage span {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  opacity: 0.94;
+}
+
+/* 3D 立体火漆印按钮 */
+.eve-wax-btn {
+  position: absolute;
+  left: 50%;
+  top: 112px;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 34% 30%, #ff82a9 0%, #d82b68 46%, #8e1440 100%);
+  box-shadow:
+    0 10px 24px rgba(112, 16, 52, 0.48),
+    inset 0 3px 6px rgba(255, 224, 236, 0.55),
+    inset 0 -5px 10px rgba(72, 6, 30, 0.55),
+    0 0 0 4px rgba(216, 43, 104, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff6fa;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, opacity 0.35s ease;
+  animation: waxBreath 2.3s ease-in-out infinite;
+}
+.eve-wax-btn::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 214, 230, 0.52);
+  pointer-events: none;
+}
+.eve-wax-btn:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow:
+    0 14px 30px rgba(216, 43, 104, 0.56),
+    0 0 24px rgba(255, 140, 194, 0.65),
+    inset 0 3px 6px rgba(255, 224, 236, 0.65);
+}
+.eve-wax-btn:active {
+  transform: translate(-50%, -50%) scale(0.94);
+}
+.eve-wax-heart {
+  font-size: 25px;
+  line-height: 1;
+  text-shadow: 0 2px 4px rgba(80, 6, 32, 0.45);
+}
+.eve-wax-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-top: 2px;
+  opacity: 0.94;
+}
+.eve-envelope-wrap.is-opening .eve-wax-btn {
+  transform: translate(-50%, -50%) scale(1.38) rotate(14deg);
+  opacity: 0;
+}
+@keyframes waxBreath {
+  0%, 100% { box-shadow: 0 10px 24px rgba(112, 16, 52, 0.48), 0 0 0 4px rgba(216, 43, 104, 0.25), inset 0 3px 6px rgba(255, 224, 236, 0.55); }
+  50% { box-shadow: 0 12px 28px rgba(216, 43, 104, 0.55), 0 0 0 9px rgba(255, 148, 198, 0.22), inset 0 3px 6px rgba(255, 224, 236, 0.62); }
+}
+
+.eve-address-box {
+  position: relative;
+  z-index: 3;
+  margin-top: 26px;
+  text-align: center;
+  color: #4b2438;
+}
+.eve-to-line {
+  font-family: "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "PingFang SC", serif;
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #4a1d34;
+}
+.eve-from-line {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #844a66;
+  letter-spacing: 0.06em;
+}
+.eve-tap-hint {
+  color: #ffe8f3;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  animation: eveHintFloat 1.8s ease-in-out infinite;
+}
+@keyframes eveHintFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.92; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+
+/* 展开后的信纸态 */
+.eve-letter-card {
+  width: min(500px, 96vw);
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, #fffdf8 0%, #fff6f9 100%);
+  border: 2.5px solid #4a2338;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.58),
+    0 0 0 4px rgba(255, 194, 224, 0.30);
+  padding: 24px 24px 22px;
+  color: #3f2233;
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(22px) scale(0.96);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.eve-letter-card[hidden] {
+  display: none !important;
+}
+.eve-letter-card.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.eve-letter-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: repeating-linear-gradient(135deg, #ff7eb3 0 12px, #fff8fc 12px 20px, #d83b78 20px 32px, #fff8fc 32px 40px);
+}
+.eve-letter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.eve-letter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #ffe6f1;
+  border: 1px solid #f4b6d4;
+  color: #a3265d;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.eve-letter-date {
+  font-size: 11.5px;
+  color: #93627a;
+  font-weight: 600;
+}
+.eve-letter-title {
+  font-family: "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "PingFang SC", serif;
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: 700;
+  color: #461b32;
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+.eve-letter-body {
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: #4b2d3e;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 26px, rgba(232, 166, 198, 0.16) 26px 27px);
+  padding: 6px 2px 10px;
+}
+.eve-letter-body p + p {
+  margin-top: 10px;
+}
+.eve-letter-sign {
+  margin-top: 14px;
+  text-align: right;
+  font-family: "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "PingFang SC", serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #a62b61;
+}
+.eve-letter-actions {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.eve-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid #4a2338;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.eve-action-btn:hover {
+  transform: translateY(-2px);
+}
+.eve-action-btn.is-primary {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #ff6fa8, #e03c7e);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(224, 60, 126, 0.36);
+}
+.eve-action-btn.is-voucher {
+  background: #fff1f7;
+  color: #9e2258;
+}
+.eve-action-btn.is-enter {
+  background: #f8f4fb;
+  color: #4a2338;
+}
+
+/* ---------------- 2. 可撕票核销「圣诞专属特权兑换券本」 ---------------- */
+.xmas-voucher-section {
+  margin-top: 18px;
+  padding: 20px 20px 22px;
+}
+.xv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.xv-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.xv-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.xv-sync-pill {
+  font-size: 11.5px;
+  color: #8f4769;
+  font-weight: 600;
+}
+.xv-refresh-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(196, 88, 138, 0.38);
+  background: rgba(255, 240, 247, 0.9);
+  color: #992a5d;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+.xv-refresh-btn:hover {
+  background: #ffe0ef;
+  transform: translateY(-1px);
+}
+
+.xv-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  row-gap: 22px;
+}
+
+/* 实体登机牌/剧场撕票造型卡片（overflow: hidden 使齿孔严格裁切为内凹半圆，绝不相撞） */
+.xv-ticket {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fffdf9 0%, #fff4f8 100%);
+  border: 2px solid #4a2338;
+  box-shadow: 0 6px 16px rgba(102, 34, 68, 0.10);
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.xv-ticket:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(154, 48, 98, 0.16);
+}
+.xv-ticket.is-redeemed {
+  background: linear-gradient(135deg, #faf6f8 0%, #f4ecf1 100%);
+  border-color: rgba(114, 68, 92, 0.48);
+}
+
+/* 左侧彩色丝带边条 */
+.xv-accent {
+  width: 8px;
+  flex-shrink: 0;
+  border-radius: 13px 0 0 13px;
+  background: var(--xv-col, linear-gradient(180deg, #ff7ab2, #e44487));
+}
+.xv-ticket.is-redeemed .xv-accent {
+  filter: saturate(0.35) opacity(0.65);
+}
+
+/* 券身主体 */
+.xv-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 13px 14px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.xv-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.xv-serial {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #a05478;
+}
+.xv-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 130, 186, 0.16);
+  color: #a82862;
+}
+.xv-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #3f1d30;
+  line-height: 1.32;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.xv-desc {
+  font-size: 12.2px;
+  line-height: 1.56;
+  color: #6c4358;
+}
+.xv-foot {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: #9b6480;
+}
+
+/* 齿孔虚线分割与上下半圆缺口 */
+.xv-perf {
+  position: relative;
+  width: 2px;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(180deg, rgba(164, 72, 118, 0.42) 0 5px, transparent 5px 10px);
+}
+.xv-perf::before,
+.xv-perf::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--xv-notch-bg, #ffeef6);
+  border: 2px solid #4a2338;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+.xv-perf::before { top: -8px; }
+.xv-perf::after { bottom: -8px; }
+.xv-ticket.is-redeemed .xv-perf::before,
+.xv-ticket.is-redeemed .xv-perf::after {
+  border-color: rgba(114, 68, 92, 0.48);
+}
+
+/* 右侧可撕票根（加宽防单字折断，按钮严格单行） */
+.xv-stub {
+  width: 122px;
+  flex-shrink: 0;
+  padding: 10px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  border-radius: 0 14px 14px 0;
+  background: rgba(255, 224, 238, 0.36);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+.xv-ticket.is-tearing .xv-stub {
+  transform: translate(18px, 12px) rotate(12deg);
+  opacity: 0.35;
+}
+.xv-ticket.is-redeemed .xv-stub {
+  background: rgba(188, 166, 178, 0.16);
+}
+
+.xv-use-btn {
+  width: 100%;
+  padding: 8px 8px;
+  border-radius: 10px;
+  border: 1.5px solid #4a2338;
+  background: linear-gradient(135deg, #ff7eb5, #e24384);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(226, 67, 132, 0.28);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.xv-use-btn:hover {
+  transform: scale(1.04);
+  filter: brightness(1.05);
+}
+.xv-use-btn:active {
+  transform: scale(0.95);
+}
+.xv-stub-note {
+  font-size: 10px;
+  color: #8f4e6d;
+  line-height: 1.3;
+}
+
+/* 票根内联二次确认（防手机滑动误触） */
+.xv-confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+.xv-confirm-yes {
+  width: 100%;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1.5px solid #8a1644;
+  background: #d82b68;
+  color: #fff;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.xv-confirm-no {
+  width: 100%;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(110, 62, 86, 0.35);
+  background: #fff;
+  color: #6b3c52;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* 已核销朱砂印章（半透明实体印油质感，锚定右下角不遮挡标题与正文阅读） */
+.xv-stamp {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  transform: rotate(-10deg) scale(1);
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 2px solid rgba(204, 34, 88, 0.82);
+  background: rgba(255, 246, 250, 0.24);
+  color: rgba(196, 28, 84, 0.92);
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.22;
+  text-align: center;
+  pointer-events: none;
+  z-index: 4;
+}
+.xv-stamp small {
+  display: block;
+  font-size: 8.8px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-top: 1px;
+}
+.xv-ticket.is-just-stamped .xv-stamp {
+  animation: stampSlam 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+@keyframes stampSlam {
+  0% { transform: rotate(-20deg) scale(2.1); opacity: 0; }
+  65% { transform: rotate(-8deg) scale(0.92); opacity: 1; }
+  100% { transform: rotate(-10deg) scale(1); opacity: 1; }
+}
+
+.xv-redeemed-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #a83b65;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.xv-redeemed-time {
+  font-size: 10.5px;
+  color: #7c5669;
+  white-space: nowrap;
+}
+
+/* 撒花粒子容器 */
+.xv-confetti-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  overflow: hidden;
+}
+.xv-confetti-dot {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: xvPop 1.05s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+}
+@keyframes xvPop {
+  0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.4) rotate(260deg); opacity: 0; }
+}
+
+/* 暗夜模式兼容 */
+html[data-theme="night"] .xv-ticket {
+  background: linear-gradient(135deg, rgba(36, 22, 48, 0.92), rgba(48, 24, 54, 0.92));
+  border-color: rgba(255, 192, 224, 0.42);
+}
+html[data-theme="night"] .xv-ticket.is-redeemed {
+  background: linear-gradient(135deg, rgba(28, 20, 38, 0.78), rgba(34, 24, 42, 0.78));
+  border-color: rgba(255, 192, 224, 0.22);
+}
+html[data-theme="night"] .xv-title { color: #fff0f7; }
+html[data-theme="night"] .xv-desc { color: #dfb8ce; }
+html[data-theme="night"] .xv-serial,
+html[data-theme="night"] .xv-foot,
+html[data-theme="night"] .xv-stub-note,
+html[data-theme="night"] .xv-sync-pill { color: #e2a8c8; }
+html[data-theme="night"] .xv-perf::before,
+html[data-theme="night"] .xv-perf::after {
+  background: #170f24;
+  border-color: rgba(255, 192, 224, 0.42);
+}
+html[data-theme="night"] .xv-stub {
+  background: rgba(255, 140, 200, 0.12);
+}
+html[data-theme="night"] .xv-stamp {
+  background: rgba(34, 14, 34, 0.92);
+  color: #ff80b2;
+  border-color: rgba(255, 128, 178, 0.88);
+  box-shadow: 0 0 12px rgba(255, 110, 178, 0.32);
+}
+
+/* 移动端竖屏精调（360px 零溢出、顶部关闭钮与信纸零重叠、单行按钮不折断） */
+@media (max-width: 780px) {
+  .eve-ritual-overlay {
+    padding: calc(58px + env(safe-area-inset-top, 0px)) 12px 24px;
+    align-items: flex-start;
+  }
+  .eve-skip-top {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: 12px;
+    height: 32px;
+    font-size: 12px;
+  }
+  .eve-envelope {
+    min-height: 260px;
+    padding: 18px 16px 20px;
+  }
+  .eve-stamp-corner {
+    margin-bottom: 56px;
+  }
+  .eve-wax-btn {
+    width: 68px;
+    height: 68px;
+    top: 100px;
+  }
+  .eve-wax-heart {
+    font-size: 22px;
+  }
+  .eve-address-box {
+    margin-top: 34px;
+  }
+  .eve-letter-card {
+    padding: 18px 15px 16px;
+  }
+  .eve-letter-title {
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+  .eve-letter-body {
+    font-size: 13.5px;
+    line-height: 1.76;
+  }
+  .eve-letter-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .xv-grid {
+    grid-template-columns: 1fr;
+    row-gap: 18px;
+  }
+  .xmas-voucher-section {
+    padding: 16px 12px 18px;
+  }
+  .xv-main {
+    padding: 11px 10px 11px 11px;
+  }
+  .xv-title {
+    font-size: 13.8px;
+  }
+  .xv-desc {
+    font-size: 11.6px;
+  }
+  .xv-stub {
+    width: 104px;
+    padding: 8px 6px;
+  }
+  .xv-use-btn {
+    font-size: 11.5px;
+    padding: 7px 6px;
+  }
+  .xv-stamp {
+    right: 6px;
+    bottom: 5px;
+    padding: 2px 6px;
+    font-size: 9.5px;
+    border-width: 1.6px;
+  }
+  .xv-stamp small {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eve-flake,
+  .eve-wax-btn,
+  .eve-tap-hint {
+    animation: none !important;
+  }
+}

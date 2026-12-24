@@ -562,14 +562,63 @@
       outline-offset: 2px;
     }
 
+    /* 零点 10 秒心跳脉冲边缘光晕（清晰可见的玫瑰粉+暖金全屏内发光脉冲） */
+    .heartbeat-pulse {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 46%, rgba(255, 198, 224, 0) 44%, rgba(255, 84, 152, 0.24) 80%, rgba(255, 196, 124, 0.42) 100%);
+      box-shadow: inset 0 0 110px 28px rgba(255, 78, 146, 0.56), inset 0 0 210px 42px rgba(255, 196, 120, 0.26);
+      transition: opacity 0.26s ease-out;
+    }
+    .heartbeat-pulse.is-countdown {
+      opacity: 0.56;
+    }
+    .heartbeat-pulse.is-beat {
+      opacity: 1;
+    }
+
     @media (max-width: 720px) {
-      .glass-pill,
-      .dock-btn {
-        min-height: 44px;
-        padding: 0 12px;
-        font-size: 13px;
+      .top-bar {
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        left: 10px;
+        right: 10px;
+        gap: 6px;
+        flex-wrap: nowrap;
       }
-      .countdown-hud { top: max(66px, calc(env(safe-area-inset-top) + 56px)); }
+      .top-group {
+        gap: 5px;
+      }
+      .glass-pill {
+        height: 34px;
+        min-height: 34px;
+        padding: 0 9px;
+        font-size: 11.5px;
+        white-space: nowrap;
+      }
+      .hide-xs {
+        display: none;
+      }
+      .dock-bar {
+        max-width: calc(100vw - 16px);
+        gap: 3px;
+        padding: 5px 20px 5px 8px;
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+      }
+      .dock-btn {
+        min-height: 36px;
+        padding: 0 9.5px;
+        font-size: 11.5px;
+      }
+      .countdown-hud {
+        top: calc(54px + env(safe-area-inset-top, 0px));
+        width: 94vw;
+      }
+      .hud-kicker { font-size: 10.5px; letter-spacing: 0.10em; }
+      .hud-sub { font-size: 11px; }
     }
 
     @media (prefers-reduced-transparency: reduce) {
@@ -609,14 +658,17 @@
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
   <canvas id="fw-canvas" aria-label="2027 跨年海面星空烟花舞台，点击夜空任意位置发射定制烟花"></canvas>
 
+  <!-- 零点心跳脉冲光晕 -->
+  <div class="heartbeat-pulse" id="heartbeat-pulse" aria-hidden="true"></div>
+
   <!-- 顶部三页互联栏 -->
   <header class="top-bar">
     <div class="top-group">
-      <a class="glass-pill" href="./index.html" title="返回五口之家像素小屋">🏠 五口之家</a>
-      <a class="glass-pill" href="./christmas.html" title="去看粉钻星云圣诞树">🎄 粉钻圣诞树</a>
+      <a class="glass-pill" href="./index.html" title="返回五口之家像素小屋">🏠 <span class="hide-xs">五口</span>小屋</a>
+      <a class="glass-pill" href="./christmas.html" title="去看粉钻星云圣诞树">🎄 <span class="hide-xs">粉钻</span>圣诞树</a>
     </div>
     <div class="top-group">
-      <button class="glass-pill is-active" id="btn-sfx" type="button" title="开关合成烟花爆裂与钟声">🔊 烟花音效</button>
+      <button class="glass-pill is-active" id="btn-sfx" type="button" title="开关合成烟花爆裂与钟声">🔊 <span class="hide-xs">烟花</span>音效</button>
       <button class="glass-pill" id="btn-bgm" type="button" title="播放浪漫背景音乐">🎵 旋律</button>
     </div>
   </header>
@@ -712,7 +764,9 @@
       var bigCountdown = document.getElementById("big-countdown");
       var bigNum = document.getElementById("big-num");
       var bigLabel = document.getElementById("big-label");
+      var heartbeatPulseEl = document.getElementById("heartbeat-pulse");
       var toastEl = document.getElementById("stage-toast");
+      var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
       var btnSfx = document.getElementById("btn-sfx");
       var btnBgm = document.getElementById("btn-bgm");
@@ -753,15 +807,19 @@
       var selectedAuthor = "李昊淼";
 
       var stars = [];
+      var shootingStars = [];
+      var nextShootAt = 2.8;
       var rockets = [];
       var particles = [];
       var lanterns = [];
+      var waterRipples = [];
       var nyWishes = [
-        { id: "ny-default-1", author: "胡佳乐", text: "2027 继续牵着李昊淼的手，和雪球肉卷咪咪平安快乐", date: "2026-12-31" },
-        { id: "ny-default-2", author: "李昊淼", text: "新的一年一起去更多地方看烟花和大海 ✨", date: "2026-12-31" }
+        { id: "ny-default-1", author: "胡佳乐", text: "2027 继续牵着李昊淼的手，和雪球肉卷咪咪平安快乐", shortTag: "胡佳乐 · 牵手2027", date: "2026-12-31" },
+        { id: "ny-default-2", author: "李昊淼", text: "新的一年一起去更多地方看烟花和大海 ✨", shortTag: "李昊淼 · 看烟花看海", date: "2026-12-31" },
+        { id: "ny-default-3", author: "五口之家", text: "岁岁平安，冬日温柔常伴", shortTag: "五口之家 · 岁岁平安", date: "2026-12-31" }
       ];
 
-      var TEXT_POOL = ["李昊淼 ♥", "2027 快乐", "永远在一起", "五口之家"];
+      var TEXT_POOL = ["李昊淼", "2027", "爱你 ♥", "新年快乐"];
       var textCursor = 0;
 
       var PALETTE_GROUPS = [
@@ -843,25 +901,54 @@
         } catch (e) {}
       }
 
+      function triggerHeartbeatPulse() {
+        if (!heartbeatPulseEl) return;
+        heartbeatPulseEl.classList.add("is-countdown");
+        heartbeatPulseEl.classList.add("is-beat");
+        if (!reducedMotion) {
+          setTimeout(function () { heartbeatPulseEl.classList.remove("is-beat"); }, 280);
+        }
+      }
+
       function playCountdownChime(isZero) {
+        triggerHeartbeatPulse();
         if (!sfxEnabled) return;
         ensureAudio();
         if (!audioCtx) return;
         try {
           var now = audioCtx.currentTime;
-          var freqs = isZero ? [523.25, 659.25, 783.99, 1046.5] : [698.46, 1046.5];
+          // 1) 真实心跳低频双鼓点（lub-dub: 68Hz → 34Hz）
+          if (!isZero) {
+            var beats = [0, 0.16];
+            for (var b = 0; b < beats.length; b++) {
+              var sub = audioCtx.createOscillator();
+              var sg = audioCtx.createGain();
+              sub.type = "sine";
+              sub.frequency.setValueAtTime(b === 0 ? 70 : 58, now + beats[b]);
+              sub.frequency.exponentialRampToValueAtTime(32, now + beats[b] + 0.14);
+              sg.gain.setValueAtTime(0.001, now + beats[b]);
+              sg.gain.linearRampToValueAtTime(b === 0 ? 0.14 : 0.095, now + beats[b] + 0.018);
+              sg.gain.exponentialRampToValueAtTime(0.0006, now + beats[b] + 0.18);
+              sub.connect(sg);
+              sg.connect(audioCtx.destination);
+              sub.start(now + beats[b]);
+              sub.stop(now + beats[b] + 0.20);
+            }
+          }
+          // 2) 清澈钟声与零点和弦
+          var freqs = isZero ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [783.99, 1174.66];
           for (var i = 0; i < freqs.length; i++) {
             var osc = audioCtx.createOscillator();
             var g = audioCtx.createGain();
             osc.type = "sine";
-            osc.frequency.setValueAtTime(freqs[i], now + i * 0.04);
-            g.gain.setValueAtTime(0.001, now + i * 0.04);
-            g.gain.linearRampToValueAtTime(isZero ? 0.065 : 0.04, now + i * 0.04 + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0005, now + i * 0.04 + (isZero ? 1.1 : 0.42));
+            osc.frequency.setValueAtTime(freqs[i], now + i * 0.035);
+            g.gain.setValueAtTime(0.001, now + i * 0.035);
+            g.gain.linearRampToValueAtTime(isZero ? 0.068 : 0.038, now + i * 0.035 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0005, now + i * 0.035 + (isZero ? 1.25 : 0.44));
             osc.connect(g);
             g.connect(audioCtx.destination);
-            osc.start(now + i * 0.04);
-            osc.stop(now + i * 0.04 + (isZero ? 1.15 : 0.45));
+            osc.start(now + i * 0.035);
+            osc.stop(now + i * 0.035 + (isZero ? 1.3 : 0.46));
           }
         } catch (e) {}
       }
@@ -944,37 +1031,106 @@
         skyCtx.fillStyle = wg;
         skyCtx.fillRect(0, wy, W, H - wy);
 
-        // 海天线柔光微线
-        skyCtx.strokeStyle = "rgba(255, 214, 184, 0.16)";
+        // 海天线柔光微线 + 海湾中央双人依偎看烟花剪影与倒影
+        skyCtx.strokeStyle = "rgba(255, 214, 184, 0.20)";
         skyCtx.lineWidth = 1;
         skyCtx.beginPath();
         skyCtx.moveTo(0, wy);
         skyCtx.lineTo(W, wy);
         skyCtx.stroke();
+
+        // 海岸观景小栈桥与放大清晰的「李昊淼 ♥ 胡佳乐 + 三只毛孩子」月光逆光剪影
+        var px = W * 0.50;
+        var ps = isMobile ? 1.15 : 1.52;
+        skyCtx.save();
+        // 人物背后柔和暖粉金逆光晕（rim-light 衬托双人轮廓一眼可辨！）
+        var rimG = skyCtx.createRadialGradient(px, wy - 18 * ps, 4, px, wy - 14 * ps, 68 * ps);
+        rimG.addColorStop(0.0, "rgba(255, 212, 228, 0.36)");
+        rimG.addColorStop(0.45, "rgba(255, 168, 198, 0.16)");
+        rimG.addColorStop(1.0, "rgba(255, 140, 180, 0)");
+        skyCtx.fillStyle = rimG;
+        skyCtx.beginPath();
+        skyCtx.arc(px, wy - 14 * ps, 68 * ps, 0, Math.PI * 2);
+        skyCtx.fill();
+
+        // 海面微弱粉金漫反射光池
+        var bayGlow = skyCtx.createRadialGradient(px, wy + 16, 4, px, wy + 16, W * 0.28);
+        bayGlow.addColorStop(0, "rgba(255, 198, 214, 0.18)");
+        bayGlow.addColorStop(0.5, "rgba(255, 178, 138, 0.08)");
+        bayGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        skyCtx.fillStyle = bayGlow;
+        skyCtx.fillRect(px - W * 0.3, wy, W * 0.6, H - wy);
+
+        // 小栈桥木桩剪影
+        skyCtx.fillStyle = "#080614";
+        skyCtx.fillRect(px - 52 * ps, wy - 3 * ps, 104 * ps, 5 * ps);
+        skyCtx.fillRect(px - 42 * ps, wy + 1 * ps, 3 * ps, 10 * ps);
+        skyCtx.fillRect(px + 39 * ps, wy + 1 * ps, 3 * ps, 10 * ps);
+
+        // 左：李昊淼（长发微靠肩）；右：胡佳乐（微倾牵手）；旁侧三只小毛孩子剪影
+        skyCtx.strokeStyle = "rgba(255, 224, 196, 0.64)";
+        skyCtx.lineWidth = 1.15;
+        skyCtx.beginPath();
+        skyCtx.arc(px - 9 * ps, wy - 25 * ps, 4.8 * ps, 0, Math.PI * 2);
+        skyCtx.fill(); skyCtx.stroke();
+        skyCtx.beginPath();
+        skyCtx.moveTo(px - 15 * ps, wy - 3 * ps);
+        skyCtx.quadraticCurveTo(px - 15 * ps, wy - 20 * ps, px - 9 * ps, wy - 20 * ps);
+        skyCtx.quadraticCurveTo(px - 2 * ps, wy - 20 * ps, px - 2 * ps, wy - 3 * ps);
+        skyCtx.closePath();
+        skyCtx.fill(); skyCtx.stroke();
+
+        skyCtx.beginPath();
+        skyCtx.arc(px + 9 * ps, wy - 28 * ps, 5.1 * ps, 0, Math.PI * 2);
+        skyCtx.fill(); skyCtx.stroke();
+        skyCtx.beginPath();
+        skyCtx.moveTo(px + 1 * ps, wy - 3 * ps);
+        skyCtx.quadraticCurveTo(px + 2 * ps, wy - 22.5 * ps, px + 9 * ps, wy - 22.5 * ps);
+        skyCtx.quadraticCurveTo(px + 16.5 * ps, wy - 22.5 * ps, px + 17 * ps, wy - 3 * ps);
+        skyCtx.closePath();
+        skyCtx.fill(); skyCtx.stroke();
+
+        // 牵在一起的手与两侧小宠物剪影
+        skyCtx.beginPath();
+        skyCtx.moveTo(px - 3 * ps, wy - 12 * ps);
+        skyCtx.quadraticCurveTo(px, wy - 9.5 * ps, px + 3 * ps, wy - 12 * ps);
+        skyCtx.stroke();
+        skyCtx.beginPath();
+        skyCtx.arc(px - 26 * ps, wy - 7.5 * ps, 3.6 * ps, 0, Math.PI * 2);
+        skyCtx.arc(px + 26 * ps, wy - 7.0 * ps, 3.5 * ps, 0, Math.PI * 2);
+        skyCtx.fill(); skyCtx.stroke();
+
+        // 双人海面波光柔和倒影
+        for (var dr = 0; dr < 4; dr++) {
+          skyCtx.fillStyle = "rgba(8, 6, 20, " + (0.36 - dr * 0.07) + ")";
+          skyCtx.fillRect(px - (16 - dr * 2) * ps, wy + (4 + dr * 5) * ps, (32 - dr * 4) * ps, 3 * ps);
+        }
+        skyCtx.restore();
       }
 
-      /* ---------------- 3. 粒子文字采样 + 5 种定制烟花弹 ---------------- */
+      /* ---------------- 3. 高清粒子文字采样（目标锁定悬停清晰可读） + 定制烟花弹 ---------------- */
       var textSampleCache = {};
       function sampleFireworkText(str) {
         if (textSampleCache[str]) return textSampleCache[str];
         var off = document.createElement("canvas");
-        off.width = 260;
-        off.height = 90;
+        off.width = 440;
+        off.height = 140;
         var ctx = off.getContext("2d");
         ctx.clearRect(0, 0, off.width, off.height);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 46px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        var fz = str.length <= 3 ? 84 : 70;
+        ctx.font = "bold " + fz + "px 'STKaiti', 'Kaiti SC', 'PingFang SC', 'Microsoft YaHei', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(str, off.width / 2, off.height / 2);
         var pts = [];
         try {
           var data = ctx.getImageData(0, 0, off.width, off.height).data;
-          var step = isMobile ? 4 : 3;
+          var step = isMobile ? 5 : 4;
           for (var y = 0; y < off.height; y += step) {
             for (var x = 0; x < off.width; x += step) {
-              if (data[(y * off.width + x) * 4 + 3] > 140) {
-                pts.push({ x: (x - off.width / 2) / 56, y: (y - off.height / 2) / 56 });
+              if (data[(y * off.width + x) * 4 + 3] > 128) {
+                pts.push({ x: (x - off.width / 2) / 96, y: (y - off.height / 2) / 96 });
               }
             }
           }
@@ -1064,18 +1220,35 @@
         if (style === "text") {
           var word = customText || TEXT_POOL[textCursor++ % TEXT_POOL.length];
           var pts = sampleFireworkText(word);
-          var spread = isMobile ? 54 : 78;
+          var spread = isMobile ? Math.min(82, W * 0.22) : Math.min(138, W * 0.12);
           for (var ti = 0; ti < pts.length; ti++) {
             var p = pts[ti];
+            var tx = x + p.x * spread;
+            var ty = y + p.y * spread;
+            particles.push({
+              isText: true,
+              sx: x, sy: y,
+              tx: tx, ty: ty,
+              x: x, y: y, px: x, py: y,
+              vx: (Math.random() - 0.5) * 16,
+              vy: 8 + Math.random() * 20,
+              drag: 0.96, grav: 22,
+              life: 0, maxLife: 2.55 + Math.random() * 0.40,
+              size: isMobile ? 2.1 : 2.55,
+              color: ti % 4 === 0 ? "#ffffff" : (ti % 2 === 0 ? "#ffe0a4" : "#ff96cc"),
+              twinkle: true
+            });
+          }
+          // 文字外圈柔和伴生金粉光环
+          for (var ring = 0; ring < 24; ring++) {
+            var ra = (ring / 24) * Math.PI * 2;
+            var rsp = (isMobile ? 74 : 112) + Math.random() * 28;
             particles.push({
               x: x, y: y, px: x, py: y,
-              vx: p.x * spread * 1.65 + (Math.random() - 0.5) * 6,
-              vy: p.y * spread * 1.65 + (Math.random() - 0.5) * 6,
-              drag: 0.915, grav: 11,
-              life: 0, maxLife: 1.95 + Math.random() * 0.45,
-              size: isMobile ? 1.85 : 2.15,
-              color: ti % 4 === 0 ? "#ffffff" : (ti % 2 === 0 ? "#ffe0a4" : "#ff9ed0"),
-              twinkle: true
+              vx: Math.cos(ra) * rsp, vy: Math.sin(ra) * rsp * 0.65,
+              drag: 0.94, grav: 20,
+              life: 0, maxLife: 1.15 + Math.random() * 0.35,
+              size: 1.4, color: "#ffd8eb", twinkle: true
             });
           }
           return;
@@ -1143,10 +1316,11 @@
           })(i);
         }
         if (withTexts) {
-          setTimeout(function () { launchRocket(W * 0.50, H * 0.24, "text", "2027 快乐"); }, 480);
-          setTimeout(function () { launchRocket(W * 0.50, H * 0.34, "text", "李昊淼 ♥"); }, 1250);
-          setTimeout(function () { launchRocket(W * 0.28, H * 0.26, "heart"); }, 1700);
-          setTimeout(function () { launchRocket(W * 0.72, H * 0.26, "heart"); }, 1950);
+          setTimeout(function () { launchRocket(W * 0.50, H * 0.24, "text", "2027"); }, 420);
+          setTimeout(function () { launchRocket(W * 0.50, H * 0.38, "text", "李昊淼"); }, 1180);
+          setTimeout(function () { launchRocket(W * 0.50, H * 0.50, "text", "爱你 ♥"); }, 1950);
+          setTimeout(function () { launchRocket(W * 0.24, H * 0.28, "heart"); }, 1600);
+          setTimeout(function () { launchRocket(W * 0.76, H * 0.28, "heart"); }, 1820);
         }
       }
 
@@ -1267,14 +1441,31 @@
 
       /* ---------------- 5. 2027 实时倒计时 + 10 秒零点盛典 ---------------- */
       function startPreviewCountdown() {
+        ensureAudio();
         previewCountdown = 10.2;
         lastDisplayedSec = -1;
+        // 立即清空画面中央残留的文字烟花与画布，把夜空正中完全留给 10 秒心跳倒数巨字！
+        rockets = [];
+        particles = particles.filter(function (p) {
+          if (p.isText) return false;
+          return p.x < W * 0.24 || p.x > W * 0.76;
+        });
+        fwCtx.clearRect(0, 0, W, H);
         bigCountdown.classList.add("is-active");
+        if (heartbeatPulseEl) {
+          heartbeatPulseEl.classList.add("is-countdown");
+          heartbeatPulseEl.classList.add("is-beat");
+        }
+        bigNum.textContent = "10";
         showToast("⏳ 开启 2027 零点 10 秒终极倒计时预览！", 2400);
       }
 
       function triggerMidnightFinale() {
         bigCountdown.classList.remove("is-active");
+        if (heartbeatPulseEl) {
+          heartbeatPulseEl.classList.remove("is-countdown");
+          heartbeatPulseEl.classList.remove("is-beat");
+        }
         playCountdownChime(true);
         triggerSalvo(true);
         showToast("🎆 2027 新年快乐！李昊淼 ♥ 胡佳乐永远幸福！", 4200);
@@ -1358,30 +1549,146 @@
           launchRocket(W * (0.16 + Math.random() * 0.68), H * (0.16 + Math.random() * 0.34));
         }
 
-        // 绘制缓缓升空的 2027 孔明灯
+        // 偶发浪漫跨年流星
+        if (!reducedMotion && timeSec >= nextShootAt) {
+          nextShootAt = timeSec + 4.2 + Math.random() * 4.5;
+          shootingStars.push({
+            x: W * (0.18 + Math.random() * 0.65),
+            y: H * (0.06 + Math.random() * 0.22),
+            vx: (Math.random() < 0.5 ? 1 : -1) * (240 + Math.random() * 140),
+            vy: 95 + Math.random() * 65,
+            life: 0, maxLife: 0.75
+          });
+        }
+        for (var si = shootingStars.length - 1; si >= 0; si--) {
+          var st = shootingStars[si];
+          st.life += dt;
+          if (st.life >= st.maxLife) { shootingStars.splice(si, 1); continue; }
+          st.x += st.vx * dt;
+          st.y += st.vy * dt;
+          var sf = Math.sin((st.life / st.maxLife) * Math.PI);
+          var sg = fwCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 0.14, st.y - st.vy * 0.14);
+          sg.addColorStop(0, "rgba(255,250,254," + (0.9 * sf) + ")");
+          sg.addColorStop(1, "rgba(255,190,224,0)");
+          fwCtx.strokeStyle = sg;
+          fwCtx.lineWidth = 1.8;
+          fwCtx.beginPath();
+          fwCtx.moveTo(st.x, st.y);
+          fwCtx.lineTo(st.x - st.vx * 0.14, st.y - st.vy * 0.14);
+          fwCtx.stroke();
+        }
+
+        // 绘制立体发光 2027 电子孔明灯 + 愿望小字飘签 + 海面暖金波光倒影
         for (var li = 0; li < lanterns.length; li++) {
           var l = lanterns[li];
-          l.y += l.vy * dt;
-          l.x += Math.sin(timeSec * 0.9 + l.swayPhase) * 8 * dt;
-          if (l.y < -30) {
-            l.y = wy - 10;
+          var moveK = reducedMotion ? 0.28 : 1.0;
+          l.y += l.vy * dt * moveK;
+          l.x += Math.sin(timeSec * 0.85 + l.swayPhase) * 8.5 * dt * moveK;
+          if (l.y < -36) {
+            l.y = wy - 14;
             l.x = W * (0.14 + Math.random() * 0.72);
           }
-          var ls = 10 * l.scale;
-          var lg = fwCtx.createRadialGradient(l.x, l.y, 1, l.x, l.y, ls * 2.4);
-          lg.addColorStop(0, "rgba(255, 224, 146, 0.78)");
-          lg.addColorStop(0.5, "rgba(255, 148, 120, 0.28)");
-          lg.addColorStop(1, "rgba(255, 120, 100, 0)");
+          var ls = (isMobile ? 11.5 : 14.5) * l.scale;
+          var flicker = 0.88 + 0.12 * Math.sin(timeSec * 6.5 + l.swayPhase * 3);
+
+          // 1) 外层暖琥珀柔光晕
+          var lg = fwCtx.createRadialGradient(l.x, l.y, 1, l.x, l.y, ls * 2.8);
+          lg.addColorStop(0, "rgba(255, 232, 156, " + (0.72 * flicker) + ")");
+          lg.addColorStop(0.42, "rgba(255, 146, 98, " + (0.30 * flicker) + ")");
+          lg.addColorStop(1, "rgba(255, 110, 90, 0)");
           fwCtx.fillStyle = lg;
           fwCtx.beginPath();
-          fwCtx.arc(l.x, l.y, ls * 2.4, 0, Math.PI * 2);
+          fwCtx.arc(l.x, l.y, ls * 2.8, 0, Math.PI * 2);
           fwCtx.fill();
 
-          // 迷你暖灯笼轮廓
-          fwCtx.fillStyle = "rgba(255, 232, 168, 0.88)";
+          // 2) 立体梯形纸灯笼身（上阔下收暖橙红渐变 + 竹骨细纹 + 底部明亮烛火芯）
+          fwCtx.save();
+          fwCtx.globalCompositeOperation = "source-over";
+          fwCtx.translate(l.x, l.y);
+          var bodyG = fwCtx.createLinearGradient(0, -ls * 0.9, 0, ls * 0.8);
+          bodyG.addColorStop(0, "#e86452");
+          bodyG.addColorStop(0.45, "#ffa25c");
+          bodyG.addColorStop(0.85, "#ffe49e");
+          bodyG.addColorStop(1, "#fff8dc");
+          fwCtx.fillStyle = bodyG;
           fwCtx.beginPath();
-          fwCtx.ellipse(l.x, l.y, ls * 0.45, ls * 0.62, 0, 0, Math.PI * 2);
+          fwCtx.moveTo(-ls * 0.62, -ls * 0.55);
+          fwCtx.quadraticCurveTo(0, -ls * 0.95, ls * 0.62, -ls * 0.55);
+          fwCtx.lineTo(ls * 0.36, ls * 0.68);
+          fwCtx.lineTo(-ls * 0.36, ls * 0.68);
+          fwCtx.closePath();
           fwCtx.fill();
+
+          // 灯笼竹骨肋线与底口
+          fwCtx.strokeStyle = "rgba(146, 52, 34, 0.36)";
+          fwCtx.lineWidth = 0.85;
+          fwCtx.beginPath();
+          fwCtx.moveTo(-ls * 0.18, -ls * 0.72); fwCtx.lineTo(-ls * 0.12, ls * 0.68);
+          fwCtx.moveTo(ls * 0.18, -ls * 0.72); fwCtx.lineTo(ls * 0.12, ls * 0.68);
+          fwCtx.stroke();
+
+          // 底部炽白烛火芯
+          fwCtx.fillStyle = "#ffffff";
+          fwCtx.beginPath();
+          fwCtx.arc(0, ls * 0.58, ls * 0.18 * flicker, 0, Math.PI * 2);
+          fwCtx.fill();
+
+          // 较大前景孔明灯下方精致心愿飘签（严格视口安全钳制绝不裁切、暗底高对比胶囊不被灯焰吞白、移动端避让中央文字烟花）
+          var hasTextFwNow = false;
+          for (var tf = 0; tf < particles.length; tf++) {
+            if (particles[tf].isText && particles[tf].life < 1.8) { hasTextFwNow = true; break; }
+          }
+          var clearOfTextFw = !isMobile || !hasTextFwNow || l.y > H * 0.56 || l.y < H * 0.21;
+          if (l.scale >= 0.94 && l.wish && l.wish.text && l.y > H * 0.16 && l.y < wy - 36 && clearOfTextFw) {
+            var tagTxt = l.wish.shortTag || (l.wish.author + " · " + (l.wish.text.length > 9 ? (l.wish.text.slice(0, 8) + "…") : l.wish.text));
+            fwCtx.font = (isMobile ? "10px" : "11px") + " -apple-system, 'PingFang SC', sans-serif";
+            fwCtx.textAlign = "center";
+            fwCtx.textBaseline = "middle";
+            var twPx = fwCtx.measureText(tagTxt).width;
+            var pillW = twPx + 14;
+            var pillH = isMobile ? 17 : 19;
+            // 严格钳制在屏幕左右安全边距内（彻底杜绝左边缘硬裁切丢字！）
+            var desiredGlobalX = Math.max(pillW * 0.5 + 10, Math.min(W - pillW * 0.5 - 10, l.x));
+            var tagRelX = desiredGlobalX - l.x;
+            var tagRelY = ls * 1.65;
+            fwCtx.fillStyle = "rgba(8, 6, 22, 0.72)";
+            fwCtx.strokeStyle = "rgba(255, 224, 168, 0.30)";
+            fwCtx.lineWidth = 0.9;
+            fwCtx.beginPath();
+            if (fwCtx.roundRect) fwCtx.roundRect(tagRelX - pillW * 0.5, tagRelY - pillH * 0.5, pillW, pillH, 9);
+            else fwCtx.rect(tagRelX - pillW * 0.5, tagRelY - pillH * 0.5, pillW, pillH);
+            fwCtx.fill();
+            fwCtx.stroke();
+            fwCtx.fillStyle = "#fff4dc";
+            fwCtx.fillText(tagTxt, tagRelX, tagRelY + 0.5);
+          }
+          fwCtx.restore();
+
+          // 3) 孔明灯在深蓝海面上的错落细波纹暖金倒影（5 道横向涟漪光带，自然通透无硬椭圆）
+          if (l.y < wy) {
+            var lryBase = wy + Math.min(H - wy - 24, (wy - l.y) * 0.32);
+            for (var b = 0; b < 5; b++) {
+              var by = lryBase + b * 4.5;
+              if (by >= H - 4) break;
+              var rxOff = Math.sin(timeSec * 3.2 + l.swayPhase + b * 1.3) * (3 + b * 1.1);
+              var bw = Math.max(6, ls * (1.7 - b * 0.24));
+              fwCtx.fillStyle = "rgba(255, 212, 134, " + ((0.26 - b * 0.042) * flicker) + ")";
+              fwCtx.fillRect(l.x + rxOff - bw * 0.5, by, bw, 1.8);
+            }
+          }
+        }
+
+        // 海面点亮涟漪
+        for (var wri = waterRipples.length - 1; wri >= 0; wri--) {
+          var wr = waterRipples[wri];
+          wr.life += dt;
+          if (wr.life >= wr.maxLife) { waterRipples.splice(wri, 1); continue; }
+          var wp = wr.life / wr.maxLife;
+          fwCtx.strokeStyle = "rgba(255, 224, 168, " + ((1 - wp) * 0.45) + ")";
+          fwCtx.lineWidth = 1.4;
+          fwCtx.beginPath();
+          fwCtx.ellipse(wr.x, wr.y, 12 + wp * 64, 3 + wp * 14, 0, 0, Math.PI * 2);
+          fwCtx.stroke();
         }
 
         // 更新并绘制上升礼花弹
@@ -1432,24 +1739,49 @@
           }
           p.px = p.x;
           p.py = p.y;
-          var dragPow = Math.pow(p.drag, dt * 60);
-          p.vx *= dragPow;
-          p.vy = p.vy * dragPow + p.grav * dt;
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
+          if (p.isText) {
+            // 文字烟花三段物理：0~0.38s 精准绽放到目标字形 → 0.38~1.55s 空中璀璨定格微闪 → 1.55s+ 轻柔化作金粉流苏飘落
+            if (p.life < 0.38) {
+              var eu = 1 - Math.pow(1 - p.life / 0.38, 3);
+              p.x = p.sx + (p.tx - p.sx) * eu;
+              p.y = p.sy + (p.ty - p.sy) * eu;
+            } else if (p.life < 1.55) {
+              p.x = p.tx + Math.sin(timeSec * 5 + pi) * 0.5;
+              p.y = p.ty + Math.cos(timeSec * 4.5 + pi) * 0.5;
+            } else {
+              var dpT = Math.pow(p.drag, dt * 60);
+              p.vx *= dpT;
+              p.vy = p.vy * dpT + p.grav * dt;
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+            }
+          } else {
+            var dragPow = Math.pow(p.drag, dt * 60);
+            p.vx *= dragPow;
+            p.vy = p.vy * dragPow + p.grav * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+          }
 
           var ratio = 1 - p.life / p.maxLife;
-          var tw = p.twinkle ? (0.55 + 0.45 * Math.sin(timeSec * 18 + pi * 1.7)) : 1;
-          var alpha = Math.max(0, Math.min(1, ratio * tw));
+          var tw = p.twinkle ? (0.62 + 0.38 * Math.sin(timeSec * 16 + pi * 1.7)) : 1;
+          var alpha = Math.max(0, Math.min(1, (p.isText && p.life < 1.55 ? 0.96 : ratio) * tw));
 
           fwCtx.globalAlpha = alpha;
-          fwCtx.strokeStyle = p.color;
-          fwCtx.lineWidth = Math.max(1.0, p.size * ratio);
-          fwCtx.lineCap = "round";
-          fwCtx.beginPath();
-          fwCtx.moveTo(p.px, p.py);
-          fwCtx.lineTo(p.x, p.y);
-          fwCtx.stroke();
+          if (p.isText && p.life >= 0.34 && p.life < 1.60) {
+            fwCtx.fillStyle = p.color;
+            fwCtx.beginPath();
+            fwCtx.arc(p.x, p.y, Math.max(1.2, p.size * 0.82), 0, Math.PI * 2);
+            fwCtx.fill();
+          } else {
+            fwCtx.strokeStyle = p.color;
+            fwCtx.lineWidth = Math.max(1.0, p.size * ratio);
+            fwCtx.lineCap = "round";
+            fwCtx.beginPath();
+            fwCtx.moveTo(p.px, p.py);
+            fwCtx.lineTo(p.x, p.y);
+            fwCtx.stroke();
+          }
 
           // 实时海面倒影（上方天空粒子镜像投射至海面并化为柔和横向水波纹）
           if (p.y < wy && alpha > 0.14 && (pi % 2 === 0)) {
@@ -1476,7 +1808,8 @@
         for (var i = 0; i < lanterns.length; i++) {
           var l = lanterns[i];
           var dx = x - l.x, dy = y - l.y;
-          if (dx * dx + dy * dy < 580) {
+          if (dx * dx + dy * dy < 720) {
+            waterRipples.push({ x: l.x, y: H * WATER_Y + 26, life: 0, maxLife: 1.4 });
             showToast("🏮 " + l.wish.author + " 的 2027 心愿：" + l.wish.text, 3800);
             return;
           }
@@ -1493,7 +1826,12 @@
             for (var k = 0; k < styleBtns.length; k++) {
               styleBtns[k].classList.toggle("is-active", styleBtns[k] === btn);
             }
-            launchRocket(W * 0.50, H * 0.28, selectedStyle === "mix" ? "heart" : selectedStyle);
+            if (selectedStyle === "text") {
+              launchRocket(W * 0.50, H * 0.25, "text", "2027");
+              setTimeout(function () { launchRocket(W * 0.50, H * 0.40, "text", "李昊淼"); }, 420);
+            } else {
+              launchRocket(W * 0.50, H * 0.28, selectedStyle === "mix" ? "heart" : selectedStyle);
+            }
             showToast("已切换烟花样式：" + btn.textContent.trim());
           });
         })(styleBtns[sb]);
@@ -1624,6 +1962,9 @@
           };
         },
         launch: launchRocket,
+        explodeDirect: function (x, y, style, customText) {
+          explodeFirework(x, y, style, pickPalette(), customText);
+        },
         salvo: triggerSalvo,
         previewZero: startPreviewCountdown,
         step: function (n) {
